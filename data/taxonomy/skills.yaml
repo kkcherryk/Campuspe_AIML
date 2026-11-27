@@ -82,7 +82,7 @@ GCP: {category: cloud_devops, aliases: [google cloud, google cloud platform, big
 Docker: {category: cloud_devops, aliases: [containers, containerization]}
 Kubernetes: {category: cloud_devops, aliases: [k8s, openshift]}
 Terraform: {category: cloud_devops, aliases: [infrastructure as code, IaC]}
-CI/CD: {category: cloud_devops, aliases: [ci cd, continuous integration, continuous delivery, continuous deployment, jenkins, github actions, gitlab ci]}
+CI/CD: {category: cloud_devops, aliases: [ci cd, cicd, continuous integration, continuous delivery, continuous deployment, jenkins, github actions, gitlab ci]}
 Git: {category: cloud_devops, aliases: [github, gitlab, bitbucket, version control, SVN]}
 Linux: {category: cloud_devops, aliases: [unix, red hat, ubuntu]}
 DevOps: {category: cloud_devops, aliases: []}

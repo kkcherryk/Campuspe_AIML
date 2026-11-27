@@ -1,0 +1,127 @@
+"""Parse a job description into structured requirements.
+
+Rules (all documented in docs/03_features.md):
+  * Text in boilerplate sections (about us, benefits, EEO, pay) and boilerplate sentences is ignored.
+  * A sentence is PREFERRED if it sits in a "preferred / nice to have" section or contains a preference
+    cue ("a plus", "preferred", "nice to have", "bonus", "ideally"...). Otherwise it is MANDATORY.
+    Job ads often don't mark anything, so "unmarked" defaults to mandatory - the conservative choice
+    for a screening tool, and stated as an assumption.
+  * A skill is preferred only if EVERY mention of it is preferred; one mandatory mention wins.
+  * Unfamiliar requirements: phrases after cues like "experience with", "knowledge of", "proficiency in"
+    that the taxonomy does not recognise. They are kept as free text and matched semantically later,
+    so new skills work without code changes.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+
+from talentlens.nlp.education import jd_required_level
+from talentlens.nlp.experience import required_years
+from talentlens.nlp.taxonomy import get_matcher
+from talentlens.nlp.text_clean import chunks, is_boilerplate, jd_sections
+
+_PREFERRED = re.compile(r"\b(a plus|is a plus|are a plus|plus\b(?=[.,;)])|preferred|preferably|nice[- ]to[- ]have|"
+                        r"bonus|desired|desirable|ideally|advantage|advantageous|good to have|not required)", re.I)
+_CUE = re.compile(r"(?:experience (?:with|in|using)|knowledge of|proficien(?:cy|t) (?:in|with)|familiar(?:ity)? with|"
+                  r"expertise (?:in|with)|skilled in|understanding of|hands-on (?:experience )?with|background in|"
+                  r"working knowledge of|exposure to|certifi(?:ed|cation) in)\s+([^.;:\n]{3,90})", re.I)
+_TITLE = re.compile(r"(?:job title|position title|position|title|role)\s*:\s*([^\n.|]{3,80}?)(?=\s*(?:\n|\||location|duration|$|[A-Z][a-z]+:))", re.I)
+_SPLIT = re.compile(r",|\band\b|\bor\b|/|&|\(|\)", re.I)
+_GENERIC = {"the", "a", "an", "strong", "excellent", "good", "solid", "proven", "ability", "related", "relevant",
+            "various", "other", "similar", "etc", "including", "such", "as", "field", "fields", "tools", "work",
+            "working", "environment", "industry", "best", "practices", "concepts", "skills", "experience", "years",
+            "year", "knowledge", "understanding", "plus", "preferred", "required", "team", "teams", "using", "use",
+            "with", "in", "of", "to", "for", "on", "our", "your", "their", "all", "any", "one", "more", "least"}
+_GENERIC_SINGLE = {"word", "dev", "analysis", "design", "development", "requirements", "regulations", "quick",
+                   "finance", "relational", "operations", "systems", "software", "data", "business", "technology",
+                   "technologies", "management", "applications", "application", "support", "testing", "process",
+                   "processes", "programming", "databases", "security", "infrastructure", "cloud", "platforms"}
+
+
+@dataclass
+class JDRequirements:
+    mandatory_skills: dict[str, str] = field(default_factory=dict)   # skill -> evidence sentence
+    preferred_skills: dict[str, str] = field(default_factory=dict)
+    unknown_mandatory: list[str] = field(default_factory=list)       # free-text requirements not in taxonomy
+    unknown_preferred: list[str] = field(default_factory=list)
+    required_years: float | None = None
+    required_edu: int = 0
+    title: str = ""
+    n_requirement_sentences: int = 0
+    requirement_sentences: list[str] = field(default_factory=list)
+
+
+def _clean_phrase(p: str) -> str | None:
+    words = [w for w in re.sub(r"[^\w+#.\- ]", " ", p).split() if w]
+    while words and words[0].lower() in _GENERIC:
+        words.pop(0)
+    while words and words[-1].lower() in _GENERIC:
+        words.pop()
+    if not words or len(words) > 4:
+        return None
+    if all(w.lower() in _GENERIC or w.isdigit() for w in words):
+        return None
+    if any(w.lower() in {"is", "are", "will", "be", "can", "you", "we", "this", "that"} for w in words):
+        return None  # a clause, not a skill
+    if len(words) == 1:
+        w = words[0]
+        # single words must look like a named technology/tool: Capitalised, ACRONYM, or containing a digit
+        looks_named = w[0].isupper() or any(ch.isdigit() for ch in w) or w.isupper()
+        if not looks_named or w.lower().endswith("ing") or w.lower() in _GENERIC_SINGLE:
+            return None
+    elif words[0].lower().endswith("ing") and words[0][0].islower() and len(words) == 2:
+        return None  # "developing applications" style verb phrases
+    phrase = " ".join(words)
+    return phrase if len(phrase) >= 3 else None
+
+
+def parse_jd(jd: str) -> JDRequirements:
+    m = get_matcher()
+    req = JDRequirements(required_years=required_years(jd), required_edu=jd_required_level(jd))
+    secs = jd_sections(jd)
+    tm = _TITLE.search(jd)
+    if tm:
+        req.title = tm.group(1).strip()[:100]
+    else:  # fall back to the first short line, which is usually the job title
+        first = [c for c in chunks(jd[:600]) if 2 <= len(c.split()) <= 10]
+        req.title = first[0] if first else ""
+
+    mentions: dict[str, list[tuple[bool, str]]] = {}
+    unknown: dict[str, bool] = {}
+    for sec_name, text in secs.items():
+        if sec_name == "boilerplate":
+            continue
+        for sent in chunks(text):
+            if is_boilerplate(sent):
+                continue
+            preferred = sec_name == "preferred" or bool(_PREFERRED.search(sent))
+            if sec_name in ("requirements", "preferred"):
+                req.requirement_sentences.append(sent)
+            for skill in m.extract(sent):
+                if m.category(skill) == "soft":
+                    continue
+                mentions.setdefault(skill, []).append((preferred, sent))
+            for cm in _CUE.finditer(sent):
+                for part in _SPLIT.split(cm.group(1)):
+                    ph = _clean_phrase(part)
+                    if ph and not m.extract(ph):
+                        unknown[ph] = unknown.get(ph, True) and preferred
+
+    for skill, ms in mentions.items():
+        mand = [s for p, s in ms if not p]
+        if mand:
+            req.mandatory_skills[skill] = mand[0]
+        else:
+            req.preferred_skills[skill] = ms[0][1]
+    seen = set()
+    for ph, pref in unknown.items():
+        key = ph.lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        (req.unknown_preferred if pref else req.unknown_mandatory).append(ph)
+    req.unknown_mandatory = req.unknown_mandatory[:8]
+    req.unknown_preferred = req.unknown_preferred[:8]
+    req.n_requirement_sentences = len(req.requirement_sentences)
+    return req

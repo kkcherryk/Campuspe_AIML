@@ -1,0 +1,254 @@
+[
+  {
+    "feature": "tfidf_sim",
+    "group": "semantic",
+    "spearman_vs_label": 0.257,
+    "missing_rate": 0.0,
+    "n": 5458
+  },
+  {
+    "feature": "skill_jaccard",
+    "group": "skills",
+    "spearman_vs_label": 0.225,
+    "missing_rate": 0.0,
+    "n": 5458
+  },
+  {
+    "feature": "sim_doc",
+    "group": "semantic",
+    "spearman_vs_label": 0.223,
+    "missing_rate": 0.0,
+    "n": 5458
+  },
+  {
+    "feature": "sim_profile",
+    "group": "semantic",
+    "spearman_vs_label": 0.223,
+    "missing_rate": 0.0,
+    "n": 5458
+  },
+  {
+    "feature": "family_match",
+    "group": "context",
+    "spearman_vs_label": 0.214,
+    "missing_rate": 0.0,
+    "n": 5458
+  },
+  {
+    "feature": "mand_exact_cov",
+    "group": "skills",
+    "spearman_vs_label": 0.211,
+    "missing_rate": 0.043,
+    "n": 5226
+  },
+  {
+    "feature": "mand_sem_mean",
+    "group": "skills",
+    "spearman_vs_label": 0.206,
+    "missing_rate": 0.043,
+    "n": 5226
+  },
+  {
+    "feature": "pref_cov",
+    "group": "skills",
+    "spearman_vs_label": 0.196,
+    "missing_rate": 0.616,
+    "n": 2098
+  },
+  {
+    "feature": "mand_cov",
+    "group": "skills",
+    "spearman_vs_label": 0.189,
+    "missing_rate": 0.043,
+    "n": 5226
+  },
+  {
+    "feature": "req_cov_mean",
+    "group": "semantic",
+    "spearman_vs_label": 0.159,
+    "missing_rate": 0.006,
+    "n": 5427
+  },
+  {
+    "feature": "exp_meets",
+    "group": "experience",
+    "spearman_vs_label": 0.145,
+    "missing_rate": 0.434,
+    "n": 3087
+  },
+  {
+    "feature": "exp_short",
+    "group": "experience",
+    "spearman_vs_label": -0.14,
+    "missing_rate": 0.434,
+    "n": 3087
+  },
+  {
+    "feature": "req_cov_max",
+    "group": "semantic",
+    "spearman_vs_label": 0.137,
+    "missing_rate": 0.006,
+    "n": 5427
+  },
+  {
+    "feature": "req_cov_p25",
+    "group": "semantic",
+    "spearman_vs_label": 0.101,
+    "missing_rate": 0.006,
+    "n": 5427
+  },
+  {
+    "feature": "sim_head",
+    "group": "semantic",
+    "spearman_vs_label": 0.097,
+    "missing_rate": 0.0,
+    "n": 5458
+  },
+  {
+    "feature": "unknown_n_log",
+    "group": "skills",
+    "spearman_vs_label": 0.082,
+    "missing_rate": 0.0,
+    "n": 5458
+  },
+  {
+    "feature": "n_pref_skills_log",
+    "group": "skills",
+    "spearman_vs_label": 0.078,
+    "missing_rate": 0.0,
+    "n": 5458
+  },
+  {
+    "feature": "unknown_cov",
+    "group": "skills",
+    "spearman_vs_label": 0.072,
+    "missing_rate": 0.347,
+    "n": 3566
+  },
+  {
+    "feature": "mand_missing_log",
+    "group": "skills",
+    "spearman_vs_label": -0.064,
+    "missing_rate": 0.0,
+    "n": 5458
+  },
+  {
+    "feature": "n_mand_skills_log",
+    "group": "skills",
+    "spearman_vs_label": 0.06,
+    "missing_rate": 0.0,
+    "n": 5458
+  },
+  {
+    "feature": "n_resume_skills_log",
+    "group": "context",
+    "spearman_vs_label": 0.058,
+    "missing_rate": 0.0,
+    "n": 5458
+  },
+  {
+    "feature": "exp_over",
+    "group": "experience",
+    "spearman_vs_label": -0.057,
+    "missing_rate": 0.434,
+    "n": 3087
+  },
+  {
+    "feature": "no_mand_skills",
+    "group": "skills",
+    "spearman_vs_label": 0.055,
+    "missing_rate": 0.0,
+    "n": 5458
+  },
+  {
+    "feature": "jd_len_log",
+    "group": "context",
+    "spearman_vs_label": 0.042,
+    "missing_rate": 0.0,
+    "n": 5458
+  },
+  {
+    "feature": "exp_gap",
+    "group": "experience",
+    "spearman_vs_label": -0.039,
+    "missing_rate": 0.434,
+    "n": 3087
+  },
+  {
+    "feature": "edu_meets",
+    "group": "education",
+    "spearman_vs_label": 0.035,
+    "missing_rate": 0.469,
+    "n": 2896
+  },
+  {
+    "feature": "n_resume_sections",
+    "group": "context",
+    "spearman_vs_label": 0.014,
+    "missing_rate": 0.0,
+    "n": 5458
+  },
+  {
+    "feature": "cand_years",
+    "group": "experience",
+    "spearman_vs_label": -0.014,
+    "missing_rate": 0.019,
+    "n": 5352
+  },
+  {
+    "feature": "edu_req_missing",
+    "group": "education",
+    "spearman_vs_label": 0.012,
+    "missing_rate": 0.0,
+    "n": 5458
+  },
+  {
+    "feature": "cand_years_missing",
+    "group": "experience",
+    "spearman_vs_label": 0.009,
+    "missing_rate": 0.0,
+    "n": 5458
+  },
+  {
+    "feature": "resume_len_log",
+    "group": "context",
+    "spearman_vs_label": 0.008,
+    "missing_rate": 0.0,
+    "n": 5458
+  },
+  {
+    "feature": "edu_missing",
+    "group": "education",
+    "spearman_vs_label": 0.007,
+    "missing_rate": 0.0,
+    "n": 5458
+  },
+  {
+    "feature": "stated_dated_diff",
+    "group": "experience",
+    "spearman_vs_label": -0.006,
+    "missing_rate": 0.643,
+    "n": 1949
+  },
+  {
+    "feature": "edu_gap",
+    "group": "education",
+    "spearman_vs_label": 0.002,
+    "missing_rate": 0.469,
+    "n": 2896
+  },
+  {
+    "feature": "edu_level",
+    "group": "education",
+    "spearman_vs_label": -0.001,
+    "missing_rate": 0.069,
+    "n": 5083
+  },
+  {
+    "feature": "req_years_missing",
+    "group": "experience",
+    "spearman_vs_label": -0.001,
+    "missing_rate": 0.0,
+    "n": 5458
+  }
+]

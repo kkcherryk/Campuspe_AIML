@@ -11,7 +11,11 @@
 | B1 | Exploratory and statistical analysis | done | `notebooks/02_eda.ipynb`, `reports/metrics/eda_stats.json` |
 | B2 | Patterns, correlations, anomalies, misleading relationships | done | `docs/02_eda_findings.md` (findings 4, 5 and anomalies) |
 | B3 | At least 5 findings with charts | done | 8 findings, 9 figures in `reports/figures/02_*.png` |
-| C | NLP and features | to do | Module 3 |
+| C1 | Process unstructured resumes and JDs (PDF, sections, chunks) | done | `src/talentlens/nlp/`, `docs/03_features.md` |
+| C2 | Extract and engineer features (36 pair features) | done | `src/talentlens/features/pair_features.py` |
+| C3 | Missing / inconsistent / unfamiliar info | done | NaN + flags, unfamiliar-requirement matching, 4-state ledger |
+| C4 | Leakage prevention, feature justification | done | train-only TF-IDF and calibration; no id features; `docs/03_features.md` |
+| O7 | Missing info vs confirmed mismatch | done | `src/talentlens/features/ledger.py` + tests |
 | D | Baseline + 3 models | to do | Module 4 |
 | E | Evaluation and error analysis | to do | Module 6 |
 | O | `predict()` with all outputs | to do | Module 5 |
