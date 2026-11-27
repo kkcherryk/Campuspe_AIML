@@ -1,0 +1,36 @@
+# TalentLens AI — central configuration. All scripts read from here.
+seed: 42
+
+paths:
+  raw: data/raw
+  processed: data/processed
+  reports: reports
+  figures: reports/figures
+  metrics: reports/metrics
+  models: models
+
+datasets:
+  primary:
+    repo_id: cnamuangtoun/resume-job-description-fit
+    revision: 08978e21714984bb417547d2c0f9b477f5298163   # pinned commit for reproducibility
+    files: [train.csv, test.csv]
+  external:
+    repo_id: netsol/resume-score-details
+    revision: f2b49384c133beaf0a927bad6f91acc633cd0326
+    # GPT-4o generated + scored; used ONLY as an out-of-distribution test set
+
+labels:
+  # original label -> TalentLens label -> ordinal id
+  mapping:
+    "No Fit": Unsuitable
+    "Potential Fit": Partially Suitable
+    "Good Fit": Suitable
+  order: [Unsuitable, Partially Suitable, Suitable]
+
+cleaning:
+  min_resume_chars: 200
+  min_jd_chars: 100
+  near_dup_threshold: 0.95     # cosine on char n-gram TF-IDF
+
+split:
+  val_fraction: 0.15            # of the training pool, grouped by JD

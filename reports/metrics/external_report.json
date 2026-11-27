@@ -1,0 +1,38 @@
+{
+  "n_files": 1031,
+  "unreadable_files": 0,
+  "relation_counts_all": {
+    "match": 648,
+    "mismatch": 201,
+    "invalid": 142,
+    "empty_additional_info": 40
+  },
+  "n_usable_pairs": 622,
+  "usable_relation_counts": {
+    "match": 464,
+    "mismatch": 158
+  },
+  "n_invalid_examples": 177,
+  "gpt_score_by_relation": {
+    "match": {
+      "count": 464.0,
+      "mean": 6.18,
+      "std": 1.72,
+      "min": 1.0,
+      "25%": 5.14,
+      "50%": 6.42,
+      "75%": 7.45,
+      "max": 9.42
+    },
+    "mismatch": {
+      "count": 158.0,
+      "mean": 4.82,
+      "std": 2.02,
+      "min": 0.0,
+      "25%": 3.33,
+      "50%": 4.88,
+      "75%": 6.31,
+      "max": 8.88
+    }
+  }
+}

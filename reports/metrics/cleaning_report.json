@@ -1,0 +1,30 @@
+{
+  "columns_raw": [
+    "resume_text",
+    "job_description_text",
+    "label",
+    "orig_split"
+  ],
+  "n_raw": 8000,
+  "unmapped_labels": 0,
+  "resumes_with_email": 41,
+  "dropped_missing_label": 0,
+  "dropped_short_resume": 0,
+  "dropped_short_jd": 23,
+  "pairs_with_conflicting_labels": 6,
+  "rows_dropped_label_conflict": 12,
+  "rows_dropped_exact_duplicate": 1,
+  "n_unique_jd_exact": 350,
+  "n_jd_groups_near_dup": 346,
+  "n_unique_resume_exact": 641,
+  "n_resume_groups_near_dup": 615,
+  "orig_test_rows_with_jd_seen_in_train": 34,
+  "orig_test_rows_with_resume_seen_in_train": 1758,
+  "orig_test_rows": 1759,
+  "n_clean": 7964,
+  "label_counts": {
+    "Unsuitable": 3987,
+    "Suitable": 1996,
+    "Partially Suitable": 1981
+  }
+}
