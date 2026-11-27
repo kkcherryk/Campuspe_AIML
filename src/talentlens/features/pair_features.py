@@ -28,6 +28,15 @@ FEATURE_GROUPS = {
 }
 FEATURES = [f for g in FEATURE_GROUPS.values() for f in g]
 
+# Embedding interaction: element-wise product of the resume and JD profile vectors (MiniLM, 384 dims).
+# The model compresses it with PCA inside its pipeline (fitted on training data only).
+EMB_DIM = 384
+EMB_FEATURES = [f"emb_{i}" for i in range(EMB_DIM)]
+
+
+def embedding_interaction(r: ResumeProfile, j: JDProfile) -> np.ndarray:
+    return (r.profile_vec * j.profile_vec).astype(np.float32)
+
 
 def _cos(a: np.ndarray, b: np.ndarray) -> float:
     return float(a @ b)

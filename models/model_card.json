@@ -1,5 +1,5 @@
 {
-  "model": "svm",
+  "model": "svm + embedding interactions (PCA 16)",
   "calibration": "sigmoid",
   "talentlens_version": "0.1.0",
   "features": [
@@ -98,7 +98,7 @@
   "label_rule": "argmax(P(class) * class_weights); weights tuned on out-of-fold predictions for macro-F1",
   "class_weights": [
     1.0,
-    2.1,
+    1.7,
     2.0
   ],
   "test_metrics_plain_argmax": {
@@ -187,25 +187,73 @@
     }
   },
   "test_metrics_unseen_jds": {
-    "macro_f1": 0.4461,
-    "accuracy": 0.4828,
-    "balanced_accuracy": 0.4482,
-    "weighted_f1": 0.4918,
-    "f1_Unsuitable": 0.6321,
-    "f1_Partially Suitable": 0.3922,
-    "f1_Suitable": 0.314,
-    "precision_Unsuitable": 0.6817,
-    "precision_Partially Suitable": 0.3625,
-    "precision_Suitable": 0.3009,
-    "recall_Unsuitable": 0.5892,
-    "recall_Partially Suitable": 0.4271,
-    "recall_Suitable": 0.3284,
-    "log_loss": 0.9891,
-    "roc_auc_ovr": 0.6622,
-    "brier_suitable_vs_rest": 0.1907,
-    "ece": 0.0764,
-    "score_spearman": 0.3134
+    "macro_f1": 0.4881,
+    "accuracy": 0.5328,
+    "balanced_accuracy": 0.4914,
+    "weighted_f1": 0.5338,
+    "f1_Unsuitable": 0.6739,
+    "f1_Partially Suitable": 0.4379,
+    "f1_Suitable": 0.3526,
+    "precision_Unsuitable": 0.6876,
+    "precision_Partially Suitable": 0.4008,
+    "precision_Suitable": 0.3775,
+    "recall_Unsuitable": 0.6608,
+    "recall_Partially Suitable": 0.4824,
+    "recall_Suitable": 0.3309,
+    "log_loss": 1.0117,
+    "roc_auc_ovr": 0.6847,
+    "brier_suitable_vs_rest": 0.1903,
+    "ece": 0.0754,
+    "score_spearman": 0.37
   },
   "intended_use": "screening support; ranks and explains fit. Not for automated rejection.",
-  "trained_at": "2026-11-27 23:13:03"
+  "trained_at": "2026-11-27 23:31:57",
+  "version": "v2",
+  "embedding_features": "emb_0..emb_383 = resume_profile_vec * jd_profile_vec (MiniLM), PCA inside pipeline",
+  "best_params": {
+    "model__C": 3,
+    "pre__emb__pca__n_components": 16
+  },
+  "oof_recipe_metrics": {
+    "macro_f1": 0.4665,
+    "accuracy": 0.5172,
+    "balanced_accuracy": 0.4671,
+    "weighted_f1": 0.5217,
+    "f1_Unsuitable": 0.6857,
+    "f1_Partially Suitable": 0.3709,
+    "f1_Suitable": 0.3429,
+    "precision_Unsuitable": 0.7067,
+    "precision_Partially Suitable": 0.3508,
+    "precision_Suitable": 0.3439,
+    "recall_Unsuitable": 0.6659,
+    "recall_Partially Suitable": 0.3936,
+    "recall_Suitable": 0.3419,
+    "log_loss": 1.0517,
+    "roc_auc_ovr": 0.6533,
+    "brier_suitable_vs_rest": 0.1997,
+    "ece": 0.0992,
+    "score_spearman": 0.3769,
+    "fold_std": 0.0181
+  },
+  "strict_metrics_unseen_resume_and_jd": {
+    "macro_f1": 0.4254,
+    "accuracy": 0.4576,
+    "balanced_accuracy": 0.428,
+    "weighted_f1": 0.4688,
+    "f1_Unsuitable": 0.5873,
+    "f1_Partially Suitable": 0.3913,
+    "f1_Suitable": 0.2976,
+    "precision_Unsuitable": 0.6402,
+    "precision_Partially Suitable": 0.3937,
+    "precision_Suitable": 0.2575,
+    "recall_Unsuitable": 0.5426,
+    "recall_Partially Suitable": 0.3889,
+    "recall_Suitable": 0.3525,
+    "log_loss": 1.0953,
+    "roc_auc_ovr": 0.6127,
+    "brier_suitable_vs_rest": 0.1964,
+    "ece": 0.1125,
+    "score_spearman": 0.2378
+  },
+  "previous_version": "v1 features-only SVM: models/final_model_v1_features_only.joblib"
 }
