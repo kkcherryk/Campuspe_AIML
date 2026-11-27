@@ -1,0 +1,179 @@
+# Module 4: models, experiments and the final choice
+
+Every number here comes from `reports/metrics/model_comparison.json`, `reports/metrics/experiments.json` or `experiments/log.csv`, which has one row per run.
+
+To reproduce:
+
+```
+.\.venv\Scripts\python.exe -m talentlens.models.train
+.\.venv\Scripts\python.exe -m talentlens.models.experiments
+```
+
+## Setup
+
+- **Data:** "dev" = the train and validation splits (6,365 pairs, 278 JD groups). The test split (1,599 pairs) has no JD in common with dev.
+- **Validation:** 5-fold `StratifiedGroupKFold` grouped by JD. Every validation fold contains only job descriptions the model hasn't seen, which is the situation CampusPe's hidden test will create.
+- **Main metric: macro-F1.** It treats the three classes equally. Always answering "Unsuitable" gets 50% accuracy but only 0.22 macro-F1, so accuracy alone would reward a useless model.
+- **Other metrics:** accuracy, balanced accuracy, per-class precision/recall/F1, log loss, one-vs-rest ROC-AUC, Brier score, expected calibration error (ECE), and the Spearman correlation between the 0–100 score and the label.
+- **Reproducibility:** seed 42 everywhere; every tuning run and experiment is appended to `experiments/log.csv`.
+
+## Models compared
+
+| Model | Why it's in the comparison | Hyperparameters searched | Best |
+|---|---|---|---|
+| Majority class | lower bound | – | – |
+| Random by class frequency | lower bound | – | – |
+| **Keyword matching** (TF-IDF cosine → logistic regression) | what a plain ATS keyword matcher would do | – | – |
+| Logistic Regression | simple, interpretable, linear | C: 0.01 … 3 | C = 3 |
+| SVM (RBF kernel) | non-linear, works well on small tabular data | C: 0.3 … 10, gamma | C = 3, gamma = scale |
+| Random Forest | non-linear, handles interactions | depth, min leaf size, max features (72 combinations) | depth 10, leaf 20, features 0.5 |
+| Histogram Gradient Boosting | usually strongest on tabular data, handles NaN natively | learning rate, depth, leaves, min leaf, L2, iterations (64 combinations) | lr 0.03, 300 iterations, leaf ≥ 100 |
+
+Linear models and the SVM get median imputation and scaling inside their pipelines, so the imputer is fitted only on training folds. The missing-value flags from Module 3 still tell them which values were missing. Every model uses balanced class weights.
+
+## Results (grouped CV = unseen job descriptions)
+
+![comparison](../reports/figures/04_model_comparison.png)
+
+| Model | CV macro-F1 | Train folds | Overfit gap | Deployed recipe, out-of-fold* |
+|---|---|---|---|---|
+| Majority | 0.223 | 0.223 | 0.00 | 0.223 |
+| Random | 0.347 | 0.333 | −0.01 | 0.347 |
+| Keyword matching | 0.392 | 0.394 | 0.00 | 0.416 |
+| Logistic Regression | 0.417 ± 0.028 | 0.487 | +0.07 | 0.421 |
+| **SVM** | **0.435 ± 0.017** | 0.803 | +0.37 | 0.428 |
+| Random Forest | 0.421 ± 0.024 | 0.733 | +0.31 | 0.424 |
+| Gradient Boosting | 0.439 ± 0.025 | 0.960 | +0.52 | 0.450 |
+
+\*Deployed recipe = calibrated probabilities plus class weights tuned on out-of-fold predictions (explained below).
+
+**All four ML models beat the keyword-matching baseline.** The gain is real but modest (about +0.04 macro-F1). That fits the 20–25% label noise estimated in Module 1: no model can be much more accurate than its labels.
+
+## Choosing the model, and checking the choice
+
+**Selection rule** (written down before seeing test results):
+1. Take the best model on the deployed recipe.
+2. If a simpler model is within one CV standard deviation, consider it.
+3. Break the tie on out-of-fold log loss.
+
+That rule picked the SVM over Gradient Boosting.
+
+**Checking the tie-break.** I noticed the log-loss comparison was unfair: the SVM's probabilities had already been calibrated, while Gradient Boosting's were raw. So I re-ran all four models with **exactly the same recipe** (sigmoid calibration, grouped out-of-fold probabilities, each model's own tuned weights):
+
+| Same recipe for all | Macro-F1 | ± std across folds | Log loss | ECE |
+|---|---|---|---|---|
+| Logistic Regression | 0.415 | 0.027 | **0.999** | **0.048** |
+| **SVM (chosen)** | 0.437 | **0.017** | 1.042 | 0.083 |
+| Random Forest | 0.426 | 0.029 | 1.015 | 0.071 |
+| Gradient Boosting | 0.442 | 0.024 | 1.057 | 0.085 |
+
+Gradient Boosting leads by only 0.005 macro-F1, much less than the fold-to-fold noise (about 0.02). It also has worse log loss and more variance. **The SVM choice holds.**
+
+Logistic Regression has the most honest probabilities (lowest ECE) but the weakest labels. That's a real trade-off, and I'd revisit it if calibrated scores mattered more than labels.
+
+## Calibration and the decision rule
+
+- Sigmoid calibration beat isotonic on out-of-fold log loss (1.042 vs 1.082), so the 0–100 score uses sigmoid-calibrated probabilities.
+- **Problem:** calibrated probabilities correctly lean toward "Unsuitable", since half the data is Unsuitable. Taking the most probable class therefore *under-predicts* the two smaller classes. The SVM's out-of-fold macro-F1 fell from 0.435 to 0.407 after calibration.
+- **Fix:** keep the probabilities as they are (for the score and confidence), and choose the label as `argmax(P × w)`. The weights `w = [1.0, 2.1, 2.0]` are tuned on out-of-fold predictions only, never on the test set. That brings out-of-fold macro-F1 back to 0.437. Code: `models/final.py`, test: `tests/test_model_utils.py`.
+- **Disclosure:** the first training run (plain argmax) is preserved in `model_comparison_v1_argmax.json`. I spotted the problem in the out-of-fold numbers before the v1 test result came in. Both test results are reported below.
+
+## Held-out test (unseen job descriptions)
+
+| Final model: SVM + sigmoid + weights | Value |
+|---|---|
+| macro-F1 | **0.446** (plain argmax would give 0.420) |
+| accuracy / balanced accuracy | 0.483 / 0.448 |
+| per-class recall: Unsuitable / Partial / Suitable | 0.59 / 0.43 / 0.33 (argmax: 0.80 / 0.25 / 0.22) |
+| ROC-AUC (one-vs-rest) | 0.662 |
+| log loss / ECE | 0.989 / 0.076 |
+| Spearman(score, label) | 0.31 |
+
+Other models on the same test set (each with its own out-of-fold weights):
+
+| Model | Test macro-F1 |
+|---|---|
+| keyword matching | 0.379 |
+| Logistic Regression | 0.483 |
+| SVM | 0.460 |
+| Random Forest | 0.453 |
+| Gradient Boosting | 0.488 |
+
+The SVM is beaten here by Logistic Regression and Gradient Boosting. I'm **not** switching models because of that. The test set has only about 70 JD groups, so differences of ±0.04 are within its noise. And choosing a model by looking at the test set would turn it into a second validation set. The fact that model rankings flip between CV and test is itself evidence that these four models are statistically tied.
+
+## Leakage experiment: why "98% accuracy" claims need checking
+
+![leakage](../reports/figures/04_leakage.png)
+
+| Test macro-F1 | Random split | JD-grouped split |
+|---|---|---|
+| SVM on our features | 0.583 | **0.442** |
+| A model that only sees which JD and which resume it is (no content at all) | **0.618** | 0.362 |
+
+- A model that never reads a single word beats our real model on a random split. Its "skill" is remembering which JD and which resume it's looking at.
+- On unseen JDs it collapses to about chance (0.362 vs 0.347 for random guessing).
+- Our real model also loses about 14 points when the jobs are new, so a random split overstates its quality.
+
+This is the core of my answer to "how would you verify a model reporting 98% accuracy?" (critical-thinking Q1).
+
+## Strict test: unseen resumes and unseen JDs
+
+Trained on 4,266 pairs and tested on 566 pairs whose resumes **and** JDs were never seen: **macro-F1 0.384**, accuracy 0.415, ROC-AUC 0.597.
+
+That's lower than the 0.442 on unseen JDs alone, for three reasons:
+- less training data,
+- a shifted class mix,
+- the model was getting some help from having seen the resumes before.
+
+**I treat 0.38–0.45 as the honest range for how this model will do on CampusPe's hidden data.**
+
+## Over- and underfitting
+
+![learning curve](../reports/figures/04_learning_curve.png)
+
+- Training-fold macro-F1 falls from 0.91 to 0.80 as data grows. Held-out-JD macro-F1 rises slowly from 0.40 to 0.44 and hasn't flattened.
+- The large gap is **high variance (overfitting)**. The rising validation curve says more data, or more distinct JDs, would still help. It's not a capacity (underfitting) problem: the models can fit the training data easily, but much of what they fit there is noise.
+- Gradient Boosting (train 0.96) and Random Forest (0.73) overfit even more. Stronger regularisation (min leaf 100) didn't close the gap.
+- Logistic Regression has the smallest gap (+0.07), so it's the least overfit but also the least expressive.
+
+## Ablation: what each feature group adds (SVM, grouped CV)
+
+| Feature set | Macro-F1 |
+|---|---|
+| all features | **0.435 ± 0.017** |
+| without skills | 0.416 |
+| without experience | **0.398** (largest drop) |
+| without education | 0.430 |
+| without semantic | 0.415 |
+| without context | 0.416 |
+| only skills | 0.376 |
+| only experience | 0.396 |
+| only education | 0.278 |
+| only semantic | 0.393 |
+| only context | 0.400 |
+
+- **Experience is the most useful group in combination**, even though each experience feature alone correlated weakly with the label (Module 3). It's the "sweet spot" pattern from Module 2: a non-linear model can use it, a single correlation can't see it.
+- Education adds almost nothing on this data, as Module 2 predicted.
+- No group alone comes close to all of them together, which again argues for learning how to combine weak signals.
+
+## Embeddings as model features
+
+I tried adding resume × JD embedding interactions directly as features: the element-wise product of the two MiniLM profile vectors (384 dimensions), compressed with PCA. The PCA is fitted inside each CV fold, so no information leaks from validation folds.
+
+| Feature set (SVM, grouped CV) | Macro-F1 |
+|---|---|
+| 36 engineered features | 0.435 ± 0.017 |
+| + PCA-8 embedding interactions | **0.456 ± 0.017** |
+| + PCA-32 embedding interactions | 0.464 ± 0.034 |
+| PCA-32 embeddings only | 0.456 ± 0.021 |
+
+- Embeddings carry signal the hand-built features miss. With 8 components the gain (+0.021) is larger than one standard deviation and just as stable.
+- Embeddings *alone* do as well as my 36 features. That's a humbling and useful result: hand-crafted features aren't automatically better.
+- The trade-off is explainability: a PCA component can't be translated into "you're missing SQL". Whether to adopt them is decided after this module (see the README changelog).
+
+## Limitations
+
+- **Absolute scores are modest** (0.38–0.45 macro-F1 on unseen data). The main causes are label noise (Module 1), the small number of distinct JDs, and a single public dataset.
+- **Every model overfits a lot.** More JDs would help more than more pairs of the same JDs.
+- **The test set is small** in distinct JDs. Model rankings on it aren't reliable, so selection relies on grouped CV.
+- **Class weights are tuned to this data's class balance.** On a pool with a different Suitable rate, the rule should be re-tuned (or the score used directly).

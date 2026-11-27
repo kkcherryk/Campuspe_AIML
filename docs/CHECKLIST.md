@@ -16,7 +16,10 @@
 | C3 | Missing / inconsistent / unfamiliar info | done | NaN + flags, unfamiliar-requirement matching, 4-state ledger |
 | C4 | Leakage prevention, feature justification | done | train-only TF-IDF and calibration; no id features; `docs/03_features.md` |
 | O7 | Missing info vs confirmed mismatch | done | `src/talentlens/features/ledger.py` + tests |
-| D | Baseline + 3 models | to do | Module 4 |
+| D1 | Baseline + at least 3 models compared | done | 3 baselines + LR, SVM, RF, gradient boosting; `docs/04_models.md` |
+| D2 | Train, validate, tune; experiment log; justified selection | done | grouped CV, grid search, `experiments/log.csv`, fair calibrated comparison |
+| D3 | Real ML (not rules / LLM) | done | label and score come from the calibrated SVM |
+| E2 | Over/underfitting, generalization | done | learning curve, train-vs-CV gaps, leakage and strict-split experiments |
 | E | Evaluation and error analysis | to do | Module 6 |
 | O | `predict()` with all outputs | to do | Module 5 |
 | U | Basic UI | to do | UI step |

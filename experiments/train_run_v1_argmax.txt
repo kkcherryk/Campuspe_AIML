@@ -1,0 +1,26 @@
+﻿dev 6365 pairs (280 JD groups) | test 1599 pairs
+.\.venv\Scripts\python.exe : D:\Campuspe_AIML\src\talentlens\models\common.py:70: ConstantInputWarning: An input array 
+is constant; the correlation coefficient is not defined.
+At line:1 char:427
++ ... FFERED="1"; .\.venv\Scripts\python.exe -m talentlens.models.train *>  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (D:\Campuspe_AIM...is not defined.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  out["score_spearman"] = spearmanr(score_from_proba(proba), y)[0]
+baseline_majority      CV macro-F1 0.223 ± 0.001 | train 0.223 | gap -0.000 | 14.0s
+baseline_stratified    CV macro-F1 0.347 ± 0.005 | train 0.333 | gap -0.014 | 7.4s
+baseline_keyword_lr    CV macro-F1 0.392 ± 0.018 | train 0.394 | gap +0.002 | 0.9s
+logreg                 CV macro-F1 0.417 ± 0.028 | train 0.487 | gap +0.070 | 1.9s
+svm                    CV macro-F1 0.435 ± 0.017 | train 0.803 | gap +0.368 | 100.0s
+random_forest          CV macro-F1 0.421 ± 0.024 | train 0.733 | gap +0.313 | 143.2s
+hist_gb                CV macro-F1 0.446 ± 0.027 | train 1.000 | gap +0.554 | 218.6s
+near-tie: svm is within 1 std of hist_gb and simpler -> considered
+best CV: hist_gb; chosen after simplicity/log-loss check: svm
+calibration (OOF): {'sigmoid': (1.0424, 0.0834, 0.4065), 'isotonic': (1.0819, 0.0821, 0.4094)} -> sigmoid
+TEST (unseen JDs): {'macro_f1': 0.4197, 'accuracy': 0.5191, 'balanced_accuracy': 0.4262, 'weighted_f1': 0.4859, 'f1_Unsuitable': 0.6882, 'f1_Partially Suitable': 0.3067, 'f1_Suitable': 0.2642, 'precision_Unsuitable': 0.6023, 'precision_Partially Suitable': 0.3937, 'precision_Suitable': 0.3204, 'recall_Unsuitable': 0.8028, 'recall_Partially Suitable': 0.2513, 'recall_Suitable': 0.2247, 'log_loss': 0.9891, 'roc_auc_ovr': 0.6622, 'brier_suitable_vs_rest': 0.1907, 'ece': 0.0764, 'score_spearman': 0.3134}
+D:\Campuspe_AIML\src\talentlens\models\common.py:70: ConstantInputWarning: An input array is constant; the correlation 
+coefficient is not defined.
+  out["score_spearman"] = spearmanr(score_from_proba(proba), y)[0]
+done in 600s
+EXIT 0
