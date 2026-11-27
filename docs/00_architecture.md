@@ -1,290 +1,180 @@
-# Module 0 — TalentLens AI: Architecture & Plan
+# TalentLens AI: architecture and plan
 
-> Status: **design only, no code yet.** Waiting for approval before Module 1.
-> Deadline: **29 Nov 2026, 18:00 IST** (about 45 working hours from the start of this plan).
+These are my design notes, written before any code. The deadline is 29 Nov 2026, 6 PM IST, so the plan is time-boxed.
 
----
+## How I see the problem
 
-## 1. Understanding of the problem
+We get two blocks of text, a resume and a job description, and have to say how well they fit.
 
-We have two pieces of unstructured text: a **resume** and a **job description (JD)**. We need to predict how well they fit.
+The first thing I noticed is that this isn't really "classify the resume". The same resume can be a great fit for one job and a bad fit for another. The label belongs to the pair, not to either document. So the model should learn from features that describe the pair. Examples:
 
-This is **not** a document-classification problem ("is this a Data Science resume?"). It is a **pair-matching problem**: the same resume can be *Suitable* for one JD and *Unsuitable* for another. So the model must learn from **features of the (resume, JD) pair**, such as how much of the JD's mandatory skill set the resume covers and whether the candidate meets the experience requirement. It should not learn from the words of either document alone.
+- what fraction of the job's required skills show up in the resume
+- the gap between the years the job asks for and the years the candidate has
+- whether the education level meets the requirement
+- how close the two texts are in meaning
 
-That one decision drives everything else:
+There's a nice side effect. A feature like "60% of required skills covered" means the same thing for a nurse job as for a Python job. That is what should let the model work on job roles it never saw in training.
 
-- It is the reason the model can **generalize to unseen job roles**. A feature like "fraction of mandatory skills covered = 0.4" means the same thing for a nurse JD as for a Python JD.
-- It is the reason we must **split data by JD/resume groups**. If the same JD appears in train and test, the model can memorise the JD and look much better than it really is. That inflated score is exactly the trap behind CampusPe's "98% accuracy" question.
+It also means I have to be careful with splitting. If the same job description is in both train and test, the model can just remember it, and the test score will look better than it should. I expect this to be the trap behind CampusPe's "98% accuracy" question.
 
-What CampusPe will actually test is hidden data and unseen scenarios: reliability, consistency, generalization and efficiency. So **robustness beats raw accuracy**.
+CampusPe will test on their own hidden data, so I'm prioritising reliability on unseen inputs over squeezing out the last bit of accuracy.
 
----
+## What the assignment requires
 
-## 2. Mandatory requirements checklist
-
-Legend: ☐ = to do. This list is copied into `docs/CHECKLIST.md` and ticked as we go.
-
-| # | Requirement (from the PDF) | Where it is satisfied |
+| Area | What they ask | Where I handle it |
 |---|---|---|
-| A1 | Source / generate dataset ourselves | Module 1 |
-| A2 | Document sources, licences, ground-truth labels | `docs/01_dataset.md` |
-| A3 | Assumptions, limitations, biases | `docs/01_dataset.md` |
-| A4 | Find and fix data-quality issues | `src/talentlens/data/clean.py` |
-| B1 | EDA and statistical analysis | `notebooks/02_eda.ipynb` |
-| B2 | Patterns, correlations, anomalies, misleading relationships | `docs/02_eda_findings.md` |
-| B3 | **≥ 5 findings** with visualizations | `reports/figures/` |
-| C1 | Process unstructured resumes and JDs | `src/talentlens/nlp/` |
-| C2 | Extract and engineer features | `src/talentlens/features/` |
-| C3 | Handle missing, inconsistent and unfamiliar info | NLP + three-state evidence ledger |
-| C4 | Prevent data leakage and justify features | Group split + `docs/03_features.md` |
-| D1 | Baseline + **≥ 3 models** compared | Dummy, LR, SVM, RF, (+ gradient boosting) |
-| D2 | Train, validate, optimize, document experiments | `experiments/log.csv` + `docs/04_models.md` |
-| D3 | Real ML, not rules or an LLM wrapper | Final label and score come from the trained model |
-| E1 | Metrics beyond accuracy | Macro-F1, per-class P/R, confusion matrix, ROC-AUC, Brier/ECE |
-| E2 | Overfitting / underfitting / generalization | Learning curves, train-vs-val gap, unseen-JD split |
-| E3 | **≥ 5 wrong or hard cases** analysed | `docs/06_error_analysis.md` |
-| E4 | Performance by profile / job category | Sliced metrics |
-| E5 | Measurable improvement recommendations | `docs/06_error_analysis.md` |
-| O1 | Input: resume and JD as plain text | `predict()` |
-| O2 | Score 0–100, 3-class suitability | `predict()` |
-| O3 | Matched skills, missing mandatory requirements | Evidence ledger |
-| O4 | Experience and qualification assessment | Evidence ledger |
-| O5 | Prediction explanation | `explain.py` |
-| O6 | Document what the score means | `docs/05_scoring.md` |
-| O7 | **Missing info vs confirmed mismatch** | Three-state ledger (see §3.3) |
-| O8 | `predict(resume, job_description)` → JSON-serializable dict | `src/talentlens/inference/predict.py` |
-| U1 | **Basic UI**: PDF upload or text entry, JD entry, show all outputs | `ui/` + `api/` |
-| T1 | 6 critical-thinking answers backed by evidence | `docs/08_critical_thinking.md` |
-| G1 | Python, no paid API, reproducible | `requirements.txt`, fixed seeds, `make`-style scripts |
-| G2 | AI-tool usage disclosed | README |
-| S1 | One GitHub repo with all artifacts | Repo root |
-| S2 | README: setup, UI run steps, dependencies, assumptions, limitations, AI disclosure | `README.md` |
-| X1 | Works on unseen inputs with no retraining | Pair features + fixed artifacts |
+| Data | find or build a dataset, document sources, labels, licences, biases, quality issues | Module 1, `docs/01_dataset.md` |
+| EDA | statistical analysis, at least 5 findings with charts | Module 2 |
+| Features | process raw resumes/JDs, handle missing and unfamiliar info, avoid leakage | Module 3 |
+| Models | a baseline plus at least 3 models, tuning, experiment log, justified choice | Module 4 |
+| Evaluation | metrics beyond accuracy, over/underfitting, 5+ error cases, slices by category | Module 6 |
+| Output | `predict(resume, job_description)` returning score, label, matched skills, missing requirements, experience and education checks, explanation | Module 5 |
+| Missing vs mismatch | tell "resume doesn't say" apart from "resume says no" | evidence ledger (below) |
+| UI | basic UI with PDF upload or text entry | UI step |
+| Write-up | 6 critical-thinking answers, README with setup, limitations, AI usage | Module 10 |
 
-**One conflict to flag:** the master prompt says "do not build a UI", but the **PDF makes a basic UI mandatory** (§3), and you also asked for smooth animations. Plan: the ML work comes first, then a lightweight animated UI in a fixed time-box of about 3 hours (§9).
+One conflict: my original brief said to skip the UI, but CampusPe's PDF says a basic UI is mandatory. So I'm building one, a small, animated page on top of a proper API, but only after the ML parts are solid.
 
----
-
-## 3. Proposed AI/ML architecture
+## Architecture
 
 ```
-                ┌──────────────── OFFLINE (training) ────────────────┐
- public data ─► clean ─► label audit ─► GROUP split (by JD / resume)
-                                         │
-                       NLP feature extraction (same code as online)
-                                         │
-                 pair feature matrix  ──►  models: Dummy │ LR │ SVM │ RF │ HGB
-                                         │        (CV + tuning, experiment log)
-                          select ─► calibrate (isotonic) ─► conformal thresholds
-                                         │
-                                  models/*.joblib  +  model_card.json
-                └────────────────────────────────────────────────────┘
+TRAINING
+  public data -> clean -> label audit -> grouped split (by job / resume)
+             -> feature extraction (same code used at prediction time)
+             -> models: baseline, Logistic Regression, SVM, Random Forest, Gradient Boosting
+             -> pick best on validation -> calibrate probabilities -> save model
 
-                ┌──────────────── ONLINE (predict) ──────────────────┐
- resume (PDF/text) ─► extract text ─► clean ─► parse:
- JD (text)         ─►                skills · education · experience · requirements
-                                         │
-            ┌────────────────────────────┼─────────────────────────────┐
-     Evidence Ledger              Semantic layer                  Feature vector
- (requirement-by-requirement:   (MiniLM sentence embeddings:   (≈ 30 pair features)
-  MATCHED / MISSING_INFO /      fuzzy skill match, section                │
-  CONFIRMED_MISMATCH)           similarity)                     calibrated ML model
-            └────────────────────────────┼─────────────────────────────┘
-                                         ▼
-     score 0-100 · label · confidence · prediction set · explanation (SHAP / coef.)
-                                         │
-                       FastAPI ─► animated web UI   ·   grounded assistant (optional)
+PREDICTION
+  resume (PDF or text) + job description
+    -> extract and clean text
+    -> parse skills, experience, education, requirements
+    -> evidence ledger + semantic similarity + feature vector
+    -> trained model -> score, label, confidence, explanation
+    -> FastAPI -> web UI
 ```
 
-### 3.1 Layers and responsibilities
+### The pieces
 
-| Layer | What it does | Why it is separate |
-|---|---|---|
-| **Parsing (NLP)** | Turns raw text into structured facts: skills, years, degrees, sections | Can be unit-tested deterministically. Errors show up here first. |
-| **Evidence ledger** | Checks each JD requirement against the resume and gives it a state | Makes the output auditable. Satisfies "missing vs mismatch". |
-| **Semantic layer** | Embedding similarity for skills and sections the taxonomy doesn't know | Handles unseen skills and synonyms ("built REST services" ≈ "API development"). |
-| **ML model** | Learns how to *weigh* the evidence into a suitability label | This is the genuine ML part. Weights come from data, not hand-tuning. |
-| **Calibration + conformal** | Turns model output into honest probabilities and an uncertainty set | "Confidence where statistically justified" is an explicit requirement. |
-| **Explanation** | Per-prediction feature contributions + ledger evidence | Explanations cite real extracted evidence. Nothing is invented. |
+- **Parsing.** Turns raw text into facts: skills, years of experience, degree, which requirements are mandatory or preferred. This part is deterministic, so it's easy to unit-test.
+- **Evidence ledger.** Goes through the job's requirements one at a time and marks each one:
+  - `MATCHED`: the resume shows it. Example: the job wants 3+ years of Python and the resume says 4 years.
+  - `CONFIRMED_MISMATCH`: the resume shows the opposite. Example: the job wants 5+ years and the resume says 2.
+  - `MISSING_INFO`: the resume doesn't mention it, so we can't judge. Example: a degree is required but there's no education section.
 
-### 3.2 Feature groups (pair features, ~30 in total)
+  The assignment explicitly asks for this distinction. It matters because a resume without an education section isn't proof the person has no degree.
+- **Semantic layer.** A small sentence-embedding model (MiniLM) that catches synonyms and skills my skill list doesn't know, like "built REST services" vs "API development".
+- **ML model.** Learns how much each piece of evidence should count. This is the actual machine learning: the weights come from data, not from me picking them.
+- **Calibration.** Makes the probabilities honest. If the model says 70%, it should be right about 70% of the time.
+- **Explanation.** Uses the model's feature contributions (SHAP) plus the ledger evidence, so every explanation points to something real in the resume.
 
-1. **Skill coverage**: mandatory-skill coverage (exact + normalized), preferred-skill coverage, semantic coverage (best embedding match per JD skill), count of JD skills, count of resume skills, Jaccard overlap.
-2. **Experience**: years required, years stated, gap (stated − required), `experience_missing` flag, seniority match (intern/junior/senior keywords).
-3. **Education**: required level (0–5 ordinal), candidate level, gap, field relevance (embedding similarity of degree field to JD), `education_missing` flag.
-4. **Contextual relevance**: cosine similarity of whole resume vs whole JD, of resume experience section vs JD responsibilities, and of job title vs candidate's recent titles.
-5. **Document quality**: resume length, number of sections found, parse confidence. These let the model learn to distrust thin or garbled resumes.
+### Features (around 30 in total)
 
-*Deliberately excluded:* raw TF-IDF of the resume alone, names, gender cues and location. Single-document text features cause leakage and memorisation, and they add bias risk.
+1. **Skill coverage.** Share of mandatory and preferred skills found, both exact and semantic matches; counts; overlap.
+2. **Experience.** Years required, years stated, the gap, a "not stated" flag, seniority match.
+3. **Education.** Required level vs candidate level, field relevance, a "not stated" flag.
+4. **Context.** Embedding similarity of the full texts, of the experience section vs the responsibilities, and of job titles.
+5. **Document quality.** Length, sections found, how confident the parser was.
 
-### 3.3 Three-state evidence ledger (the "missing vs mismatch" requirement)
+Things I'm deliberately leaving out: raw word counts from a single document, names, locations, gender cues. They either let the model memorise or add bias.
 
-| State | Meaning | Example |
-|---|---|---|
-| `MATCHED` | Resume provides evidence that meets the requirement | JD: "3+ yrs Python"; resume: "4 years Python" |
-| `CONFIRMED_MISMATCH` | Resume provides evidence that **contradicts** the requirement | JD: "5+ yrs"; resume: "2 years of experience" |
-| `MISSING_INFO` | Resume is silent, so it **cannot be judged** | JD: "Bachelor's required"; no education section |
+### How the score works
 
-These states also feed the model as features (`n_confirmed_mismatch`, `n_missing_info`). The model therefore learns that silence is not the same as failure.
-
-### 3.4 How the score is produced (it comes from the ML model, not rules)
-
-- The model outputs calibrated probabilities `P(Unsuitable), P(Partial), P(Suitable)`.
-- **Score = 100 × (P(Suitable) + 0.5 × P(Partial))**: the expected suitability on a 0–1 ordinal scale.
-- **Label** = the class with the highest calibrated probability.
-- **Confidence** = the top probability. **Conformal prediction set**: if the set contains two classes, we say "uncertain between X and Y". We don't fake certainty.
-- Requirement checks are shown **next to** the ML result, never silently mixed into it. The score ranges and their meanings are documented in Module 5.
-
----
-
-## 4. Technology justification
-
-| Choice | Why | Alternative rejected |
-|---|---|---|
-| **scikit-learn** (LR, SVM, RF, HistGradientBoosting) | Fast on CPU, interpretable, standard CV and tuning tools | Deep fine-tuning: no GPU, 2-day window, small data, overfitting risk |
-| **sentence-transformers `all-MiniLM-L6-v2`** | 80 MB, runs on CPU in milliseconds, strong semantic similarity, Apache-2.0 | Large LLMs: slow, not needed, risk of an "LLM wrapper" verdict |
-| **spaCy (`en_core_web_sm`)** + regex | Sentence segmentation, noun chunks, robust date/years patterns | Pure regex: brittle |
-| **PyMuPDF** | Fast, accurate PDF text extraction | pdfminer: slower |
-| **rapidfuzz** | Typo-tolerant string matching ("Tensorflow" vs "TensorFlow 2") | — |
-| **SHAP** (TreeExplainer / LinearExplainer) | Per-prediction feature attributions that reflect the real model | LIME: less stable |
-| **FastAPI + vanilla HTML/CSS/JS** | Lets us build a custom animated UI with no build step; API is reusable and testable | Streamlit: quick, but limited animation control and looks like every other submission |
-| **pytest** | Unit tests and behavioural tests | — |
-
-**Environment observed:** Python 3.12.0, git 2.53 (user `K Karthik` already configured), **no GPU** (CPU-only design), 17 GB free on D:. GitHub CLI is not installed, so pushing will use plain `git` to a repo URL you create.
-
----
-
-## 5. Folder structure
+The model gives three probabilities that add to 1. I turn them into a 0 to 100 score as:
 
 ```
-D:\Campuspe_AIML\                 (repo root)
-├── README.md
-├── requirements.txt
-├── configs/config.yaml          # paths, seeds, thresholds, model params
-├── data/
-│   ├── raw/                     # downloaded as-is (git-ignored if large; script re-downloads)
-│   ├── processed/               # cleaned + labelled pairs, splits
-│   ├── taxonomy/skills.yaml     # canonical skills + aliases (ML ↔ machine learning ...)
-│   └── challenge/               # hand-written stress-test pairs (never used in training)
-├── docs/
-│   ├── 00_architecture.md  01_dataset.md  02_eda_findings.md  03_features.md
-│   ├── 04_models.md  05_scoring.md  06_error_analysis.md  07_assistant.md
-│   ├── 08_critical_thinking.md  CHECKLIST.md
-├── notebooks/02_eda.ipynb
-├── src/talentlens/
-│   ├── config.py
-│   ├── data/      download.py  clean.py  label_audit.py  split.py
-│   ├── nlp/       pdf_reader.py  text_clean.py  taxonomy.py  skills.py
-│   │              education.py  experience.py  requirements.py  semantic.py
-│   ├── features/  pair_features.py  build_dataset.py
-│   ├── models/    train.py  evaluate.py  calibrate.py
-│   ├── inference/ predict.py  ledger.py  scoring.py  explain.py
-│   ├── assistant/ assistant.py           # optional, never changes predictions
-│   └── api/       app.py                 # FastAPI: /predict, /predict_pdf, /ask
-├── ui/            index.html  styles.css  app.js     # animated basic UI
-├── models/        final_model.joblib  model_card.json
-├── experiments/   log.csv  runs/
-├── reports/       figures/  metrics/
-├── scripts/       run_all.ps1  (download → clean → features → train → evaluate)
-└── tests/         test_nlp.py  test_ledger.py  test_predict.py  test_behavioural.py
+score = 100 x ( P(Suitable) + 0.5 x P(Partially Suitable) )
 ```
 
----
+The label is whichever class has the highest probability. If the model can't separate two classes with confidence, I'll say so instead of pretending. The requirement checks are shown next to the model's answer, never mixed in secretly.
 
-## 6. Data flow (one prediction)
+## Tools
 
-1. **Input**: resume (PDF bytes or text) and JD text. Inputs are validated first: empty, too short, non-English or unreadable PDF all return a structured error. We never crash.
-2. **Text extraction & cleaning**: PyMuPDF → Unicode normalisation → bullet/whitespace cleanup → section detection (Skills, Experience, Education…).
-3. **Parsing**:
-   - Skills: taxonomy alias match → fuzzy match → embedding match for unknown phrases.
-   - JD requirements: sentence-level cues (`must`, `required`, `minimum` → mandatory; `nice to have`, `preferred`, `plus` → preferred).
-   - Experience: years from explicit statements ("5+ years") and date ranges (2019–2023).
-   - Education: degree level and field.
-4. **Evidence ledger**: each requirement gets MATCHED / CONFIRMED_MISMATCH / MISSING_INFO, with the resume snippet as evidence.
-5. **Feature vector**: the exact same function as in training. This prevents train/serve skew.
-6. **Model**: calibrated probabilities → score, label, confidence, conformal set.
-7. **Explanation**: top SHAP contributions translated into sentences, plus ledger evidence.
-8. **Output**: JSON dict. The UI and the assistant only *read* this dict.
+| Tool | Why I picked it |
+|---|---|
+| scikit-learn | Fast on CPU, interpretable models, good cross-validation tools. There's no GPU on my laptop, so fine-tuning big models isn't realistic. |
+| sentence-transformers (all-MiniLM-L6-v2) | Small (80 MB), runs on CPU, good at semantic similarity, Apache-2.0 licence |
+| spaCy + regex | Sentence splitting and pattern matching for years and dates |
+| PyMuPDF | Reliable PDF text extraction |
+| rapidfuzz | Typo-tolerant matching ("Tensorflow" vs "TensorFlow 2") |
+| SHAP | Per-prediction explanations that come from the real model |
+| FastAPI + plain HTML/CSS/JS | A custom animated UI without a build step, and an API I can test |
+| pytest | Unit and behaviour tests |
 
----
+My setup: Python 3.12, git, no GPU, 17 GB free.
 
-## 7. Dataset strategy
+## Folder layout
 
-CampusPe gives no data, so labels are the hardest and most important part. The plan has three tiers:
+```
+configs/      settings, seeds, paths
+data/         raw and processed data (not committed, the scripts rebuild it)
+docs/         write-ups for each module
+notebooks/    EDA
+src/talentlens/
+  data/       download, clean, split, label audit
+  nlp/        PDF reading, cleaning, skills, education, experience, requirements, embeddings
+  features/   pair features
+  models/     training, evaluation, calibration
+  inference/  predict(), ledger, scoring, explanations
+  assistant/  optional Q&A helper (never changes predictions)
+  api/        FastAPI app
+ui/           the web page
+models/       saved model + model card
+experiments/  experiment log
+reports/      figures and metrics
+scripts/      one-command runners
+tests/
+```
 
-| Tier | Source (to be verified in Module 1, including licence) | Role |
+## Dataset plan
+
+CampusPe doesn't give data, so the labels are the hardest part.
+
+1. **Main data.** A public Hugging Face dataset with about 8,000 resume–job pairs labelled No Fit, Potential Fit and Good Fit. These map straight onto Unsuitable, Partially Suitable and Suitable.
+2. **External test set.** A second dataset from a different source. I never train on it; it's only used to check generalization.
+3. **Skill list.** Based on public taxonomies (O*NET / ESCO) plus my own aliases.
+4. **Challenge set.** Around 50 pairs I edit by hand: remove a required skill, lower the experience, drop the education section, and so on. Each edit has a known effect on the right answer, so these test whether the model reacts in the right direction. They're never used for training.
+
+I won't edit or invent labels to push accuracy up. I'll audit them and report what I find.
+
+## What should make this stand out
+
+- Pair features, with a clear reason why they generalize.
+- A measured comparison of a random split vs a grouped split, showing how leakage inflates scores.
+- The three-state evidence ledger.
+- Calibrated confidence, and saying "not sure" when the model isn't sure.
+- Behaviour tests. Removing a required skill should never raise the score. Changing only the candidate's name shouldn't change anything.
+- An experiment log, so every number can be traced.
+- An animated UI that's actually backed by the model.
+
+## Timeline
+
+| Step | Content | Budget |
 |---|---|---|
-| **1. Real labelled pairs** | Hugging Face `cnamuangtoun/resume-job-description-fit`: resume text + JD text + label {No Fit, Potential Fit, Good Fit}, about 8k pairs. These classes map directly to Unsuitable / Partial / Suitable. | Main training and evaluation set |
-| **2. Supplementary real data** | Kaggle resume datasets (e.g. 24-category resume corpus), public JD datasets | Cross-domain checks, EDA, taxonomy coverage |
-| **3. Skill taxonomy** | O\*NET technology skills (CC BY 4.0) and/or ESCO skills + hand-curated aliases | Skill normalisation, unseen-skill handling |
-| **4. Challenge set** | ~40–60 hand-written pairs built by controlled edits (remove a mandatory skill, lower years, remove education section…) | **Testing only**, never training. Checks the model reacts in the right direction. |
+| 0 | this plan | done |
+| 1 | data: download, clean, split, audit | 3 h |
+| 2 | EDA and findings | 2.5 h |
+| 3 | NLP and features, unit tests | 5 h |
+| 4 | models, tuning, log, calibration | 4 h |
+| 5 | `predict()` and edge cases | 2.5 h |
+| 6 | evaluation and error analysis | 2.5 h |
+| 7 | explanations | 1.5 h |
+| 9 | behaviour and generalization tests | 2 h |
+| UI | API and animated page | 3 h |
+| 8 | optional assistant | 2 h |
+| 10 | README, critical thinking, final push | 3 h |
 
-**Labelling principles (no random labels):**
-- Tier-1 labels are taken as given, then **audited**: we sample them, check agreement with an independent weak signal (requirement coverage), and document noise. We do not "fix" labels to raise accuracy.
-- Synthetic labels exist only in the challenge set, where the correct direction is known by construction (e.g. removing a mandatory skill must not *increase* the score).
-- **Leakage controls**: deduplicate near-identical texts; `GroupKFold` / group split so a JD (and a resume) never appears in both train and test. We will report random-split vs group-split accuracy side by side to show how much leakage inflates scores. That comparison is direct evidence for critical-thinking Q1.
-- Class imbalance: stratified group splits, `class_weight="balanced"`, and macro-F1 as the main metric.
+If I run short, the assistant goes first.
 
-**Honest expectation:** public resume-fit labels are noisy. Published baselines on this kind of data are often only 60–75% accurate. We will report the real numbers and explain them rather than chase a fake 98%.
+## Risks I'm watching
 
----
-
-## 8. What makes this submission stand out
-
-Many candidates will submit "TF-IDF + cosine similarity + Streamlit". These are the differentiators we will build and be able to defend in the interview:
-
-1. **Pair-feature design**, which explains *why* it generalizes to unseen roles.
-2. **Leakage experiment**: random split vs group split, measured and shown.
-3. **Three-state evidence ledger** (matched / confirmed mismatch / missing info), with evidence snippets.
-4. **Calibrated probabilities + conformal prediction sets**: the system says "I'm not sure" when it shouldn't be sure.
-5. **Behavioural (CheckList-style) tests**: monotonicity, invariance (changing the candidate's name must not change the score) and robustness (typos, formatting). These count as real reliability evidence.
-6. **Model card + experiment log**: every number in the docs is traceable to a run.
-7. **Animated UI**: an animated score dial, an evidence ledger that reveals row by row, and skill chips that fly into matched/missing groups. The UI is built in plain CSS/JS on top of a real API.
-
----
-
-## 9. Development roadmap (time-boxed)
-
-| Module | Content | Time box | Git commit |
-|---|---|---|---|
-| 0 | Architecture (this doc) | done | `docs: module 0 architecture` |
-| 1 | Download, clean, dedupe, label audit, group split, dataset doc | 3 h | ✔ |
-| 2 | EDA notebook, ≥5 findings, figures | 2.5 h | ✔ |
-| 3 | Taxonomy, parsers, semantic layer, ledger, unit tests | 5 h | ✔ |
-| 4 | Feature matrix, 5 models, CV, tuning, experiment log, calibration | 4 h | ✔ |
-| 5 | `predict()`, scoring doc, edge-case handling | 2.5 h | ✔ |
-| 6 | Evaluation, confusion matrices, slices, ≥5 error cases | 2.5 h | ✔ |
-| 7 | SHAP explanations | 1.5 h | ✔ |
-| 9 | Behavioural and generalization tests (moved before the UI on purpose) | 2 h | ✔ |
-| UI | FastAPI + animated UI (required by the PDF) | 3 h | ✔ |
-| 8 | Grounded assistant (optional, only if time allows) | 2 h | ✔ |
-| 10 | README, critical thinking, limitations, final push | 3 h | ✔ |
-
-About 31 hours of work, leaving a buffer before the 29 Nov 18:00 deadline. **Cut-line if time runs short:** drop Module 8 first, then conformal prediction (keep calibration).
-
----
-
-## 10. Technical risks and mitigations
-
-| Risk | Impact | Mitigation |
-|---|---|---|
-| Tier-1 dataset unavailable, licence unclear or too noisy | Core of the project | Verify first in Module 1. Fallback: Kaggle resumes × scraped/public JDs, labelled with a documented weak-supervision scheme audited on a hand-labelled sample |
-| Label noise caps accuracy | Lower metrics | Report honestly, measure noise, use calibration, analyse errors |
-| Leakage from repeated JDs/resumes | Fake high scores | Group split + dedup + explicit experiment |
-| Skill extraction misses synonyms | Wrong "missing skill" lists | Taxonomy aliases + fuzzy + embeddings, plus unit tests on variants |
-| Mandatory vs preferred cues absent in JD | Ledger can't separate them | Default to "required" when unmarked, document it, flag low parse confidence |
-| Scanned/image PDFs | No text extracted | Detect it and return a clear error (OCR is out of scope; noted as a limitation) |
-| Model download needs internet (MiniLM, spaCy) | First run fails offline | Download script + cache; document it |
-| CPU-only latency | Slow UI | MiniLM + embedding cache; target < 1.5 s per prediction (will be measured) |
-| Domain skew (dataset mostly tech roles) | Poor on non-tech JDs | Slice metrics by category, report it, rely on domain-agnostic pair features |
-| 2-day deadline | Incomplete submission | Time boxes + cut-line above; commit after each module |
-
----
-
-## 11. What you should be able to explain in the interview (Module 0)
-
-- **Why pair features?** The label belongs to the *pair*, not to either document. Pair features transfer across job domains.
-- **Why group split?** The same JD in train and test lets the model memorise it, so test accuracy is overstated.
-- **Why calibration?** A raw 0.9 from a random forest is not "90% likely". Calibration makes the 0–100 score meaningful.
-- **Why three ledger states?** A missing degree line is not evidence the candidate has no degree. Treating it that way would wrongly reject people.
-- **Where is the ML?** The model learns the *weights* that combine coverage, experience, education and semantic relevance. We don't hand-pick them.
+| Risk | What I'll do |
+|---|---|
+| Dataset has no licence or the labels are too noisy | check early, document it, keep a fallback plan |
+| Noisy labels cap accuracy | report honestly, calibrate, study the errors |
+| Leakage from reused documents | grouped splits, dedup, and a measured experiment |
+| Skill extraction misses synonyms | aliases + fuzzy matching + embeddings, with tests |
+| Job ad doesn't say what's mandatory | treat unmarked requirements as mandatory, and say so |
+| Scanned PDFs with no text | detect them and return a clear error (no OCR) |
+| CPU-only, slow predictions | small model, caching, measure the latency |
+| Dataset skewed toward tech jobs | report results per category |
+| Tight deadline | time boxes, commit after every module |
