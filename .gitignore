@@ -1,0 +1,15 @@
+# private notes (internship terms from email)
+ASSIGNMENT_BRIEF.md
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# large / regenerable
+data/raw/
+*.log
+.env
