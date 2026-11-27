@@ -1,0 +1,185 @@
+# TalentLens skill taxonomy
+# canonical name -> category + aliases (matched case-insensitively on word boundaries).
+# The canonical name itself is always matched too. Add new skills here; no code change needed.
+# Categories: programming, web, data_ml, cloud_devops, database, testing, mobile, security,
+#             enterprise, accounting_finance, sales_marketing, hr, management, design,
+#             office_tools, engineering, healthcare, soft
+
+# ---------------- programming ----------------
+Python: {category: programming, aliases: [python3, python 3]}
+Java: {category: programming, aliases: [core java, java 8, j2ee, java ee]}
+JavaScript: {category: programming, aliases: [JS, ecmascript, es6]}
+TypeScript: {category: programming, aliases: []}
+C++: {category: programming, aliases: [CPP, c plus plus]}
+C#: {category: programming, aliases: [c sharp, csharp]}
+C: {category: programming, case_sensitive: true, aliases: [c language, ansi c]}
+Go: {category: programming, case_sensitive: true, aliases: [golang]}
+Rust: {category: programming, aliases: []}
+Ruby: {category: programming, aliases: [ruby on rails, rails, RoR]}
+PHP: {category: programming, aliases: [laravel]}
+Kotlin: {category: programming, aliases: []}
+Swift: {category: programming, case_sensitive: true, aliases: []}
+Scala: {category: programming, aliases: []}
+R: {category: programming, case_sensitive: true, aliases: [r programming, rstudio, r studio]}
+MATLAB: {category: programming, aliases: [simulink]}
+Perl: {category: programming, aliases: []}
+Shell Scripting: {category: programming, aliases: [bash, shell script, unix shell, powershell]}
+VBA: {category: programming, aliases: [excel vba, visual basic, vb.net]}
+COBOL: {category: programming, aliases: [mainframe]}
+
+# ---------------- web ----------------
+HTML: {category: web, aliases: [html5]}
+CSS: {category: web, aliases: [css3, sass, scss, tailwind]}
+React: {category: web, case_sensitive: true, aliases: [react.js, reactjs, react js, react native]}
+Angular: {category: web, aliases: [angularjs, angular.js]}
+Vue.js: {category: web, aliases: [vue, vuejs]}
+Node.js: {category: web, aliases: [Node, nodejs, node js, express.js, expressjs]}
+Next.js: {category: web, aliases: [nextjs]}
+Django: {category: web, aliases: []}
+Flask: {category: web, aliases: []}
+FastAPI: {category: web, aliases: []}
+Spring Framework: {category: web, aliases: [spring boot, springboot, spring mvc, spring framework]}
+.NET: {category: web, aliases: [dotnet, asp.net, .net core, asp.net mvc]}
+REST APIs: {category: web, aliases: [REST, restful, rest api, restful api, web services, api development]}
+GraphQL: {category: web, aliases: []}
+jQuery: {category: web, aliases: []}
+Microservices: {category: web, aliases: [microservice, micro services]}
+
+# ---------------- data & ML ----------------
+Machine Learning: {category: data_ml, aliases: [ML, machine-learning, predictive modeling, predictive modelling]}
+Deep Learning: {category: data_ml, aliases: [DL, neural networks, neural network, CNN, RNN, LSTM]}
+Natural Language Processing: {category: data_ml, aliases: [NLP, text mining, text analytics]}
+Computer Vision: {category: data_ml, aliases: [image processing, opencv]}
+Generative AI: {category: data_ml, aliases: [genai, LLM, LLMs, large language models, GPT, RAG]}
+Statistics: {category: data_ml, aliases: [statistical analysis, statistical modeling, statistical modelling, hypothesis testing, regression analysis]}
+Data Analysis: {category: data_ml, aliases: [data analytics, analytics, data analyst, analyzing data, analysing data]}
+Data Visualization: {category: data_ml, aliases: [data visualisation, dashboards, dashboarding, matplotlib, seaborn, plotly]}
+Data Engineering: {category: data_ml, aliases: [data pipelines, data pipeline, ETL, ELT, data warehousing, data warehouse, DWH]}
+Big Data: {category: data_ml, aliases: [hadoop, hive, mapreduce]}
+Spark: {category: data_ml, case_sensitive: true, aliases: [apache spark, pyspark, spark sql]}
+Kafka: {category: data_ml, aliases: [apache kafka]}
+Airflow: {category: data_ml, aliases: [apache airflow]}
+Pandas: {category: data_ml, aliases: [numpy]}
+Scikit-learn: {category: data_ml, aliases: [sklearn, scikit learn]}
+TensorFlow: {category: data_ml, aliases: [tensorflow 2, keras]}
+PyTorch: {category: data_ml, aliases: []}
+Tableau: {category: data_ml, aliases: []}
+Power BI: {category: data_ml, aliases: [powerbi, power-bi]}
+Business Intelligence: {category: data_ml, aliases: [BI, bi tools, business intelligence tools]}
+Looker: {category: data_ml, aliases: []}
+SAS: {category: data_ml, aliases: []}
+SPSS: {category: data_ml, aliases: []}
+Databricks: {category: data_ml, aliases: []}
+Snowflake: {category: data_ml, aliases: []}
+Informatica: {category: data_ml, aliases: []}
+SSIS: {category: data_ml, aliases: [ssrs, ssas]}
+A/B Testing: {category: data_ml, aliases: [ab testing, a/b tests, experimentation]}
+
+# ---------------- cloud & devops ----------------
+AWS: {category: cloud_devops, aliases: [amazon web services, EC2, S3, lambda, aws lambda]}
+Azure: {category: cloud_devops, aliases: [microsoft azure]}
+GCP: {category: cloud_devops, aliases: [google cloud, google cloud platform, bigquery]}
+Docker: {category: cloud_devops, aliases: [containers, containerization]}
+Kubernetes: {category: cloud_devops, aliases: [k8s, openshift]}
+Terraform: {category: cloud_devops, aliases: [infrastructure as code, IaC]}
+CI/CD: {category: cloud_devops, aliases: [ci cd, continuous integration, continuous delivery, continuous deployment, jenkins, github actions, gitlab ci]}
+Git: {category: cloud_devops, aliases: [github, gitlab, bitbucket, version control, SVN]}
+Linux: {category: cloud_devops, aliases: [unix, red hat, ubuntu]}
+DevOps: {category: cloud_devops, aliases: []}
+Ansible: {category: cloud_devops, aliases: [puppet, chef]}
+Networking: {category: cloud_devops, aliases: [tcp/ip, DNS, routing, switching, cisco, LAN, WAN]}
+
+# ---------------- databases ----------------
+SQL: {category: database, aliases: [t-sql, tsql, pl/sql, plsql, sql queries, structured query language]}
+MySQL: {category: database, aliases: []}
+PostgreSQL: {category: database, aliases: [postgres]}
+Oracle Database: {category: database, aliases: [oracle db, oracle 11g, oracle 12c]}
+SQL Server: {category: database, aliases: [mssql, ms sql, microsoft sql server]}
+MongoDB: {category: database, aliases: [Mongo]}
+NoSQL: {category: database, aliases: [cassandra, dynamodb, couchbase]}
+Redis: {category: database, aliases: []}
+Elasticsearch: {category: database, aliases: [elastic search, ELK]}
+Database Design: {category: database, aliases: [data modeling, data modelling, database administration, DBA]}
+
+# ---------------- testing ----------------
+Software Testing: {category: testing, aliases: [quality assurance, QA, manual testing, test cases, test plans, regression testing, functional testing]}
+Test Automation: {category: testing, aliases: [automation testing, automated testing, selenium, cypress, appium, testng, junit, pytest]}
+Performance Testing: {category: testing, aliases: [load testing, jmeter, loadrunner]}
+
+# ---------------- mobile ----------------
+Android: {category: mobile, aliases: [android development, android sdk]}
+iOS: {category: mobile, aliases: [ios development, xcode]}
+Flutter: {category: mobile, aliases: [Dart]}
+
+# ---------------- security ----------------
+Cybersecurity: {category: security, aliases: [information security, infosec, security operations, SOC, SIEM, penetration testing, vulnerability assessment]}
+Identity and Access Management: {category: security, aliases: [IAM, Okta, active directory, LDAP, SSO]}
+
+# ---------------- enterprise platforms ----------------
+Salesforce: {category: enterprise, aliases: [SFDC, salesforce.com, Apex, salesforce lightning]}
+SAP: {category: enterprise, aliases: [sap erp, sap fico, sap hr, sap mm, s/4hana, s4hana]}
+ERP: {category: enterprise, aliases: [enterprise resource planning, oracle erp, netsuite, dynamics 365]}
+ServiceNow: {category: enterprise, aliases: []}
+JIRA: {category: enterprise, aliases: [confluence, atlassian]}
+CRM: {category: enterprise, aliases: [customer relationship management, hubspot, zoho crm]}
+
+# ---------------- accounting & finance ----------------
+Accounting: {category: accounting_finance, aliases: [general ledger, GL, journal entries, accounts payable, accounts receivable, AP/AR, bookkeeping]}
+GAAP: {category: accounting_finance, aliases: [us gaap, ifrs, gasb]}
+Financial Reporting: {category: accounting_finance, aliases: [financial statements, month-end close, month end close, financial close, year-end close]}
+Financial Analysis: {category: accounting_finance, aliases: [financial modeling, financial modelling, FP&A, variance analysis, forecasting, budgeting]}
+Account Reconciliation: {category: accounting_finance, aliases: [reconciliations, bank reconciliation, reconciliation]}
+Auditing: {category: accounting_finance, aliases: [audit, internal audit, external audit, SOX, sarbanes-oxley]}
+Tax: {category: accounting_finance, aliases: [taxation, tax preparation, tax returns]}
+Payroll: {category: accounting_finance, aliases: [payroll processing, ADP]}
+QuickBooks: {category: accounting_finance, aliases: [quick books, sage, xero, peachtree]}
+CPA: {category: accounting_finance, aliases: [certified public accountant]}
+Investment Banking: {category: accounting_finance, aliases: [equity research, portfolio management, asset management, wealth management]}
+Risk Management: {category: accounting_finance, aliases: [credit risk, market risk, risk assessment, regulatory compliance, compliance management]}
+
+# ---------------- sales & marketing ----------------
+Sales: {category: sales_marketing, aliases: [b2b sales, b2c sales, inside sales, outside sales, sales management, selling, account management]}
+Business Development: {category: sales_marketing, aliases: [lead generation, prospecting, cold calling, new business]}
+Digital Marketing: {category: sales_marketing, aliases: [SEO, SEM, social media marketing, content marketing, email marketing, google ads, google analytics, PPC]}
+Marketing: {category: sales_marketing, aliases: [marketing strategy, brand management, campaign management, market research]}
+Customer Service: {category: sales_marketing, aliases: [customer support, client service, guest service, customer care, call center]}
+Retail: {category: sales_marketing, aliases: [merchandising, store operations, point of sale, POS, cash handling, inventory management]}
+
+# ---------------- HR ----------------
+Recruiting: {category: hr, aliases: [recruitment, talent acquisition, sourcing, onboarding, interviewing]}
+Human Resources: {category: hr, aliases: [HR, hris, employee relations, benefits administration, compensation and benefits, compensation planning, workday]}
+
+# ---------------- management ----------------
+Project Management: {category: management, aliases: [PMP, project manager, program management, project planning, ms project, microsoft project]}
+Agile: {category: management, aliases: [scrum, kanban, sprint planning, scrum master]}
+Product Management: {category: management, aliases: [product manager, product roadmap, product owner, roadmapping]}
+Business Analysis: {category: management, aliases: [business analyst, requirements gathering, BRD, use cases, user stories, process mapping]}
+Stakeholder Management: {category: management, aliases: [stakeholder engagement, client management]}
+Operations Management: {category: management, aliases: [supply chain, logistics, procurement, vendor management, lean six sigma, six sigma]}
+Team Leadership: {category: management, aliases: [people management, team lead, team management, supervising, supervisory, mentoring]}
+Strategic Planning: {category: management, aliases: [business strategy, strategic thinking]}
+
+# ---------------- design ----------------
+UI/UX Design: {category: design, aliases: [UX, ui design, ux design, user experience, figma, wireframing, prototyping]}
+Graphic Design: {category: design, aliases: [adobe photoshop, photoshop, illustrator, indesign, adobe creative suite]}
+
+# ---------------- office tools ----------------
+Microsoft Excel: {category: office_tools, aliases: [Excel, ms excel, advanced excel, pivot tables, vlookup]}
+Microsoft Office: {category: office_tools, aliases: [ms office, microsoft office suite, microsoft word, ms word, powerpoint, outlook, office 365]}
+
+# ---------------- engineering (non-software) ----------------
+Embedded Systems: {category: engineering, aliases: [embedded software, firmware, microcontrollers, rtos]}
+FPGA: {category: engineering, aliases: [vhdl, verilog, xilinx, vivado]}
+Electrical Engineering: {category: engineering, aliases: [circuit design, pcb design, altium, power systems]}
+Mechanical Engineering: {category: engineering, aliases: [autocad, solidworks, CAD, catia]}
+Wireless Communications: {category: engineering, aliases: [RF, LTE, 5g, UMTS, telecom, telecommunications]}
+
+# ---------------- healthcare ----------------
+Healthcare: {category: healthcare, aliases: [patient care, clinical, EMR, EHR, Epic, HIPAA, nursing, medical billing, medical coding]}
+
+# ---------------- soft skills (tracked separately; weak signal) ----------------
+Communication: {category: soft, aliases: [communication skills, written communication, verbal communication, presentation skills]}
+Problem Solving: {category: soft, aliases: [problem-solving, analytical skills, critical thinking, troubleshooting]}
+Teamwork: {category: soft, aliases: [collaboration, team player, cross-functional]}
+Leadership: {category: soft, aliases: [leading teams]}
+Time Management: {category: soft, aliases: [organizational skills, organisational skills, multitasking, attention to detail, detail oriented, detail-oriented]}

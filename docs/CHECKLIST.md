@@ -8,7 +8,9 @@
 | A4 | Data quality issues found and handled | done | `docs/01_dataset.md`, `reports/metrics/cleaning_report.json` |
 | - | Class imbalance checked | done | `reports/metrics/label_audit.json`, `reports/figures/01_label_distribution.png` |
 | - | Leakage-safe splits | done | `reports/metrics/split_report.json` |
-| B | EDA with 5+ findings | to do | Module 2 |
+| B1 | Exploratory and statistical analysis | done | `notebooks/02_eda.ipynb`, `reports/metrics/eda_stats.json` |
+| B2 | Patterns, correlations, anomalies, misleading relationships | done | `docs/02_eda_findings.md` (findings 4, 5 and anomalies) |
+| B3 | At least 5 findings with charts | done | 8 findings, 9 figures in `reports/figures/02_*.png` |
 | C | NLP and features | to do | Module 3 |
 | D | Baseline + 3 models | to do | Module 4 |
 | E | Evaluation and error analysis | to do | Module 6 |
