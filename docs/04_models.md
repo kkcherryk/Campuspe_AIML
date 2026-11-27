@@ -2,6 +2,69 @@
 
 Every number here comes from `reports/metrics/model_comparison.json`, `reports/metrics/experiments.json` or `experiments/log.csv`, which has one row per run.
 
+> **Read this first: current results (after the Module 5 robustness fix).**
+>
+> End-to-end testing in Module 5 found that the first models were fragile on short, clean resumes. They had learned a resume-length shortcut, and an RBF-kernel SVM gave arbitrary outputs outside the training range. The fix:
+> - the length features were removed,
+> - every pipeline now starts by clipping each feature to its 1st–99th training percentile,
+> - **all of Module 4 was re-run from scratch.**
+>
+> The sections after this box describe the **first round** (SVM) and are kept as history. Their raw files are in `experiments/archive/`.
+
+## Current final model: calibrated Logistic Regression (C = 0.1)
+
+| Model (grouped CV = unseen JDs) | CV macro-F1 | Train | Gap | Deployed recipe, out-of-fold |
+|---|---|---|---|---|
+| Majority / random / keyword baselines | 0.223 / 0.347 / 0.392 | | | 0.223 / 0.347 / 0.416 |
+| **Logistic Regression** | 0.416 ± 0.022 | 0.486 | **+0.07** | 0.421 |
+| SVM | 0.429 ± 0.017 | 0.789 | +0.36 | 0.426 |
+| Random Forest | 0.422 ± 0.013 | 0.721 | +0.30 | 0.426 |
+| Gradient Boosting | 0.432 ± 0.027 | 0.979 | +0.55 | 0.438 |
+
+**How the choice was made.** The selection rule (best deployed-recipe score; prefer a simpler model within one CV std; tie-break on out-of-fold log loss) picked Logistic Regression. The fair comparison, with every model sigmoid-calibrated and given its own tuned weights, shows all four are **tied within noise**:
+
+| Model | Macro-F1 | Log loss | ECE |
+|---|---|---|---|
+| **Logistic Regression** | 0.414 ± 0.035 | **1.001** | **0.043** |
+| SVM | 0.430 ± 0.018 | 1.043 | 0.077 |
+| Random Forest | 0.421 ± 0.017 | 1.005 | 0.065 |
+| Gradient Boosting | 0.426 ± 0.020 | 1.032 | 0.063 |
+
+Logistic Regression has the most honest probabilities. As a linear model it also behaves **predictably on inputs unlike the training data**, which is exactly the failure Module 5 exposed.
+
+**Calibration:** sigmoid (out-of-fold log loss 1.001) beat isotonic (1.054) and no calibration (1.053). **Decision weights:** `[1.0, 2.0, 1.5]`, tuned out-of-fold. They raise test macro-F1 from 0.400 (plain argmax) to 0.448.
+
+**Results of the deployed model** (`python -m talentlens.models.evaluate`):
+
+| | Macro-F1 | Accuracy | ROC-AUC | Log loss | ECE |
+|---|---|---|---|---|---|
+| Test (unseen JDs) | **0.448** | 0.507 | 0.672 | 0.971 | 0.049 |
+| Strict (unseen resume **and** JD) | **0.456** | 0.488 | 0.655 | 0.992 | 0.043 |
+
+The strict score doesn't drop. By comparison, the first-round SVM fell from 0.442 to 0.400 on strict. That's the clearest evidence the simpler, clipped model generalizes better. (`experiments.py` reports 0.399 strict / 0.395 grouped because it applies the weights to *uncalibrated* LR probabilities. The deployed-recipe figures above are the official ones.)
+
+**Leakage re-checked:** Logistic Regression scores 0.404 on a random split vs 0.395 grouped (same uncalibrated setting). It **gains almost nothing from leakage**, because a linear model on these features cannot memorise individual JDs. The SVM gained +0.14. The IDs-only model is unchanged: 0.618 random vs 0.362 grouped.
+
+**Over- and underfitting** (`04_learning_curve.png`): training stays around 0.49 and validation around 0.41, both flat as data grows. That's a small gap, so **slight underfitting / limited capacity**: more pairs of the same kind won't help this model much. The SVM and the boosters show the opposite (high variance). I chose stability over capacity on purpose.
+
+**Ablation** (Logistic Regression, grouped CV; all features = 0.416):
+
+| Removed group | Macro-F1 |
+|---|---|
+| experience | 0.402 (largest drop) |
+| context | 0.405 |
+| skills | 0.408 |
+| semantic | 0.408 |
+| education | 0.410 |
+
+**Embeddings, v2** (`04_embeddings_v1_v2.png`): Logistic Regression + PCA-16 embedding interactions scored +0.015 out-of-fold. The pre-stated rule needs at least one fold std (0.035), so **v1 was kept**. Afterwards, test vs strict showed why that was right: v2 is better on test (0.495 vs 0.448) but **worse on strict (0.407 vs 0.456)**. The embeddings let the model partly recognise resumes it had seen before, which doesn't transfer to new resumes.
+
+![v1 vs v2](../reports/figures/04_embeddings_v1_v2.png)
+
+---
+
+## First round (history, before the robustness fix)
+
 To reproduce:
 
 ```
@@ -171,11 +234,11 @@ I tried adding resume × JD embedding interactions directly as features: the ele
 - Embeddings *alone* do as well as my 36 features. That's a humbling and useful result: hand-crafted features aren't automatically better.
 - The trade-off is explainability: a PCA component can't be translated into "you're missing SQL".
 
-## Final model v2: SVM + embedding interactions (`models/train_emb.py`)
+## First-round v2: SVM + embedding interactions (history; superseded)
 
 The SVM pipeline now takes the 36 engineered features plus PCA-compressed embedding interactions. The PCA is fitted inside the pipeline, so only training folds ever see it. Grouped-CV tuning picked C = 3 with **16 PCA components** (CV macro-F1 0.465 ± 0.020; training folds 0.88).
 
-![v1 vs v2](../reports/figures/04_embeddings_v1_v2.png)
+*(The chart for this first round was replaced by the current one above; the numbers are in `experiments/archive/embeddings_experiment_before_robustness_fix.json`.)*
 
 Both versions use exactly the same recipe: sigmoid calibration plus OOF-tuned class weights.
 

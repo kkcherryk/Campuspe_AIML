@@ -1,0 +1,10 @@
+{
+  "model_load_and_warm_up_seconds": 17.2,
+  "n": 40,
+  "median_ms": 1144.4,
+  "p90_ms": 2534.7,
+  "max_ms": 3501.1,
+  "median_resume_chars": 5645,
+  "median_jd_chars": 2940,
+  "hardware": "laptop CPU, no GPU"
+}

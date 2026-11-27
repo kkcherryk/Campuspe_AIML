@@ -20,6 +20,34 @@ CLASSES = load_config()["labels"]["order"]
 LOG_PATH = ROOT / "experiments" / "log.csv"
 
 
+from sklearn.base import BaseEstimator, TransformerMixin
+
+
+class ClipToTrainRange(BaseEstimator, TransformerMixin):
+    """Clip every column to the [1st, 99th] percentile seen in TRAINING data (NaN left alone).
+
+    Why: an input unlike anything in training (e.g. a short, clean resume -> TF-IDF similarity above the
+    training maximum) otherwise lands where the model has no data and its output is arbitrary. Fitted
+    inside each pipeline, so CV folds only ever see their own training range."""
+
+    def __init__(self, lower: float = 0.01, upper: float = 0.99):
+        self.lower, self.upper = lower, upper
+
+    def fit(self, X, y=None):
+        X = pd.DataFrame(X)
+        self.columns_ = list(X.columns)
+        self.lo_ = X.quantile(self.lower).to_numpy()
+        self.hi_ = X.quantile(self.upper).to_numpy()
+        return self
+
+    def transform(self, X):
+        X = pd.DataFrame(X, columns=self.columns_) if not isinstance(X, pd.DataFrame) else X[self.columns_]
+        return X.clip(lower=self.lo_, upper=self.hi_, axis=1)
+
+    def get_feature_names_out(self, input_features=None):
+        return np.array(self.columns_)
+
+
 def load_features() -> pd.DataFrame:
     return pd.read_parquet(path("processed") / "features.parquet")
 

@@ -21,8 +21,15 @@
 | D3 | Real ML (not rules / LLM) | done | label and score come from the calibrated SVM (v2: features + embedding interactions) |
 | - | Semantic embeddings explored as model features | done | `models/train_emb.py`, `docs/04_models.md` (v1 vs v2, disclosed decision) |
 | E2 | Over/underfitting, generalization | done | learning curve, train-vs-CV gaps, leakage and strict-split experiments |
-| E | Evaluation and error analysis | to do | Module 6 |
-| O | `predict()` with all outputs | to do | Module 5 |
+| E1 | Metrics beyond accuracy | done | macro-F1, per-class P/R/F1, ROC-AUC, log loss, ECE, Brier, confusion matrices (`docs/06_error_analysis.md`) |
+| E3 | At least 5 incorrect / hard cases analysed | done | 12 cases in 6 patterns with root causes |
+| E4 | Performance across profiles and job categories | done | slices by JD family, resume family, info availability, confidence |
+| E5 | Measurable improvements | done | table in `docs/06_error_analysis.md` §5 |
+| - | Unseen data: strict split + external source | done | strict 0.456; external AUC 0.58 (weakness reported) |
+| O1–O6, O8 | `predict()` with all outputs, score meaning documented | done | `src/talentlens/inference/predict.py`, `docs/05_prediction.md` |
+| - | Edge cases (empty, invalid PDF, gibberish, short, swapped, contradictory) | done | `validate.py`, tuned on real invalid examples; 19 tests |
+| - | Confidence / uncertainty | done | conformal sets, 83.6% coverage on test (target 80%) |
+| - | Explainability (model-faithful) | done | exact group Shapley + faithfulness checks, `docs/07_explainability.md` |
 | U | Basic UI | to do | UI step |
 | T | Critical-thinking answers | to do | Module 10 |
 | S | Repo and README | in progress | Module 10 |

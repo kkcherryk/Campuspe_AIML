@@ -1,0 +1,784 @@
+{
+ "resume_used": "Priya Sharma\nProfessional Summary\nData analyst with 4 years of experience building dashboards and machine learning models in Python and SQL.\nSkills\nPython, SQL, Pandas, Tableau, scikit-learn, Excel, statistics, A/B testing\nExperience\nData Analyst, Acme Retail, Jan 2021 - Present\n- Built churn prediction models with scikit-learn, improving retention by 8%.\n- Automated weekly sales dashboards in Tableau and Power BI.\nJunior Analyst, DataWorks, Jun 2019 - Dec 2020\n- Wrote SQL queries and Excel reports for finance teams.\nEducation\nB.Tech in Computer Science, 2019",
+ "job_descriptions": {
+  "strong_match_data_scientist": "Data Scientist\nResponsibilities: Build predictive models and analyse customer data to drive business decisions.\nRequirements: 3+ years of experience in data science or analytics. Strong Python and SQL.\nExperience with machine learning (scikit-learn). Bachelor's degree in Computer Science or Statistics required.\nExperience with Spark or AWS is a plus. Knowledge of Airflow preferred.",
+  "partial_senior_data_engineer": "Senior Data Engineer\nRequirements: 8+ years of experience building data pipelines. Expert in Spark, Kafka, Airflow, AWS and Scala. Python and SQL required. Master's degree preferred.",
+  "unrelated_nurse": "Registered Nurse\nRequirements: Active RN license required. 5+ years of clinical experience in an ICU. BLS and ACLS certification.\nPatient care, EMR documentation (Epic), medication administration. Bachelor of Science in Nursing required."
+ },
+ "outputs": {
+  "strong_match_data_scientist": {
+   "status": "ok",
+   "schema_version": "1.0",
+   "matching_score": 68.1,
+   "suitability": "Suitable",
+   "score_band": {
+    "range": "65-100",
+    "meaning": "strong fit signal",
+    "observed_label_mix_on_unseen_jds": {
+     "Unsuitable": 0.211,
+     "Partially Suitable": 0.367,
+     "Suitable": 0.422
+    }
+   },
+   "probabilities": {
+    "Unsuitable": 0.139,
+    "Partially Suitable": 0.36,
+    "Suitable": 0.501
+   },
+   "confidence": {
+    "level": "medium",
+    "top_probability": 0.501,
+    "prediction_set": [
+     "Partially Suitable",
+     "Suitable"
+    ],
+    "set_coverage_target": 0.8,
+    "note": "The model cannot separate 'Partially Suitable' from 'Suitable' with 80% confidence.",
+    "method": "split-conformal prediction on out-of-fold probabilities (unseen job descriptions)"
+   },
+   "matched_skills": [
+    {
+     "requirement": "Data Analysis",
+     "type": "skill",
+     "importance": "mandatory",
+     "status": "MATCHED",
+     "match_method": "exact",
+     "evidence_in_resume": "Data analyst with 4 years of experience building dashboards and machine learning models in Python and SQL.",
+     "job_description_context": "3+ years of experience in data science or analytics."
+    },
+    {
+     "requirement": "Python",
+     "type": "skill",
+     "importance": "mandatory",
+     "status": "MATCHED",
+     "match_method": "exact",
+     "evidence_in_resume": "Data analyst with 4 years of experience building dashboards and machine learning models in Python and SQL.",
+     "job_description_context": "Strong Python and SQL."
+    },
+    {
+     "requirement": "SQL",
+     "type": "skill",
+     "importance": "mandatory",
+     "status": "MATCHED",
+     "match_method": "exact",
+     "evidence_in_resume": "Data analyst with 4 years of experience building dashboards and machine learning models in Python and SQL.",
+     "job_description_context": "Strong Python and SQL."
+    },
+    {
+     "requirement": "Machine Learning",
+     "type": "skill",
+     "importance": "mandatory",
+     "status": "MATCHED",
+     "match_method": "exact",
+     "evidence_in_resume": "Data analyst with 4 years of experience building dashboards and machine learning models in Python and SQL.",
+     "job_description_context": "Experience with machine learning (scikit-learn)."
+    },
+    {
+     "requirement": "Scikit-learn",
+     "type": "skill",
+     "importance": "mandatory",
+     "status": "MATCHED",
+     "match_method": "exact",
+     "evidence_in_resume": "scikit-learn",
+     "job_description_context": "Experience with machine learning (scikit-learn)."
+    },
+    {
+     "requirement": "Statistics",
+     "type": "skill",
+     "importance": "mandatory",
+     "status": "MATCHED",
+     "match_method": "exact",
+     "evidence_in_resume": "statistics",
+     "job_description_context": "Bachelor's degree in Computer Science or Statistics required."
+    },
+    {
+     "requirement": "data science",
+     "type": "unfamiliar",
+     "importance": "mandatory",
+     "status": "MATCHED",
+     "match_method": "semantic",
+     "evidence_in_resume": "Data Analyst",
+     "similarity": 0.684
+    }
+   ],
+   "missing_mandatory_requirements": [],
+   "missing_preferred_skills": [
+    {
+     "requirement": "Spark",
+     "type": "skill",
+     "importance": "preferred",
+     "status": "NOT_FOUND",
+     "match_method": "semantic",
+     "evidence_in_resume": "Experience",
+     "similarity": 0.349,
+     "job_description_context": "Experience with Spark or AWS is a plus."
+    },
+    {
+     "requirement": "AWS",
+     "type": "skill",
+     "importance": "preferred",
+     "status": "NOT_FOUND",
+     "match_method": "semantic",
+     "evidence_in_resume": "Pandas",
+     "similarity": 0.383,
+     "job_description_context": "Experience with Spark or AWS is a plus."
+    },
+    {
+     "requirement": "Airflow",
+     "type": "skill",
+     "importance": "preferred",
+     "status": "NOT_FOUND",
+     "match_method": "semantic",
+     "evidence_in_resume": "Acme Retail",
+     "similarity": 0.248,
+     "job_description_context": "Knowledge of Airflow preferred."
+    }
+   ],
+   "experience_assessment": {
+    "required_years": 3.0,
+    "candidate_years": 4.0,
+    "source": "stated in resume",
+    "status": "MATCHED",
+    "detail": "4 years (stated in resume)"
+   },
+   "qualification_assessment": {
+    "required_level": "bachelor",
+    "candidate_level": "bachelor",
+    "status": "MATCHED",
+    "detail": "highest level found: bachelor"
+   },
+   "contextual_relevance": {
+    "semantic_similarity_profile": 0.712,
+    "semantic_similarity_document": 0.725,
+    "requirement_coverage_mean": 0.485,
+    "keyword_similarity_tfidf": 0.339,
+    "same_job_family": true,
+    "resume_job_family": "Data & Analytics",
+    "job_family": "Data & Analytics"
+   },
+   "missing_information": [],
+   "confirmed_mismatches": [],
+   "not_evidenced_skills": [
+    {
+     "requirement": "Spark",
+     "type": "skill",
+     "importance": "preferred",
+     "status": "NOT_FOUND",
+     "match_method": "semantic",
+     "evidence_in_resume": "Experience",
+     "similarity": 0.349,
+     "job_description_context": "Experience with Spark or AWS is a plus."
+    },
+    {
+     "requirement": "AWS",
+     "type": "skill",
+     "importance": "preferred",
+     "status": "NOT_FOUND",
+     "match_method": "semantic",
+     "evidence_in_resume": "Pandas",
+     "similarity": 0.383,
+     "job_description_context": "Experience with Spark or AWS is a plus."
+    },
+    {
+     "requirement": "Airflow",
+     "type": "skill",
+     "importance": "preferred",
+     "status": "NOT_FOUND",
+     "match_method": "semantic",
+     "evidence_in_resume": "Acme Retail",
+     "similarity": 0.248,
+     "job_description_context": "Knowledge of Airflow preferred."
+    }
+   ],
+   "explanation": {
+    "summary": "Predicted Suitable with a matching score of 68/100 (P(Suitable)=0.50, P(Partial)=0.36, P(Unsuitable)=0.14). Confidence: medium - The model cannot separate 'Partially Suitable' from 'Suitable' with 80% confidence.",
+    "supporting_evidence": [
+     "7 of 7 mandatory skill requirements are evidenced in the resume",
+     "experience: 3+ years of experience -> 4 years (stated in resume)",
+     "the resume and the job are in the same job family",
+     "overall semantic similarity of profile and job is high (0.71)"
+    ],
+    "opposing_evidence": [],
+    "note": "The label and score come from the trained model, which weighs all features together; the lists above are the extracted evidence it was given, not a rule that produced the label.",
+    "model_attribution": {
+     "method": "exact Shapley values over feature groups, relative to a typical training pair",
+     "typical_pair_score": 35.0,
+     "group_contributions": {
+      "skills": 12.81,
+      "experience": -0.12,
+      "education": 1.03,
+      "semantic": 12.85,
+      "context": 6.48
+     },
+     "top_feature_effects": [
+      {
+       "feature": "mand_missing_log",
+       "label": "mandatory skills missing",
+       "value": 0.0,
+       "typical_value": 1.386,
+       "effect_on_score": 7.04
+      },
+      {
+       "feature": "tfidf_sim",
+       "label": "keyword overlap",
+       "value": 0.339,
+       "typical_value": 0.067,
+       "effect_on_score": 5.0
+      },
+      {
+       "feature": "req_cov_mean",
+       "label": "requirement coverage (avg)",
+       "value": 0.485,
+       "typical_value": 0.4,
+       "effect_on_score": 4.67
+      },
+      {
+       "feature": "family_match",
+       "label": "same job family",
+       "value": 1.0,
+       "typical_value": 0.0,
+       "effect_on_score": 4.09
+      },
+      {
+       "feature": "req_cov_max",
+       "label": "best requirement match",
+       "value": 0.752,
+       "typical_value": 0.573,
+       "effect_on_score": -2.88
+      },
+      {
+       "feature": "unknown_cov",
+       "label": "unfamiliar requirements matched",
+       "value": 1.0,
+       "typical_value": 0.0,
+       "effect_on_score": 2.73
+      }
+     ],
+     "narrative": "Compared with a typical pair (score 35): Semantic relevance raised the score by 12.8 points; Skills match raised the score by 12.8 points; Field / context raised the score by 6.5 points; Education fit raised the score by 1.0 points.",
+     "additivity_check": 0.0
+    }
+   },
+   "warnings": [],
+   "meta": {
+    "model": "logreg",
+    "model_version": "v1",
+    "job_title_guess": "Data Scientist",
+    "resume_words": 85,
+    "jd_words": 53,
+    "latency_ms": 14875.1
+   }
+  },
+  "partial_senior_data_engineer": {
+   "status": "ok",
+   "schema_version": "1.0",
+   "matching_score": 31.5,
+   "suitability": "Unsuitable",
+   "score_band": {
+    "range": "0-35",
+    "meaning": "low fit",
+    "observed_label_mix_on_unseen_jds": {
+     "Unsuitable": 0.638,
+     "Partially Suitable": 0.182,
+     "Suitable": 0.179
+    }
+   },
+   "probabilities": {
+    "Unsuitable": 0.58,
+    "Partially Suitable": 0.209,
+    "Suitable": 0.211
+   },
+   "confidence": {
+    "level": "high",
+    "top_probability": 0.58,
+    "prediction_set": [
+     "Unsuitable"
+    ],
+    "set_coverage_target": 0.8,
+    "note": "Only 'Unsuitable' is plausible at 80% coverage.",
+    "method": "split-conformal prediction on out-of-fold probabilities (unseen job descriptions)"
+   },
+   "matched_skills": [
+    {
+     "requirement": "Data Engineering",
+     "type": "skill",
+     "importance": "mandatory",
+     "status": "MATCHED",
+     "match_method": "semantic",
+     "evidence_in_resume": "Data Analyst",
+     "similarity": 0.577,
+     "job_description_context": "8+ years of experience building data pipelines."
+    },
+    {
+     "requirement": "Python",
+     "type": "skill",
+     "importance": "mandatory",
+     "status": "MATCHED",
+     "match_method": "exact",
+     "evidence_in_resume": "Data analyst with 4 years of experience building dashboards and machine learning models in Python and SQL.",
+     "job_description_context": "Python and SQL required."
+    },
+    {
+     "requirement": "SQL",
+     "type": "skill",
+     "importance": "mandatory",
+     "status": "MATCHED",
+     "match_method": "exact",
+     "evidence_in_resume": "Data analyst with 4 years of experience building dashboards and machine learning models in Python and SQL.",
+     "job_description_context": "Python and SQL required."
+    }
+   ],
+   "missing_mandatory_requirements": [
+    {
+     "requirement": "Spark",
+     "type": "skill",
+     "importance": "mandatory",
+     "status": "NOT_FOUND",
+     "match_method": "semantic",
+     "evidence_in_resume": "Experience",
+     "similarity": 0.349,
+     "job_description_context": "Expert in Spark"
+    },
+    {
+     "requirement": "Kafka",
+     "type": "skill",
+     "importance": "mandatory",
+     "status": "NOT_FOUND",
+     "match_method": "semantic",
+     "evidence_in_resume": "Pandas",
+     "similarity": 0.3,
+     "job_description_context": "Kafka"
+    },
+    {
+     "requirement": "Airflow",
+     "type": "skill",
+     "importance": "mandatory",
+     "status": "NOT_FOUND",
+     "match_method": "semantic",
+     "evidence_in_resume": "Acme Retail",
+     "similarity": 0.248,
+     "job_description_context": "Airflow"
+    },
+    {
+     "requirement": "Scala",
+     "type": "skill",
+     "importance": "mandatory",
+     "status": "NOT_FOUND",
+     "match_method": "semantic",
+     "evidence_in_resume": "Python",
+     "similarity": 0.354,
+     "job_description_context": "AWS and Scala."
+    },
+    {
+     "requirement": "AWS",
+     "type": "skill",
+     "importance": "mandatory",
+     "status": "NOT_FOUND",
+     "match_method": "semantic",
+     "evidence_in_resume": "Pandas",
+     "similarity": 0.383,
+     "job_description_context": "AWS and Scala."
+    },
+    {
+     "requirement": "8+ years of experience",
+     "type": "experience",
+     "importance": "mandatory",
+     "status": "CONFIRMED_MISMATCH",
+     "match_method": "rule",
+     "evidence_in_resume": "4 years (stated in resume), 4 short of the requirement"
+    },
+    {
+     "requirement": "master degree or higher",
+     "type": "education",
+     "importance": "mandatory",
+     "status": "CONFIRMED_MISMATCH",
+     "match_method": "rule",
+     "evidence_in_resume": "highest level found: bachelor"
+    }
+   ],
+   "missing_preferred_skills": [],
+   "experience_assessment": {
+    "required_years": 8.0,
+    "candidate_years": 4.0,
+    "source": "stated in resume",
+    "status": "CONFIRMED_MISMATCH",
+    "detail": "4 years (stated in resume), 4 short of the requirement"
+   },
+   "qualification_assessment": {
+    "required_level": "master",
+    "candidate_level": "bachelor",
+    "status": "CONFIRMED_MISMATCH",
+    "detail": "highest level found: bachelor"
+   },
+   "contextual_relevance": {
+    "semantic_similarity_profile": 0.677,
+    "semantic_similarity_document": 0.71,
+    "requirement_coverage_mean": 0.464,
+    "keyword_similarity_tfidf": 0.104,
+    "same_job_family": true,
+    "resume_job_family": "Data & Analytics",
+    "job_family": "Data & Analytics"
+   },
+   "missing_information": [],
+   "confirmed_mismatches": [
+    {
+     "requirement": "8+ years of experience",
+     "type": "experience",
+     "importance": "mandatory",
+     "status": "CONFIRMED_MISMATCH",
+     "match_method": "rule",
+     "evidence_in_resume": "4 years (stated in resume), 4 short of the requirement"
+    },
+    {
+     "requirement": "master degree or higher",
+     "type": "education",
+     "importance": "mandatory",
+     "status": "CONFIRMED_MISMATCH",
+     "match_method": "rule",
+     "evidence_in_resume": "highest level found: bachelor"
+    }
+   ],
+   "not_evidenced_skills": [
+    {
+     "requirement": "Spark",
+     "type": "skill",
+     "importance": "mandatory",
+     "status": "NOT_FOUND",
+     "match_method": "semantic",
+     "evidence_in_resume": "Experience",
+     "similarity": 0.349,
+     "job_description_context": "Expert in Spark"
+    },
+    {
+     "requirement": "Kafka",
+     "type": "skill",
+     "importance": "mandatory",
+     "status": "NOT_FOUND",
+     "match_method": "semantic",
+     "evidence_in_resume": "Pandas",
+     "similarity": 0.3,
+     "job_description_context": "Kafka"
+    },
+    {
+     "requirement": "Airflow",
+     "type": "skill",
+     "importance": "mandatory",
+     "status": "NOT_FOUND",
+     "match_method": "semantic",
+     "evidence_in_resume": "Acme Retail",
+     "similarity": 0.248,
+     "job_description_context": "Airflow"
+    },
+    {
+     "requirement": "Scala",
+     "type": "skill",
+     "importance": "mandatory",
+     "status": "NOT_FOUND",
+     "match_method": "semantic",
+     "evidence_in_resume": "Python",
+     "similarity": 0.354,
+     "job_description_context": "AWS and Scala."
+    },
+    {
+     "requirement": "AWS",
+     "type": "skill",
+     "importance": "mandatory",
+     "status": "NOT_FOUND",
+     "match_method": "semantic",
+     "evidence_in_resume": "Pandas",
+     "similarity": 0.383,
+     "job_description_context": "AWS and Scala."
+    }
+   ],
+   "explanation": {
+    "summary": "Predicted Unsuitable with a matching score of 32/100 (P(Suitable)=0.21, P(Partial)=0.21, P(Unsuitable)=0.58). Confidence: high - Only 'Unsuitable' is plausible at 80% coverage.",
+    "supporting_evidence": [
+     "the resume and the job are in the same job family",
+     "overall semantic similarity of profile and job is moderate (0.68)"
+    ],
+    "opposing_evidence": [
+     "3 of 8 mandatory skill requirements are evidenced in the resume",
+     "experience: 8+ years of experience -> 4 years (stated in resume), 4 short of the requirement",
+     "education: master degree or higher -> highest level found: bachelor"
+    ],
+    "note": "The label and score come from the trained model, which weighs all features together; the lists above are the extracted evidence it was given, not a rule that produced the label.",
+    "model_attribution": {
+     "method": "exact Shapley values over feature groups, relative to a typical training pair",
+     "typical_pair_score": 35.0,
+     "group_contributions": {
+      "skills": -2.04,
+      "experience": -13.8,
+      "education": 1.84,
+      "semantic": 3.6,
+      "context": 6.88
+     },
+     "top_feature_effects": [
+      {
+       "feature": "exp_meets",
+       "label": "meets experience requirement",
+       "value": 0.0,
+       "typical_value": 1.0,
+       "effect_on_score": -23.08
+      },
+      {
+       "feature": "family_match",
+       "label": "same job family",
+       "value": 1.0,
+       "typical_value": 0.0,
+       "effect_on_score": 5.88
+      },
+      {
+       "feature": "exp_gap",
+       "label": "experience gap vs requirement",
+       "value": -4.0,
+       "typical_value": 3.0,
+       "effect_on_score": 4.71
+      },
+      {
+       "feature": "req_cov_mean",
+       "label": "requirement coverage (avg)",
+       "value": 0.464,
+       "typical_value": 0.4,
+       "effect_on_score": 3.94
+      },
+      {
+       "feature": "unknown_n_log",
+       "label": "unfamiliar requirements in JD",
+       "value": 0.0,
+       "typical_value": 1.099,
+       "effect_on_score": -2.9
+      },
+      {
+       "feature": "exp_over",
+       "label": "years above requirement",
+       "value": 0.0,
+       "typical_value": 3.0,
+       "effect_on_score": 2.82
+      }
+     ],
+     "narrative": "Compared with a typical pair (score 35): Experience fit lowered the score by 13.8 points; Field / context raised the score by 6.9 points; Semantic relevance raised the score by 3.6 points; Skills match lowered the score by 2.0 points; Education fit raised the score by 1.8 points.",
+     "additivity_check": -0.0
+    }
+   },
+   "warnings": [
+    {
+     "code": "SHORT_JOB_DESCRIPTION",
+     "message": "The job description is very short (26 words); requirements may be incomplete."
+    }
+   ],
+   "meta": {
+    "model": "logreg",
+    "model_version": "v1",
+    "job_title_guess": "Senior Data Engineer",
+    "resume_words": 85,
+    "jd_words": 26,
+    "latency_ms": 108.1
+   }
+  },
+  "unrelated_nurse": {
+   "status": "ok",
+   "schema_version": "1.0",
+   "matching_score": 15.7,
+   "suitability": "Unsuitable",
+   "score_band": {
+    "range": "0-35",
+    "meaning": "low fit",
+    "observed_label_mix_on_unseen_jds": {
+     "Unsuitable": 0.638,
+     "Partially Suitable": 0.182,
+     "Suitable": 0.179
+    }
+   },
+   "probabilities": {
+    "Unsuitable": 0.75,
+    "Partially Suitable": 0.185,
+    "Suitable": 0.064
+   },
+   "confidence": {
+    "level": "high",
+    "top_probability": 0.75,
+    "prediction_set": [
+     "Unsuitable"
+    ],
+    "set_coverage_target": 0.8,
+    "note": "Only 'Unsuitable' is plausible at 80% coverage.",
+    "method": "split-conformal prediction on out-of-fold probabilities (unseen job descriptions)"
+   },
+   "matched_skills": [],
+   "missing_mandatory_requirements": [
+    {
+     "requirement": "Healthcare",
+     "type": "skill",
+     "importance": "mandatory",
+     "status": "NOT_FOUND",
+     "match_method": "semantic",
+     "evidence_in_resume": "Education",
+     "similarity": 0.447,
+     "job_description_context": "5+ years of clinical experience in an ICU."
+    },
+    {
+     "requirement": "ICU",
+     "type": "unfamiliar",
+     "importance": "mandatory",
+     "status": "NOT_FOUND",
+     "match_method": "semantic",
+     "evidence_in_resume": "Acme Retail",
+     "similarity": 0.328
+    },
+    {
+     "requirement": "5+ years of experience",
+     "type": "experience",
+     "importance": "mandatory",
+     "status": "CONFIRMED_MISMATCH",
+     "match_method": "rule",
+     "evidence_in_resume": "4 years (stated in resume), 1 short of the requirement"
+    }
+   ],
+   "missing_preferred_skills": [],
+   "experience_assessment": {
+    "required_years": 5.0,
+    "candidate_years": 4.0,
+    "source": "stated in resume",
+    "status": "CONFIRMED_MISMATCH",
+    "detail": "4 years (stated in resume), 1 short of the requirement"
+   },
+   "qualification_assessment": {
+    "required_level": "bachelor",
+    "candidate_level": "bachelor",
+    "status": "MATCHED",
+    "detail": "highest level found: bachelor"
+   },
+   "contextual_relevance": {
+    "semantic_similarity_profile": 0.376,
+    "semantic_similarity_document": 0.453,
+    "requirement_coverage_mean": 0.284,
+    "keyword_similarity_tfidf": 0.015,
+    "same_job_family": false,
+    "resume_job_family": "Data & Analytics",
+    "job_family": "Healthcare"
+   },
+   "missing_information": [],
+   "confirmed_mismatches": [
+    {
+     "requirement": "5+ years of experience",
+     "type": "experience",
+     "importance": "mandatory",
+     "status": "CONFIRMED_MISMATCH",
+     "match_method": "rule",
+     "evidence_in_resume": "4 years (stated in resume), 1 short of the requirement"
+    }
+   ],
+   "not_evidenced_skills": [
+    {
+     "requirement": "Healthcare",
+     "type": "skill",
+     "importance": "mandatory",
+     "status": "NOT_FOUND",
+     "match_method": "semantic",
+     "evidence_in_resume": "Education",
+     "similarity": 0.447,
+     "job_description_context": "5+ years of clinical experience in an ICU."
+    },
+    {
+     "requirement": "ICU",
+     "type": "unfamiliar",
+     "importance": "mandatory",
+     "status": "NOT_FOUND",
+     "match_method": "semantic",
+     "evidence_in_resume": "Acme Retail",
+     "similarity": 0.328
+    }
+   ],
+   "explanation": {
+    "summary": "Predicted Unsuitable with a matching score of 16/100 (P(Suitable)=0.06, P(Partial)=0.19, P(Unsuitable)=0.75). Confidence: high - Only 'Unsuitable' is plausible at 80% coverage.",
+    "supporting_evidence": [],
+    "opposing_evidence": [
+     "0 of 2 mandatory skill requirements are evidenced in the resume",
+     "experience: 5+ years of experience -> 4 years (stated in resume), 1 short of the requirement",
+     "the resume and the job appear to be in different job families",
+     "overall semantic similarity of profile and job is low (0.38)"
+    ],
+    "note": "The label and score come from the trained model, which weighs all features together; the lists above are the extracted evidence it was given, not a rule that produced the label.",
+    "model_attribution": {
+     "method": "exact Shapley values over feature groups, relative to a typical training pair",
+     "typical_pair_score": 35.0,
+     "group_contributions": {
+      "skills": -1.62,
+      "experience": -10.96,
+      "education": 1.08,
+      "semantic": -7.91,
+      "context": 0.06
+     },
+     "top_feature_effects": [
+      {
+       "feature": "exp_meets",
+       "label": "meets experience requirement",
+       "value": 0.0,
+       "typical_value": 1.0,
+       "effect_on_score": -10.54
+      },
+      {
+       "feature": "req_cov_mean",
+       "label": "requirement coverage (avg)",
+       "value": 0.284,
+       "typical_value": 0.4,
+       "effect_on_score": -3.15
+      },
+      {
+       "feature": "sim_profile",
+       "label": "profile vs role similarity",
+       "value": 0.376,
+       "typical_value": 0.649,
+       "effect_on_score": -1.4
+      },
+      {
+       "feature": "n_mand_skills_log",
+       "label": "number of mandatory skills in JD",
+       "value": 0.693,
+       "typical_value": 1.792,
+       "effect_on_score": -1.26
+      },
+      {
+       "feature": "sim_doc",
+       "label": "whole-document similarity",
+       "value": 0.453,
+       "typical_value": 0.676,
+       "effect_on_score": -1.23
+      },
+      {
+       "feature": "tfidf_sim",
+       "label": "keyword overlap",
+       "value": 0.015,
+       "typical_value": 0.067,
+       "effect_on_score": -1.2
+      }
+     ],
+     "narrative": "Compared with a typical pair (score 35): Experience fit lowered the score by 11.0 points; Semantic relevance lowered the score by 7.9 points; Skills match lowered the score by 1.6 points; Education fit raised the score by 1.1 points.",
+     "additivity_check": 0.0
+    }
+   },
+   "warnings": [
+    {
+     "code": "SHORT_JOB_DESCRIPTION",
+     "message": "The job description is very short (32 words); requirements may be incomplete."
+    }
+   ],
+   "meta": {
+    "model": "logreg",
+    "model_version": "v1",
+    "job_title_guess": "Registered Nurse",
+    "resume_words": 85,
+    "jd_words": 32,
+    "latency_ms": 84.2
+   }
+  },
+  "error_example": {
+   "status": "error",
+   "error": {
+    "code": "EMPTY_RESUME",
+    "message": "The resume is empty."
+   },
+   "warnings": [],
+   "schema_version": "1.0"
+  }
+ }
+}

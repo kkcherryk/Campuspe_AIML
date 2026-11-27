@@ -24,9 +24,12 @@ FEATURE_GROUPS = {
                    "req_years_missing", "stated_dated_diff"],
     "education": ["edu_level", "edu_gap", "edu_meets", "edu_missing", "edu_req_missing"],
     "semantic": ["sim_doc", "sim_profile", "sim_head", "req_cov_mean", "req_cov_p25", "req_cov_max", "tfidf_sim"],
-    "context": ["family_match", "resume_len_log", "jd_len_log", "n_resume_sections", "n_resume_skills_log"],
+    "context": ["family_match", "n_resume_sections", "n_resume_skills_log"],
 }
 FEATURES = [f for g in FEATURE_GROUPS.values() for f in g]
+# resume_len_log / jd_len_log are still computed (for reports) but NOT model inputs: Module 2 found no length
+# signal (rho ~0), yet the first models leaned on length heavily and failed on a short, clean resume (Module 5).
+REPORT_ONLY = ["resume_len_log", "jd_len_log"]
 
 # Embedding interaction: element-wise product of the resume and JD profile vectors (MiniLM, 384 dims).
 # The model compresses it with PCA inside its pipeline (fitted on training data only).
@@ -110,7 +113,7 @@ def compute_features(r: ResumeProfile, j: JDProfile, ledger: list[LedgerItem], t
     f["jd_len_log"] = math.log1p(len(j.text))
     f["n_resume_sections"] = float(len(r.sections))
     f["n_resume_skills_log"] = math.log1p(len(r.skills))
-    return {k: f[k] for k in FEATURES}
+    return {k: f[k] for k in FEATURES + REPORT_ONLY}
 
 
 def ledger_summary(ledger: list[LedgerItem]) -> dict[str, int]:

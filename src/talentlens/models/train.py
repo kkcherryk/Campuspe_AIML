@@ -29,16 +29,17 @@ from sklearn.svm import SVC
 from talentlens import __version__
 from talentlens.config import ROOT, path
 from talentlens.features.pair_features import FEATURE_GROUPS, FEATURES
-from talentlens.models.common import (CLASSES, SEED, grouped_cv, load_features, log_experiment, metrics, save_json,
-                                      xy)
+from talentlens.models.common import (CLASSES, SEED, ClipToTrainRange, grouped_cv, load_features, log_experiment,
+                                      metrics, save_json, xy)
 from talentlens.models.final import TalentLensModel, tune_class_weights
 
 SIMPLICITY = ["logreg", "svm", "random_forest", "hist_gb"]  # used to break near-ties: prefer simpler
 
 
 def _dense(est):
-    """Impute (median) + scale - linear models and SVMs need complete, comparable inputs."""
-    return Pipeline([("impute", SimpleImputer(strategy="median")), ("scale", StandardScaler()), ("model", est)])
+    """Clip to training range + impute (median) + scale - linear models and SVMs need complete, comparable inputs."""
+    return Pipeline([("clip", ClipToTrainRange()), ("impute", SimpleImputer(strategy="median")),
+                     ("scale", StandardScaler()), ("model", est)])
 
 
 def model_space() -> dict[str, tuple]:
@@ -53,15 +54,18 @@ def model_space() -> dict[str, tuple]:
                    {"model__C": [0.01, 0.03, 0.1, 0.3, 1, 3]}),
         "svm": (_dense(SVC(kernel="rbf", class_weight="balanced", random_state=SEED)),
                 {"model__C": [0.3, 1, 3, 10], "model__gamma": ["scale", 0.01, 0.03]}),
-        "random_forest": (Pipeline([("impute", SimpleImputer(strategy="median")),
+        "random_forest": (Pipeline([("clip", ClipToTrainRange()), ("impute", SimpleImputer(strategy="median")),
                                     ("model", RandomForestClassifier(n_estimators=400, class_weight="balanced_subsample",
                                                                      n_jobs=-1, random_state=SEED))]),
                           {"model__max_depth": [6, 10, None], "model__min_samples_leaf": [5, 20, 50, 100],
                            "model__max_features": ["sqrt", 0.5]}),
-        "hist_gb": (HistGradientBoostingClassifier(class_weight="balanced", random_state=SEED, early_stopping=False),
+        "hist_gb": (Pipeline([("clip", ClipToTrainRange()),
+                              ("model", HistGradientBoostingClassifier(class_weight="balanced", random_state=SEED,
+                                                                       early_stopping=False))]),
                     # includes strongly regularised settings (shallow trees, big leaves): run 1 hit train F1 = 1.0
-                    {"learning_rate": [0.03, 0.1], "max_depth": [3, None], "max_leaf_nodes": [15, 31],
-                     "min_samples_leaf": [20, 100], "l2_regularization": [0.0, 1.0], "max_iter": [150, 300]}),
+                    {"model__learning_rate": [0.03, 0.1], "model__max_depth": [3, None], "model__max_leaf_nodes": [15, 31],
+                     "model__min_samples_leaf": [20, 100], "model__l2_regularization": [0.0, 1.0],
+                     "model__max_iter": [150, 300]}),
     }
 
 

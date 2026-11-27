@@ -134,7 +134,7 @@ def test_synonym_found_by_taxonomy():
 def test_feature_vector_complete_and_sane(jd2):
     r = build_resume_profile("Summary\n7 years of experience in Python and SQL.\nEducation\nB.S. in Computer Science")
     f = compute_features(r, jd2, build_ledger(r, jd2))
-    assert list(f) == FEATURES
+    assert list(f)[: len(FEATURES)] == FEATURES  # + report-only length features after them
     assert f["mand_exact_cov"] == 1.0 and f["exp_meets"] == 1.0 and f["edu_meets"] == 1.0
     assert -1.0 <= f["sim_doc"] <= 1.0
 

@@ -1,0 +1,60 @@
+{
+  "target_coverage": 0.8,
+  "q_hat": 0.7646,
+  "n_calibration": 6365,
+  "oof_coverage": 0.8003,
+  "oof_set_size_distribution": {
+    "1": 0.243,
+    "2": 0.517,
+    "3": 0.24
+  },
+  "oof_coverage_by_set_size": {
+    "1": 0.706,
+    "2": 0.752,
+    "3": 1.0
+  },
+  "test_coverage": 0.8355,
+  "test_set_size_distribution": {
+    "1": 0.272,
+    "2": 0.442,
+    "3": 0.286
+  },
+  "score_bands": [
+    {
+      "range": "0-35",
+      "share_of_pairs": 0.48,
+      "label_mix": {
+        "Unsuitable": 0.638,
+        "Partially Suitable": 0.182,
+        "Suitable": 0.179
+      }
+    },
+    {
+      "range": "35-50",
+      "share_of_pairs": 0.36,
+      "label_mix": {
+        "Unsuitable": 0.411,
+        "Partially Suitable": 0.297,
+        "Suitable": 0.292
+      }
+    },
+    {
+      "range": "50-65",
+      "share_of_pairs": 0.146,
+      "label_mix": {
+        "Unsuitable": 0.301,
+        "Partially Suitable": 0.337,
+        "Suitable": 0.362
+      }
+    },
+    {
+      "range": "65-100",
+      "share_of_pairs": 0.014,
+      "label_mix": {
+        "Unsuitable": 0.211,
+        "Partially Suitable": 0.367,
+        "Suitable": 0.422
+      }
+    }
+  ]
+}
