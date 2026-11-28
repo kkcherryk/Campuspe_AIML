@@ -2,6 +2,8 @@
 
 **Resume ↔ job suitability prediction, with the evidence behind every score.**
 
+**Live demo: https://profiloe.onrender.com** (free instance: the first visit after a quiet spell takes about a minute to wake up)
+
 Give it a resume (text or PDF) and a job description. It returns:
 - a **0–100 matching score**
 - a **suitability label** (Suitable / Partially Suitable / Unsuitable)
