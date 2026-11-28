@@ -243,6 +243,39 @@ footer .in { max-width: 1180px; margin: 0 auto; display: flex; justify-content: 
 footer .brand { color: #fff; font-size: 18px; } footer .mark { background: var(--lime); } footer .mark::after { border-color: #1a2200; }
 footer a { color: #e7eae2; text-decoration: none; margin-left: 18px; }
 
+/* ---- hero motion: same background, things drifting in front of it. Only transform/opacity move, so it stays smooth. ---- */
+.sky { position: absolute; left: 0; right: 0; top: 0; height: 900px; overflow: hidden; pointer-events: none; z-index: 1; transform: translate3d(calc(var(--mx, 0) * 10px), calc(var(--my, 0) * 6px), 0); transition: transform .8s var(--ease); }
+.hills { transform: translate3d(calc(var(--mx, 0) * -14px), 0, 0) scaleX(1.03); transition: transform .8s var(--ease); }
+.flock { position: absolute; left: 0; animation: fly 46s linear infinite; }
+.flock.f1 { top: 96px; } .flock.f2 { top: 480px; animation-duration: 64s; animation-delay: -34s; scale: .7; }
+@keyframes fly { from { transform: translate(-12vw, 30px); } 50% { transform: translate(50vw, -18px); } to { transform: translate(112vw, 12px); } }
+.flock b { position: absolute; width: 26px; } .flock b:nth-child(2) { left: 38px; top: 16px; scale: .8; } .flock b:nth-child(3) { left: -30px; top: 24px; scale: .7; }
+.flock svg { display: block; width: 100%; overflow: visible; animation: flap .9s ease-in-out infinite alternate; }
+.flock b:nth-child(2) svg { animation-delay: -.4s; } .flock b:nth-child(3) svg { animation-delay: -.7s; }
+.flock path { fill: none; stroke: rgba(30,45,60,.6); stroke-width: 2.4; stroke-linecap: round; }
+@keyframes flap { from { transform: scaleY(1); } to { transform: scaleY(.35); } }
+.seeds i { position: absolute; top: 88%; width: var(--s); height: var(--s); border-radius: 50%; background: rgba(255,255,255,.85); animation: float var(--w) linear var(--d) infinite; }
+@keyframes float { 0% { transform: translate(0, 0); opacity: 0; } 12% { opacity: .9; } 50% { transform: translate(46px, -420px); } 85% { opacity: .5; } 100% { transform: translate(-24px, -860px); opacity: 0; } }
+nav.top, .app-wrap { z-index: 3; }
+.hero .btn-lime { animation: breathe 3.6s ease-in-out infinite; }
+@keyframes breathe { 50% { box-shadow: 0 12px 38px rgba(160,190,20,.62); } }
+.hero.paused .sky *, .hero.paused .cloud, .hero.paused .btn-lime { animation-play-state: paused !important; }
+/* headline: words come into focus one by one, then a slow beam of light reads along line 1 and on into line 2 */
+.hero-copy h1 .w { display: inline-block; opacity: 0; filter: blur(10px); transform: translateY(16px); animation: focusIn .8s var(--ease) calc(var(--i) * 90ms + 80ms) forwards; }
+@keyframes focusIn { to { opacity: 1; filter: none; transform: none; } }
+/* The beam is a see-through copy of the text. It's inline and "sliced", so the browser treats all rows as one long line. */
+.hero-copy h1 { position: relative; }
+.beam { position: absolute; inset: 0; pointer-events: none; }
+.beam i { font-style: normal; }
+.beam i::before { content: attr(data-t); white-space: pre-line; color: transparent; background: linear-gradient(90deg, transparent 46%, #8fb015 50%, transparent 54%) 82% 0 / 300% 100% no-repeat; -webkit-box-decoration-break: slice; box-decoration-break: slice; -webkit-background-clip: text; background-clip: text; animation: sheen 12s linear 1.8s infinite; }
+@keyframes sheen { 0% { background-position: 82% 0; } 75%, 100% { background-position: 18% 0; } }
+.hero.paused .beam i::before { animation-play-state: paused !important; }
+.lcard { transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
+@media (hover: hover) { .lcard:hover { transform: translateY(-6px); box-shadow: 0 18px 40px rgba(40,60,20,.14); } }
+@media (prefers-reduced-motion: reduce) { .hero-copy h1 .w { opacity: 1; filter: none; transform: none; animation: none; } .beam { display: none; } }
+@media (forced-colors: active) { .beam { display: none; } }
+@media (max-width: 760px) { .flock.f2, .seeds i:nth-child(even) { display: none; } }
+@media (prefers-reduced-motion: reduce) { .flock, .seeds { display: none; } .sky, .hills { transform: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; } }
 
 /* AI suggestions card */

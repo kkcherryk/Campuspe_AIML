@@ -2,6 +2,7 @@
 so a resume compared against 20 JDs is parsed and embedded only once."""
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -13,6 +14,10 @@ from talentlens.nlp.requirements import JDRequirements, parse_jd
 from talentlens.nlp.semantic import Embedder, default_embedder, mean_vector
 from talentlens.nlp.taxonomy import get_matcher
 from talentlens.nlp.text_clean import chunks, is_boilerplate, jd_sections, resume_sections
+
+
+# contact lines are never quoted as evidence: email, link, or a phone number (10+ digits; "2021 - 2024" has 8)
+_CONTACT = re.compile(r"\S@\S|(?:\d[\s().+-]*){10,}|https?:|www\.|(?:linkedin|github)\.com", re.I)
 
 
 @dataclass
@@ -56,7 +61,11 @@ def build_resume_profile(text: str, emb: Embedder | None = None) -> ResumeProfil
     evidence = {}
     for s, surfaces in skills.items():
         low = [x.lower() for x in surfaces]
-        evidence[s] = next((c for c in ch if any(x in c.lower() for x in low)), "")
+        # whole words only: the alias "BI" must not be "found" inside "Mobile Number"
+        pat = re.compile("|".join(rf"(?<![a-z0-9]){re.escape(x)}(?![a-z0-9])" for x in low))
+        quotable = [c for c in ch if not _CONTACT.search(c)]
+        evidence[s] = next((c for c in quotable if pat.search(c.lower())), "") or \
+            next((c for c in quotable if any(x in c.lower() for x in low)), "")  # glued text such as "usingPython"
     prof_text = [c for k in ("summary", "skills", "experience") for c in chunks(secs.get(k, ""))]
     pv = mean_vector(emb.encode(prof_text)) if prof_text else mean_vector(ce)
     hv = mean_vector(ce[:3]) if len(ce) else mean_vector(ce)

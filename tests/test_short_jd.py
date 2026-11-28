@@ -52,3 +52,19 @@ def test_no_fake_requirements_and_clean_title():
 def test_skill_list_gets_one_note_not_a_contradiction():
     codes = [w["code"] for w in validate(RESUME, "communication, teamwork, leadership, problem solving").warnings]
     assert "JD_IS_SKILL_LIST" in codes and "NO_STRUCTURED_CONTENT" not in codes
+
+
+def test_evidence_is_never_a_partial_word_or_contact_line():
+    resume = RESUME.replace("Aarav Mehta\n", "Aarav Mehta\nMobile Number: +91 7000000000\nEmail: bi@example.com\n", 1) + "\nTools\nPower BI"
+    r = predict(resume, "Data Analyst. Requirements: Business Intelligence, SQL and Power BI experience is required.")
+    ev = {m["requirement"]: m["evidence_in_resume"] for m in r["matched_skills"]}
+    assert "Power BI" in ev["Business Intelligence"]
+    assert not any("Mobile" in e or "@" in e for e in ev.values())
+
+
+def test_dates_and_skill_lines_are_still_quotable():
+    from talentlens.features.profiles import _CONTACT
+    for ok in ("Data Analyst, BrightCart, 2021 - 2024", "Git, GitHub, Docker", "Jan 2021 - Mar 2024, Python"):
+        assert not _CONTACT.search(ok)
+    for contact in ("Mobile: +91 98765 43210", "a.b@example.com", "github.com/someone"):
+        assert _CONTACT.search(contact)

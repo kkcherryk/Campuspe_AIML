@@ -447,3 +447,17 @@ $$(".reveal").forEach((el, i) => { el.style.transitionDelay = `${(i % 4) * 80}ms
 
 document.querySelectorAll('a[href="/docs"]').forEach((a) => (a.href = API_BASE + "/docs"));
 loadExamples(); fillNumbers(); pollHealth();
+
+/* ---------------- hero motion: gentle mouse parallax; everything stops when the hero art isn't on screen ---------------- */
+(() => {
+  const hero = $("#top");
+  if (!hero || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  new IntersectionObserver(([e]) => hero.classList.toggle("paused", !e.isIntersecting)).observe($(".sky"));
+  let queued = false;
+  if (matchMedia("(pointer: fine)").matches) hero.addEventListener("pointermove", (e) => {
+    if (queued) return; queued = true;
+    requestAnimationFrame(() => { queued = false;
+      hero.style.setProperty("--mx", (e.clientX / innerWidth - 0.5).toFixed(3));
+      hero.style.setProperty("--my", (e.clientY / innerHeight - 0.5).toFixed(3)); });
+  });
+})();
