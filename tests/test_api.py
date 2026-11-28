@@ -107,7 +107,11 @@ def test_report_is_a_pdf(client):
     assert r.status_code == 200 and r.headers["content-type"] == "application/pdf"
     assert "profiloe_report_Aarav_Mehta.pdf" in r.headers["content-disposition"]
     text = "".join(p.get_text() for p in fitz.open(stream=r.content, filetype="pdf"))
-    assert "Matching score" in text and "Requirement checks" in text
+    for section in ("What you already have", "What's missing", "What to do next"):
+        assert section in text
+    # written for the candidate: no model internals in the download
+    for jargon in ("Shapley", "Probabilities", "typical pair", "macro-F1"):
+        assert jargon not in text
 
 
 def test_insights_and_figures(client):
