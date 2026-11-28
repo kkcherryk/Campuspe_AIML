@@ -45,6 +45,7 @@ The page shows:
 - a "why this score" chart (exact Shapley values)
 - matched / missing skills, experience and education cards, context meters
 - the full evidence ledger with resume quotes
+- an **"Ask TalentLens" assistant** ("Why this score?", "Which skills should I learn first?", interview questions, …), answering only from this resume, job and prediction
 - the raw JSON
 
 ### Call it from Python
@@ -64,7 +65,8 @@ result["matching_score"], result["suitability"], result["confidence"]["predictio
 |---|---|---|
 | POST | `/api/predict` | JSON `{"resume": "...", "job_description": "..."}` |
 | POST | `/api/predict_file` | multipart: `file` (PDF or .txt) + `job_description` |
-| GET | `/api/health`, `/api/examples` | |
+| POST | `/api/ask` | JSON `{"resume", "job_description", "question"}`: grounded assistant answer |
+| GET | `/api/health`, `/api/examples`, `/api/assistant/suggestions` | |
 
 Interactive API docs: http://localhost:8000/docs
 
@@ -125,8 +127,9 @@ Highlights from the experiments:
 | 5 · Prediction engine, score meaning, input handling | [docs/05_prediction.md](docs/05_prediction.md) |
 | 6 · Evaluation and error analysis | [docs/06_error_analysis.md](docs/06_error_analysis.md) |
 | 7 · Explainability | [docs/07_explainability.md](docs/07_explainability.md) |
+| 8 · Assistant: grounded Q&A about a result | [docs/08_assistant.md](docs/08_assistant.md) |
 | 9 · Behaviour and generalisation tests | [docs/09_testing.md](docs/09_testing.md) |
-| Critical-thinking answers | [docs/08_critical_thinking.md](docs/08_critical_thinking.md) |
+| **Critical-thinking answers (the 6 questions)** | [docs/10_critical_thinking.md](docs/10_critical_thinking.md) |
 | Requirements checklist | [docs/CHECKLIST.md](docs/CHECKLIST.md) |
 
 ## Reproducing everything from scratch
@@ -156,6 +159,7 @@ src/talentlens/
   features/    resume/JD profiles, evidence ledger, pair features
   models/      training, experiments, conformal, evaluation, explainability report, behaviour tests
   inference/   predict(), input validation, explanations
+  assistant/   grounded Q&A assistant (Module 8)
   api/         FastAPI app
 ui/            the web page (HTML/CSS/JS, no build step)
 models/        final model, calibration files, model card

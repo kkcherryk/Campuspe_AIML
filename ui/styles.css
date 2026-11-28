@@ -221,6 +221,26 @@ textarea:focus { outline: none; border-color: var(--violet); box-shadow: 0 0 0 3
 .l-req { font-weight: 500; } .l-req small { display: block; color: var(--muted); font-weight: 400; }
 .l-ev { color: #c7cbe0; } .l-ev small { display: block; color: var(--muted); margin-top: 3px; }
 
+/* ---------- assistant ---------- */
+.chat-log { display: grid; gap: 10px; margin: 14px 0; max-height: 460px; overflow-y: auto; padding-right: 4px; }
+.msg { max-width: 88%; padding: 10px 14px; border-radius: 14px; font-size: 13.5px; line-height: 1.55; opacity: 0;
+  transform: translateY(8px); animation: chipIn .4s var(--ease) forwards; }
+.msg.user { justify-self: end; background: linear-gradient(90deg, rgba(124, 92, 255, .35), rgba(34, 211, 238, .25)); border: 1px solid rgba(124, 92, 255, .4); }
+.msg.bot { justify-self: start; background: rgba(0, 0, 0, .25); border: 1px solid var(--border); }
+.msg.bot ul, .msg.bot ol { margin: 6px 0; padding-left: 20px; }
+.msg.bot .meta { display: block; margin-top: 6px; font-size: 11px; color: var(--muted); }
+.typing { display: inline-flex; gap: 4px; }
+.typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: blink 1s infinite; }
+.typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes blink { 50% { opacity: .2; transform: translateY(-3px); } }
+.chat-form { display: flex; gap: 8px; }
+.chat-form input { flex: 1; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--border); background: rgba(0, 0, 0, .28);
+  color: var(--text); font: 13.5px Inter, sans-serif; transition: border-color .25s, box-shadow .25s; }
+.chat-form input:focus { outline: none; border-color: var(--violet); box-shadow: 0 0 0 3px rgba(124, 92, 255, .2); }
+.send { width: 44px; border: 0; border-radius: 12px; cursor: pointer; color: #fff; font-size: 16px;
+  background: linear-gradient(135deg, var(--violet), var(--cyan)); transition: transform .2s var(--ease); }
+.send:hover { transform: scale(1.06); }
+
 .warnings { display: grid; gap: 8px; }
 .warn-item { padding: 10px 14px; border-radius: 12px; font-size: 13px; background: rgba(251, 191, 36, .09); border: 1px solid rgba(251, 191, 36, .3); color: #fde7b0; animation: rowIn .4s var(--ease) forwards; opacity: 0; transform: translateX(-10px); }
 .error { border-color: rgba(248, 113, 113, .45); background: rgba(248, 113, 113, .08); }

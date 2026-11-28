@@ -1,0 +1,13 @@
+{
+  "held_out_first_run": {
+    "correct": 28,
+    "n": 33,
+    "accuracy": 0.848
+  },
+  "after_keyword_fixes_same_set": {
+    "correct": 30,
+    "n": 33,
+    "accuracy": 0.909
+  },
+  "note": "second number is no longer held-out: two keyword rules were changed after seeing the first run errors"
+}

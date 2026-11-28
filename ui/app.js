@@ -7,6 +7,7 @@ const STATUS_TEXT = { MATCHED: "MATCHED", NOT_FOUND: "NOT FOUND", MISSING_INFO: 
   CONFIRMED_MISMATCH: "MISMATCH", NO_REQUIREMENT_STATED: "NOT REQUIRED" };
 let mode = "text";
 let file = null;
+let lastPair = null;   // {resume, job_description} used for the shown prediction -> the assistant answers about this pair
 
 /* ---------------- health + examples ---------------- */
 async function pollHealth() {
@@ -102,7 +103,10 @@ $("#analyze").onclick = async () => {
     }
     const data = await res.json();
     if (!res.ok && !data.status) throw new Error(data.detail || `Request failed (${res.status})`);
+    lastPair = data.status === "ok"
+      ? { resume: mode === "pdf" ? data.resume_text : $("#resume-text").value, job_description: jd } : null;
     render(data);
+    resetChat();
   } catch (e) {
     render({ status: "error", error: { code: "CLIENT", message: e.message } });
   } finally {
@@ -233,5 +237,70 @@ function render(d) {
   setTimeout(() => results.scrollIntoView({ behavior: "smooth", block: "start" }), 150);
 }
 
+/* ---------------- assistant (Module 8) ---------------- */
+function md(text) {
+  // tiny, safe markdown: escape first, then **bold**, "- " bullets and "1. " numbered lines
+  const lines = esc(text).split("\n");
+  let html = "", list = null;
+  const close = () => { if (list) { html += `</${list}>`; list = null; } };
+  for (const raw of lines) {
+    const l = raw.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+    if (/^- /.test(l)) { if (list !== "ul") { close(); html += "<ul>"; list = "ul"; } html += `<li>${l.slice(2)}</li>`; }
+    else if (/^\d+\. /.test(l)) { if (list !== "ol") { close(); html += "<ol>"; list = "ol"; } html += `<li>${l.replace(/^\d+\. /, "")}</li>`; }
+    else { close(); html += `<div>${l}</div>`; }
+  }
+  close();
+  return html;
+}
+
+function addMsg(who, html) {
+  const el = document.createElement("div");
+  el.className = `msg ${who}`;
+  el.innerHTML = html;
+  $("#chat-log").appendChild(el);
+  $("#chat-log").scrollTop = $("#chat-log").scrollHeight;
+  return el;
+}
+
+async function askQuestion(q) {
+  if (!q.trim() || !lastPair) return;
+  addMsg("user", esc(q));
+  const typing = addMsg("bot", '<span class="typing"><i></i><i></i><i></i></span>');
+  try {
+    const r = await (await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...lastPair, question: q }) })).json();
+    typing.innerHTML = md(r.answer || "No answer.") +
+      (r.intent ? `<span class="meta">understood as: ${esc(r.intent.replace(/_/g, " "))} · grounded in ${esc(r.grounded_in || "")}</span>` : "");
+  } catch (e) {
+    typing.innerHTML = "Sorry, the assistant is unavailable right now.";
+  }
+}
+
+function resetChat() {
+  $("#chat-log").innerHTML = "";
+  if (lastPair) addMsg("bot", "Ask me anything about this result. I only use this resume, this job description and the model's prediction, and I'll say when something isn't stated.");
+}
+
+async function loadSuggestions() {
+  try {
+    const qs = await (await fetch("/api/assistant/suggestions")).json();
+    $("#chat-suggestions").innerHTML = "";
+    qs.forEach((q) => {
+      const b = document.createElement("button");
+      b.className = "ex-chip"; b.type = "button"; b.textContent = q;
+      b.onclick = () => askQuestion(q);
+      $("#chat-suggestions").appendChild(b);
+    });
+  } catch { /* optional */ }
+}
+
+$("#chat-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const q = $("#chat-input").value;
+  $("#chat-input").value = "";
+  askQuestion(q);
+});
+
 pollHealth();
 loadExamples();
+loadSuggestions();

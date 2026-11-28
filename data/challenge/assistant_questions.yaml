@@ -1,0 +1,12 @@
+# Held-out questions for evaluating the assistant's intent classifier (none appear in assistant.INTENTS).
+why_score: ["What made my match score come out like this?", "Can you break down the number I got?", "Why only this many points?"]
+why_label: ["Why didn't the model call me a good fit?", "What's the reason for this verdict?", "How sure is the system about its decision?"]
+missing_skills: ["What am I lacking compared with the posting?", "Which requirements are not covered by my CV?", "Tell me the gaps in my profile"]
+matched_skills: ["What parts of the posting do I already satisfy?", "Which of my skills line up with the role?", "Where do I match well?"]
+improve_resume: ["How do I make my CV stronger for this opening?", "What edits would help me get shortlisted?", "Give me ways to boost my chances"]
+learn_first: ["If I had one month, which skill should I pick up?", "What should I upskill in to qualify?", "Which gap matters most to close first?"]
+experience: ["Have I got enough years behind me for this?", "Is my work history long enough for the role?", "Do I meet the seniority they want?"]
+education: ["Is my bachelor's good enough here?", "Will my degree be accepted?", "What academic background do they expect?"]
+interview: ["What might the hiring panel ask me?", "Help me practise for the interview", "Which questions should I expect when I'm interviewed?"]
+explain_jd: ["Can you put this posting in plain words?", "What would I actually be doing in this job?", "Break down the role for me"]
+evidence: ["Is Tableau anywhere in my CV?", "Where did I write about dashboards?", "Did I mention machine learning projects?"]

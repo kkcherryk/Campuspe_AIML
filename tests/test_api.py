@@ -70,6 +70,18 @@ def test_predict_file_pdf_and_txt(client):
     assert abs(pdf["matching_score"] - txt["matching_score"]) < 5
 
 
+def test_assistant_endpoints(client):
+    assert len(client.get("/api/assistant/suggestions").json()) >= 8
+    r = client.post("/api/ask", json={"resume": RESUME, "job_description": JD, "question": "Which skills are missing?"}).json()
+    assert r["status"] == "ok" and r["intent"] == "missing_skills"
+
+
+def test_predict_file_returns_text_for_assistant(client):
+    r = client.post("/api/predict_file", files={"file": ("cv.txt", RESUME.encode(), "text/plain")},
+                    data={"job_description": JD}).json()
+    assert r["resume_text"].startswith("Aarav")
+
+
 def test_predict_file_bad_pdf(client):
     r = client.post("/api/predict_file", files={"file": ("cv.pdf", b"garbage", "application/pdf")},
                     data={"job_description": JD}).json()

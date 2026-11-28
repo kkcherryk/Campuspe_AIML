@@ -125,6 +125,16 @@
           <div id="ledger" class="ledger"></div>
         </div>
 
+        <div class="card chat reveal" id="chat">
+          <h3>Ask TalentLens <span class="hint">answers come only from this resume, this job and the prediction</span></h3>
+          <div id="chat-suggestions" class="chips"></div>
+          <div id="chat-log" class="chat-log"></div>
+          <form id="chat-form" class="chat-form" autocomplete="off">
+            <input id="chat-input" type="text" placeholder="e.g. Which skills should I learn first?" />
+            <button type="submit" class="send" aria-label="Send question">➤</button>
+          </form>
+        </div>
+
         <details class="card raw reveal">
           <summary>Raw JSON response (predict() output)</summary>
           <pre id="raw"></pre>

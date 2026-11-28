@@ -8,8 +8,10 @@ Endpoints
   GET  /api/health        {"status": "ok", "model_ready": bool, "model": ...}
   GET  /api/examples      hand-written challenge pairs (data/challenge/pairs.yaml) for one-click testing
   POST /api/predict       JSON {"resume": str, "job_description": str}           -> predict() output
-  POST /api/predict_file  multipart: file (PDF or .txt resume) + job_description  -> predict() output
-The API only calls predict(); it never changes a prediction.
+  POST /api/predict_file  multipart: file (PDF or .txt resume) + job_description  -> predict() output (+ resume_text)
+  GET  /api/assistant/suggestions   example questions
+  POST /api/ask           JSON {"resume", "job_description", "question"} -> grounded answer (Module 8)
+The API only calls predict() / ask(); neither changes a prediction.
 """
 from __future__ import annotations
 
@@ -22,8 +24,10 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from talentlens.assistant.assistant import SUGGESTED, ask
 from talentlens.config import ROOT
 from talentlens.inference.predict import _artifacts, predict, warm_up
+from talentlens.nlp.pdf_reader import PDFReadError, pdf_to_text
 
 UI_DIR = ROOT / "ui"
 MAX_UPLOAD = 5 * 1024 * 1024  # 5 MB
@@ -84,5 +88,30 @@ async def predict_file(file: UploadFile = File(...), job_description: str = Form
     _ready.wait(timeout=120)
     name = (file.filename or "").lower()
     if name.endswith(".txt"):
-        return predict(data.decode("utf-8", errors="replace"), job_description)
-    return predict(data, job_description)  # PDF bytes; predict() validates and reports INVALID_PDF clearly
+        text = data.decode("utf-8", errors="replace")
+    else:
+        try:
+            text = pdf_to_text(data)
+        except PDFReadError as e:
+            return {"status": "error", "error": {"code": "INVALID_PDF", "message": str(e)}}
+    out = predict(text, job_description)
+    out["resume_text"] = text  # returned so the assistant can answer questions about an uploaded resume
+    return out
+
+
+class AskRequest(BaseModel):
+    resume: str
+    job_description: str
+    question: str
+
+
+@app.get("/api/assistant/suggestions")
+def suggestions() -> list[str]:
+    return SUGGESTED
+
+
+@app.post("/api/ask")
+def ask_endpoint(req: AskRequest) -> dict:
+    """Grounded Q&A about one resume + JD. Read-only: never changes the prediction."""
+    _ready.wait(timeout=120)
+    return ask(req.resume, req.job_description, req.question)
