@@ -10,8 +10,8 @@ Everything here is on data the final model never trained on.
 
 | Evaluation | Macro-F1 | Accuracy | ROC-AUC | Log loss | ECE |
 |---|---|---|---|---|---|
-| Test: unseen JDs (1,599 pairs) | **0.448** | 0.507 | 0.672 | 0.971 | 0.049 |
-| Strict: unseen resumes **and** JDs (566 pairs) | **0.456** | 0.488 | 0.655 | 0.992 | 0.043 |
+| Test: unseen JDs (1,599 pairs) | **0.460** | 0.515 | 0.672 | 0.971 | 0.048 |
+| Strict: unseen resumes **and** JDs (566 pairs) | **0.464** | 0.495 | 0.654 | 0.993 | 0.046 |
 | Random-guess baseline | 0.333–0.347 | | 0.50 | | |
 | Keyword-matching baseline (test) | 0.379 | | 0.58 | | |
 
@@ -19,9 +19,9 @@ Per-class results on test:
 
 | Class | Precision | Recall | F1 |
 |---|---|---|---|
-| Unsuitable | 0.64 | 0.63 | 0.64 |
-| Partially Suitable | 0.39 | 0.59 | 0.47 |
-| Suitable | 0.33 | **0.19** | 0.24 |
+| Unsuitable | 0.64 | 0.65 | 0.64 |
+| Partially Suitable | 0.41 | 0.55 | 0.47 |
+| Suitable | 0.35 | **0.22** | 0.27 |
 
 ![confusion](../reports/figures/06_confusion_matrices.png)
 
@@ -33,17 +33,17 @@ Per-class results on test:
 
 ![calibration and external](../reports/figures/06_calibration_and_external.png)
 
-**Calibration.** The reliability curve follows the diagonal (ECE 0.049). When the model says 60%, it's right about 60% of the time, so the probabilities can be taken at face value.
+**Calibration.** The reliability curve follows the diagonal (ECE 0.048). When the model says 60%, it's right about 60% of the time, so the probabilities can be taken at face value.
 
 **External, out-of-distribution test** (622 pairs; GPT-4o-written JDs, Pakistani resumes, never used anywhere in training):
 
 | Measure | Value |
 |---|---|
-| ROC-AUC, "JD written for this resume" vs "random JD" | **0.579** |
+| ROC-AUC, "JD written for this resume" vs "random JD" | **0.580** |
 | keyword-only (TF-IDF) AUC on the same task | 0.623 |
-| Spearman with GPT-4o's own 0–10 score | **0.539** |
+| Spearman with GPT-4o's own 0–10 score | **0.540** |
 | mean score: matched / mismatched | 46.2 / 43.0 |
-| predicted Unsuitable: matched / mismatched | 19% / 35% |
+| predicted Unsuitable: matched / mismatched | 20% / 39% |
 
 This is the **weakest result in the project, and I'm reporting it as such**.
 - On this very different data the model separates matches from mismatches only slightly better than chance, and *worse than plain keyword overlap*.
@@ -64,33 +64,33 @@ Likely causes:
 
 | JD family | Pairs | JDs | Macro-F1 |
 |---|---|---|---|
-| Accounting & Finance | 311 | 24 | **0.574** |
-| Software Engineering | 391 | 13 | 0.511 |
-| Engineering & Trades | 70 | 7 | 0.471 |
-| Project & Product Mgmt | 291 | 8 | 0.403 |
-| **Data & Analytics** | 362 | 9 | **0.345** |
-| Other / HR | 94 / 68 | 2 / 1 | 0.26 / 0.23 (too few JDs to trust) |
+| Accounting & Finance | 311 | 24 | **0.606** |
+| Software Engineering | 391 | 13 | 0.518 |
+| Engineering & Trades | 70 | 7 | 0.477 |
+| Project & Product Mgmt | 291 | 8 | 0.404 |
+| **Data & Analytics** | 362 | 9 | **0.355** |
+| Other / HR | 94 / 68 | 2 / 1 | 0.25 / 0.25 (too few JDs to trust) |
 
 **Is the information there?**
 
 | Experience info | Pairs | Macro-F1 |
 |---|---|---|
-| both resume and JD state years | 944 | **0.510** |
-| JD states no years | 623 | **0.365** |
+| both resume and JD state years | 944 | **0.528** |
+| JD states no years | 623 | **0.368** |
 
-**Same vs different field:** 0.41 vs 0.42 macro-F1. Being in the same field doesn't make the decision easier. Same-field pairs are where the hard Partial-vs-Suitable calls happen.
+**Same vs different field:** 0.44 vs 0.42 macro-F1. Being in the same field doesn't make the decision easier. Same-field pairs are where the hard Partial-vs-Suitable calls happen.
 
 **By confidence:**
 
 | Conformal set size | Pairs | Accuracy |
 |---|---|---|
 | 1 label ("high" confidence) | 435 | **0.69** |
-| 2 labels ("medium") | 706 | 0.46 |
-| 3 labels ("low") | 458 | 0.40 |
+| 2 labels ("medium") | 704 | 0.47 |
+| 3 labels ("low") | 460 | 0.42 |
 
 The confidence signal is meaningful: when the model says it's sure, it's right much more often.
 
-There's a catch, though. Confident single answers are almost always **"Unsuitable"**: only 1.1% of them say Suitable. The model can be sure that someone does *not* fit; it is rarely sure that someone *does*. Given the noisy Suitable labels, that's the honest behaviour, and it matches how a screening tool should be used (to rule out, not to auto-hire).
+There's a catch, though. Confident single answers are almost always **"Unsuitable"**: only 1.4% of them say Suitable. The model can be sure that someone does *not* fit; it is rarely sure that someone *does*. Given the noisy Suitable labels, that's the honest behaviour, and it matches how a screening tool should be used (to rule out, not to auto-hire).
 
 **Takeaways:**
 - The model is strongest when the JD states concrete requirements (years, named skills).
@@ -107,7 +107,7 @@ There's a catch, though. Confident single answers are almost always **"Unsuitabl
 - **What happened:** experienced data engineers (5–8+ years, Hadoop/Spark/warehousing) paired with *"Senior Manager, Data Architecture & Data Engineering"* and *"Lead Data Engineer"* roles. True label: Unsuitable. Predicted: Suitable, P(Suitable) ≈ 0.60–0.62.
 - **Evidence:** mandatory skill coverage 0.92–1.0, same family, high semantic similarity (0.69–0.78).
 - **Root cause:** the features measure *what* the candidate knows, not the *level* of the role. Leading teams, owning architecture and managing a function aren't extracted as requirements. Two of the three rows also share one resume, so a single resume drives several errors. Some may simply be label noise, but the pattern is consistent.
-- **Measurable fix:** extract a seniority level (intern/junior/mid/senior/lead/manager) from the JD title and the resume's recent titles, and add "level gap" and "has management experience" features. **Target:** fewer confident false Suitables in the Data & Analytics slice, and that slice's macro-F1 (0.345) going up.
+- **Measurable fix:** extract a seniority level (intern/junior/mid/senior/lead/manager) from the JD title and the resume's recent titles, and add "level gap" and "has management experience" features. **Target:** fewer confident false Suitables in the Data & Analytics slice, and that slice's macro-F1 (0.355) going up.
 
 ### Case 2. Confident false "Unsuitable" that are almost certainly label noise
 *Error cases #3, #4*

@@ -1,0 +1,306 @@
+{
+  "test": {
+    "macro_f1": 0.4483,
+    "accuracy": 0.5066,
+    "balanced_accuracy": 0.4671,
+    "weighted_f1": 0.4945,
+    "f1_Unsuitable": 0.6375,
+    "f1_Partially Suitable": 0.4698,
+    "f1_Suitable": 0.2377,
+    "precision_Unsuitable": 0.6444,
+    "precision_Partially Suitable": 0.3923,
+    "precision_Suitable": 0.3319,
+    "recall_Unsuitable": 0.6307,
+    "recall_Partially Suitable": 0.5854,
+    "recall_Suitable": 0.1852,
+    "log_loss": 0.9713,
+    "roc_auc_ovr": 0.6721,
+    "brier_suitable_vs_rest": 0.1821,
+    "ece": 0.0493,
+    "score_spearman": 0.3142
+  },
+  "strict": {
+    "macro_f1": 0.4561,
+    "accuracy": 0.4876,
+    "balanced_accuracy": 0.4596,
+    "weighted_f1": 0.4966,
+    "f1_Unsuitable": 0.6094,
+    "f1_Partially Suitable": 0.416,
+    "f1_Suitable": 0.3429,
+    "precision_Unsuitable": 0.6783,
+    "precision_Partially Suitable": 0.3662,
+    "precision_Suitable": 0.3415,
+    "recall_Unsuitable": 0.5532,
+    "recall_Partially Suitable": 0.4815,
+    "recall_Suitable": 0.3443,
+    "log_loss": 0.9922,
+    "roc_auc_ovr": 0.6545,
+    "brier_suitable_vs_rest": 0.163,
+    "ece": 0.0428,
+    "score_spearman": 0.3407
+  },
+  "external": {
+    "n": 622,
+    "n_match": 464,
+    "roc_auc_score_match_vs_random_jd": 0.5787,
+    "spearman_score_vs_gpt4o": 0.5388,
+    "mean_score_match": 46.2,
+    "mean_score_mismatch": 43.0,
+    "share_predicted_unsuitable_match": 0.19,
+    "share_predicted_unsuitable_mismatch": 0.354,
+    "roc_auc_tfidf_only": 0.6228
+  },
+  "slices": {
+    "jd_family": [
+      {
+        "slice": "Software Engineering",
+        "n": 391,
+        "n_jds": 13,
+        "macro_f1": 0.511,
+        "accuracy": 0.535,
+        "share_suitable_true": 0.315,
+        "share_suitable_pred": 0.189
+      },
+      {
+        "slice": "Data & Analytics",
+        "n": 362,
+        "n_jds": 9,
+        "macro_f1": 0.345,
+        "accuracy": 0.378,
+        "share_suitable_true": 0.257,
+        "share_suitable_pred": 0.26
+      },
+      {
+        "slice": "Accounting & Finance",
+        "n": 311,
+        "n_jds": 24,
+        "macro_f1": 0.574,
+        "accuracy": 0.646,
+        "share_suitable_true": 0.299,
+        "share_suitable_pred": 0.087
+      },
+      {
+        "slice": "Project & Product Management",
+        "n": 291,
+        "n_jds": 8,
+        "macro_f1": 0.403,
+        "accuracy": 0.522,
+        "share_suitable_true": 0.203,
+        "share_suitable_pred": 0.034
+      },
+      {
+        "slice": "Other",
+        "n": 94,
+        "n_jds": 2,
+        "macro_f1": 0.264,
+        "accuracy": 0.447,
+        "share_suitable_true": 0.287,
+        "share_suitable_pred": 0.0
+      },
+      {
+        "slice": "Engineering & Trades",
+        "n": 70,
+        "n_jds": 7,
+        "macro_f1": 0.471,
+        "accuracy": 0.6,
+        "share_suitable_true": 0.086,
+        "share_suitable_pred": 0.129
+      },
+      {
+        "slice": "HR & Recruiting",
+        "n": 68,
+        "n_jds": 1,
+        "macro_f1": 0.233,
+        "accuracy": 0.324,
+        "share_suitable_true": 0.0,
+        "share_suitable_pred": 0.147
+      }
+    ],
+    "resume_family": [
+      {
+        "slice": "Data & Analytics",
+        "n": 396,
+        "n_jds": 57,
+        "macro_f1": 0.409,
+        "accuracy": 0.467,
+        "share_suitable_true": 0.199,
+        "share_suitable_pred": 0.192
+      },
+      {
+        "slice": "Sales & Marketing",
+        "n": 319,
+        "n_jds": 58,
+        "macro_f1": 0.404,
+        "accuracy": 0.473,
+        "share_suitable_true": 0.254,
+        "share_suitable_pred": 0.129
+      },
+      {
+        "slice": "Accounting & Finance",
+        "n": 295,
+        "n_jds": 54,
+        "macro_f1": 0.451,
+        "accuracy": 0.498,
+        "share_suitable_true": 0.278,
+        "share_suitable_pred": 0.105
+      },
+      {
+        "slice": "Software Engineering",
+        "n": 199,
+        "n_jds": 45,
+        "macro_f1": 0.482,
+        "accuracy": 0.513,
+        "share_suitable_true": 0.377,
+        "share_suitable_pred": 0.206
+      },
+      {
+        "slice": "Engineering & Trades",
+        "n": 144,
+        "n_jds": 57,
+        "macro_f1": 0.53,
+        "accuracy": 0.701,
+        "share_suitable_true": 0.139,
+        "share_suitable_pred": 0.097
+      },
+      {
+        "slice": "QA & Testing",
+        "n": 88,
+        "n_jds": 28,
+        "macro_f1": 0.474,
+        "accuracy": 0.511,
+        "share_suitable_true": 0.318,
+        "share_suitable_pred": 0.102
+      },
+      {
+        "slice": "Healthcare",
+        "n": 72,
+        "n_jds": 30,
+        "macro_f1": 0.363,
+        "accuracy": 0.472,
+        "share_suitable_true": 0.25,
+        "share_suitable_pred": 0.056
+      },
+      {
+        "slice": "Administrative",
+        "n": 46,
+        "n_jds": 25,
+        "macro_f1": 0.369,
+        "accuracy": 0.609,
+        "share_suitable_true": 0.196,
+        "share_suitable_pred": 0.109
+      }
+    ],
+    "family_relation": [
+      {
+        "slice": "different family",
+        "n": 1158,
+        "n_jds": 66,
+        "macro_f1": 0.42,
+        "accuracy": 0.535,
+        "share_suitable_true": 0.211,
+        "share_suitable_pred": 0.09
+      },
+      {
+        "slice": "same family",
+        "n": 441,
+        "n_jds": 46,
+        "macro_f1": 0.41,
+        "accuracy": 0.433,
+        "share_suitable_true": 0.365,
+        "share_suitable_pred": 0.277
+      }
+    ],
+    "experience_info": [
+      {
+        "slice": "both stated",
+        "n": 944,
+        "n_jds": 38,
+        "macro_f1": 0.51,
+        "accuracy": 0.561,
+        "share_suitable_true": 0.246,
+        "share_suitable_pred": 0.125
+      },
+      {
+        "slice": "JD: no years",
+        "n": 623,
+        "n_jds": 28,
+        "macro_f1": 0.365,
+        "accuracy": 0.433,
+        "share_suitable_true": 0.262,
+        "share_suitable_pred": 0.152
+      },
+      {
+        "slice": "resume: no years",
+        "n": 32,
+        "n_jds": 22,
+        "macro_f1": 0.28,
+        "accuracy": 0.312,
+        "share_suitable_true": 0.312,
+        "share_suitable_pred": 0.406
+      }
+    ],
+    "conformal_set_size": [
+      {
+        "slice": "2",
+        "n": 706,
+        "n_jds": 64,
+        "macro_f1": 0.426,
+        "accuracy": 0.46,
+        "share_suitable_true": 0.268,
+        "share_suitable_pred": 0.22
+      },
+      {
+        "slice": "3",
+        "n": 458,
+        "n_jds": 53,
+        "macro_f1": 0.294,
+        "accuracy": 0.402,
+        "share_suitable_true": 0.338,
+        "share_suitable_pred": 0.144
+      },
+      {
+        "slice": "1",
+        "n": 435,
+        "n_jds": 62,
+        "macro_f1": 0.273,
+        "accuracy": 0.692,
+        "share_suitable_true": 0.14,
+        "share_suitable_pred": 0.011
+      }
+    ]
+  },
+  "confusion_test": [
+    [
+      502,
+      183,
+      111
+    ],
+    [
+      125,
+      233,
+      40
+    ],
+    [
+      152,
+      178,
+      75
+    ]
+  ],
+  "confusion_strict": [
+    [
+      156,
+      82,
+      44
+    ],
+    [
+      47,
+      78,
+      37
+    ],
+    [
+      27,
+      53,
+      42
+    ]
+  ]
+}

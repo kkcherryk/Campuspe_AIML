@@ -27,6 +27,7 @@ _CUE = re.compile(r"(?:experience (?:with|in|using)|knowledge of|proficien(?:cy|
                   r"expertise (?:in|with)|skilled in|understanding of|hands-on (?:experience )?with|background in|"
                   r"working knowledge of|exposure to|certifi(?:ed|cation) in)\s+([^.;:\n]{3,90})", re.I)
 _TITLE = re.compile(r"(?:job title|position title|position|title|role)\s*:\s*([^\n.|]{3,80}?)(?=\s*(?:\n|\||location|duration|$|[A-Z][a-z]+:))", re.I)
+_SHORT_SLASH = re.compile(r"\b([A-Za-z]{1,2})/([A-Za-z]{1,2})\b")
 _SPLIT = re.compile(r",|\band\b|\bor\b|/|&|\(|\)", re.I)
 _GENERIC = {"the", "a", "an", "strong", "excellent", "good", "solid", "proven", "ability", "related", "relevant",
             "various", "other", "similar", "etc", "including", "such", "as", "field", "fields", "tools", "work",
@@ -53,7 +54,7 @@ class JDRequirements:
 
 
 def _clean_phrase(p: str) -> str | None:
-    words = [w for w in re.sub(r"[^\w+#.\- ]", " ", p).split() if w]
+    words = [w for w in re.sub(r"[^\w+#./\- ]", " ", p).split() if w]
     while words and words[0].lower() in _GENERIC:
         words.pop(0)
     while words and words[-1].lower() in _GENERIC:
@@ -103,7 +104,11 @@ def parse_jd(jd: str) -> JDRequirements:
                     continue
                 mentions.setdefault(skill, []).append((preferred, sent))
             for cm in _CUE.finditer(sent):
-                for part in _SPLIT.split(cm.group(1)):
+                # keep short slash pairs whole ("A/B testing", "I/O", "CI/CD"); split real alternatives
+                # ("Hibernate/JPA"). Without this, "A/B testing" produced a bogus "B testing" requirement.
+                span = _SHORT_SLASH.sub(lambda m: m.group(1) + "∕" + m.group(2), cm.group(1))
+                for part in _SPLIT.split(span):
+                    part = part.replace("∕", "/")
                     ph = _clean_phrase(part)
                     if ph and not m.extract(ph):
                         unknown[ph] = unknown.get(ph, True) and preferred

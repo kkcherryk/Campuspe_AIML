@@ -24,7 +24,7 @@ The engineered features are grouped into **skills, experience, education, semant
 
 | Job | Score | Attribution vs typical pair (35) |
 |---|---|---|
-| Matching Data Scientist | 68.1, Suitable | semantic **+12.8**, skills **+12.8**, field/context +6.5, education +1.0 |
+| Matching Data Scientist | 68.4, Suitable | semantic **+12.8**, skills **+12.8**, field/context +6.5, education +1.0 |
 | Senior Data Engineer (8+ yrs, Spark/Kafka/Scala) | 31.5, Unsuitable | **experience −13.8**, field/context +6.9, semantic +3.6, skills −2.0 |
 | ICU Nurse | 15.7, Unsuitable | **experience −11.0**, **semantic −7.9**, skills −1.6 |
 
@@ -36,14 +36,14 @@ For the senior role, the strongest single driver is "meets experience requiremen
 
 | Group | Mean \|Shapley\|, 300 test pairs (points) | Grouped permutation importance: macro-F1 drop |
 |---|---|---|
-| Experience | **7.0** | 0.038 ± 0.005 |
-| Education | 4.7 | **−0.009** ± 0.006 |
-| Semantic | 4.6 | 0.008 ± 0.008 |
-| Skills | 3.8 | **0.042** ± 0.008 |
-| Context | 2.5 | 0.015 ± 0.004 |
+| Experience | **7.0** | 0.043 |
+| Education | 4.7 | **−0.003** |
+| Semantic | 4.6 | 0.010 |
+| Skills | 3.8 | **0.048** |
+| Context | 2.5 | 0.014 |
 
 **Lesson: "moves the score" and "is useful" are different things.**
-- Education has a large average Shapley value, but shuffling it *improves* macro-F1 slightly.
+- Education has a large average Shapley value, but shuffling it doesn't hurt macro-F1 at all (−0.003).
 - The breakdown by label shows why. Education adds about +4.5 points for *every* true label (Unsuitable 4.5, Partial 5.3, Suitable 4.6). It shifts scores relative to the typical-pair baseline, but it doesn't separate the classes.
 - Skills and experience are what the model's correct decisions actually rely on. That matches the ablation in Module 4, where removing experience costs the most, and the EDA in Module 2, where education was not significant.
 

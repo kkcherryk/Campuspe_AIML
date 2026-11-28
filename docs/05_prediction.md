@@ -115,7 +115,7 @@ Fixes, applied to every model, after which Module 4 was **fully re-run** (the ea
 2. Every pipeline starts with `ClipToTrainRange`: each feature is clipped to the 1st–99th percentile of the training folds.
 3. The v2 adoption rule now has a stated log-loss tolerance of 0.02 instead of a post-hoc override.
 
-Result: the same strong-match resume now scores **68.1 → Suitable** (was 23.8 → Unsuitable). A senior role it doesn't qualify for scores 31.5, and an unrelated nursing job 15.7 (`reports/examples/predict_examples.json`).
+Result: the same strong-match resume now scores **68.4 → Suitable** (was 23.8 → Unsuitable). A senior role it doesn't qualify for scores 31.5, and an unrelated nursing job 15.7 (`reports/examples/predict_examples.json`).
 
 ## What the score means
 
@@ -125,15 +125,15 @@ The score is the calibrated expected suitability. On unseen JDs (out-of-fold), e
 |---|---|---|---|---|---|
 | 0–35 | low fit | 48% | **64%** | 18% | 18% |
 | 35–50 | borderline | 36% | 41% | 30% | 29% |
-| 50–65 | moderate fit | 15% | 30% | 34% | **36%** |
-| 65–100 | strong fit signal | 1.4% | 21% | 37% | **42%** |
+| 50–65 | moderate fit | 15% | 30% | 34% | **37%** |
+| 65–100 | strong fit signal | 1.4% | 22% | 38% | **41%** |
 
-**Honest reading:** the score is a **ranking signal**, not a guarantee. Higher bands contain clearly more suitable candidates, but even the top band is only 42% Suitable. With 20–25% label noise (Module 1), no score from this data can be much sharper. Its Spearman correlation with the label on test is 0.31.
+**Honest reading:** the score is a **ranking signal**, not a guarantee. Higher bands contain clearly more suitable candidates, but even the top band is only 41% Suitable. With 20–25% label noise (Module 1), no score from this data can be much sharper. Its Spearman correlation with the label on test is 0.31.
 
 ## Confidence (conformal prediction, `models/conformal.json`)
 
 - **Target:** each prediction set contains the true label at least 80% of the time on new pairs like the calibration pairs.
-- **Achieved:** 80.0% out-of-fold and **83.6% on test**. The guarantee holds on unseen JDs.
+- **Achieved:** 80.0% out-of-fold and **83.4% on test**. The guarantee holds on unseen JDs.
 - **Set sizes on test:** a single label 27% of the time ("high" confidence), two labels 44% ("medium"), all three 29% ("low").
 - **Why 80% and not 90%:** at 90% there were *no* single-label sets at all, so every prediction would have said "unsure". That's honest but useless. 80% keeps a real guarantee and still gives clear answers when the model can give them.
 - **Caveat:** the guarantee is on average over many pairs, and it weakens if CampusPe's data differs from this dataset (see the external results in Module 6).
@@ -165,4 +165,4 @@ Almost all of the time is MiniLM embedding the text chunks on the CPU. The model
 - **changing only the candidate's name doesn't change the score**
 - exact explanation additivity
 
-Full suite: 67 tests pass.
+Full suite (including the API tests): see `docs/09_testing.md`.

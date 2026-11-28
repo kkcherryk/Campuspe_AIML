@@ -56,6 +56,13 @@ def test_unknown_requirement_kept_as_text():
     assert "Dagster" in r.unknown_preferred  # not in taxonomy, still captured
 
 
+def test_short_slash_pairs_not_split():
+    r = parse_jd("Requirements: knowledge of A/B testing and experience with Hibernate/JPA.")
+    unknown = r.unknown_mandatory + r.unknown_preferred
+    assert not any(u.startswith("B ") or u == "B testing" for u in unknown)
+    assert "A/B Testing" in r.mandatory_skills  # taxonomy still finds it
+
+
 def test_years_and_degree():
     r = parse_jd(JD)
     assert r.required_years == 3 and r.required_edu == 3

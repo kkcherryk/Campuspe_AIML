@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TalentLens AI</title>
+  <meta name="description" content="Resume and job description suitability prediction with evidence and explanations." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="bg-orbs" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <header class="top">
+    <div class="brand">
+      <div class="lens" aria-hidden="true"><div class="lens-ring"></div><div class="lens-dot"></div></div>
+      <div>
+        <h1>TalentLens <span>AI</span></h1>
+        <p class="tagline">Resume ↔ job suitability, with the evidence behind every score</p>
+      </div>
+    </div>
+    <div class="status" id="status"><span class="dot"></span><span id="status-text">Connecting…</span></div>
+  </header>
+
+  <main class="layout">
+    <!-- ======================= INPUT ======================= -->
+    <section class="card input-card reveal">
+      <div class="examples">
+        <span class="muted">Try an example:</span>
+        <div id="example-chips" class="chips"></div>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="resume-text">Resume</label>
+          <div class="seg" role="tablist">
+            <button class="seg-btn active" data-mode="text" type="button">Paste text</button>
+            <button class="seg-btn" data-mode="pdf" type="button">Upload PDF</button>
+          </div>
+        </div>
+        <textarea id="resume-text" placeholder="Paste the candidate's resume here…" spellcheck="false"></textarea>
+        <label id="dropzone" class="dropzone hidden" for="resume-file">
+          <input id="resume-file" type="file" accept=".pdf,.txt" hidden />
+          <div class="drop-icon" aria-hidden="true">⇪</div>
+          <div><strong>Drop a PDF here</strong> or click to choose</div>
+          <div class="muted small" id="file-name">PDF or .txt, up to 5 MB</div>
+        </label>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><label for="jd-text">Job description</label></div>
+        <textarea id="jd-text" placeholder="Paste the job description here…" spellcheck="false"></textarea>
+      </div>
+
+      <button id="analyze" class="primary" type="button">
+        <span class="btn-label">Analyze match</span>
+        <span class="btn-shine" aria-hidden="true"></span>
+      </button>
+
+      <ol class="steps hidden" id="steps">
+        <li>Reading documents</li><li>Extracting skills &amp; requirements</li>
+        <li>Semantic matching</li><li>Scoring with the model</li><li>Explaining</li>
+      </ol>
+    </section>
+
+    <!-- ======================= RESULTS ======================= -->
+    <section id="results" class="results hidden" aria-live="polite">
+      <div id="error-box" class="card error hidden"></div>
+      <div id="warnings" class="warnings"></div>
+
+      <div id="ok-results">
+        <div class="card hero-card reveal">
+          <div class="gauge-wrap">
+            <svg class="gauge" viewBox="0 0 220 220" aria-hidden="true">
+              <defs>
+                <linearGradient id="g-grad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#7c5cff" /><stop offset="100%" stop-color="#22d3ee" />
+                </linearGradient>
+              </defs>
+              <circle class="g-track" cx="110" cy="110" r="92" />
+              <circle id="g-arc" class="g-arc" cx="110" cy="110" r="92" />
+            </svg>
+            <div class="gauge-center">
+              <div class="score" id="score">0</div>
+              <div class="muted small">matching score</div>
+            </div>
+          </div>
+
+          <div class="verdict">
+            <div class="label-pill" id="label-pill">–</div>
+            <div class="band" id="band"></div>
+            <div class="confidence" id="confidence"></div>
+            <div class="probs" id="probs"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card reveal">
+            <h3>Why this score <span class="hint">exact Shapley values from the model</span></h3>
+            <p class="narrative" id="narrative"></p>
+            <div id="waterfall" class="waterfall"></div>
+            <div id="drivers" class="drivers"></div>
+          </div>
+          <div class="card reveal">
+            <h3>Skills</h3>
+            <div class="skill-block"><div class="skill-title ok">Matched</div><div id="matched" class="chips"></div></div>
+            <div class="skill-block"><div class="skill-title bad">Missing · mandatory</div><div id="missing-mand" class="chips"></div></div>
+            <div class="skill-block"><div class="skill-title warn">Missing · preferred</div><div id="missing-pref" class="chips"></div></div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card mini reveal" id="exp-card"></div>
+          <div class="card mini reveal" id="edu-card"></div>
+          <div class="card mini reveal" id="ctx-card"></div>
+        </div>
+
+        <div class="card reveal">
+          <h3>Evidence ledger <span class="hint">every requirement, checked against the resume</span></h3>
+          <div class="legend">
+            <span class="st MATCHED">MATCHED</span><span class="st NOT_FOUND">NOT FOUND</span>
+            <span class="st MISSING_INFO">MISSING INFO</span><span class="st CONFIRMED_MISMATCH">CONFIRMED MISMATCH</span>
+          </div>
+          <div id="ledger" class="ledger"></div>
+        </div>
+
+        <details class="card raw reveal">
+          <summary>Raw JSON response (predict() output)</summary>
+          <pre id="raw"></pre>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot muted small">
+    TalentLens AI · calibrated ML model + evidence ledger · scores support screening decisions, they don't replace them.
+  </footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>

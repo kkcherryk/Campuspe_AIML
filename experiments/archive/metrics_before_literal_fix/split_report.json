@@ -1,0 +1,50 @@
+{
+  "n_components": 1,
+  "largest_component_share": 1.0,
+  "grouping": "jd_group (giant component found; resume overlap reported below)",
+  "counts": {
+    "train": 5458,
+    "test": 1599,
+    "val": 907
+  },
+  "label_share_by_split": {
+    "test": {
+      "Partially Suitable": 0.249,
+      "Suitable": 0.253,
+      "Unsuitable": 0.498
+    },
+    "train": {
+      "Partially Suitable": 0.249,
+      "Suitable": 0.25,
+      "Unsuitable": 0.501
+    },
+    "val": {
+      "Partially Suitable": 0.245,
+      "Suitable": 0.25,
+      "Unsuitable": 0.505
+    }
+  },
+  "test_jd_groups_seen_in_train": 0,
+  "test_resume_groups_seen_in_train": 1582,
+  "RANDOM_split_test_rows_with_jd_seen_in_train": 1591,
+  "RANDOM_split_test_rows_with_resume_seen_in_train": 1570,
+  "strict_counts": {
+    "train": 4266,
+    "excluded": 3132,
+    "test": 566
+  },
+  "strict_label_share": {
+    "test": {
+      "Partially Suitable": 0.286,
+      "Suitable": 0.216,
+      "Unsuitable": 0.498
+    },
+    "train": {
+      "Partially Suitable": 0.236,
+      "Suitable": 0.268,
+      "Unsuitable": 0.496
+    }
+  },
+  "strict_test_jd_seen_in_train": 0,
+  "strict_test_resume_seen_in_train": 0
+}

@@ -1,0 +1,53 @@
+{
+  "label_counts": {
+    "Unsuitable": 3987,
+    "Partially Suitable": 1981,
+    "Suitable": 1996
+  },
+  "label_share": {
+    "Unsuitable": 0.5006,
+    "Partially Suitable": 0.2487,
+    "Suitable": 0.2506
+  },
+  "imbalance_ratio_max_min": 2.01,
+  "tfidf_sim_by_label": {
+    "Unsuitable": {
+      "mean": 0.0509,
+      "50%": 0.046,
+      "std": 0.0293
+    },
+    "Partially Suitable": {
+      "mean": 0.0614,
+      "50%": 0.056,
+      "std": 0.0334
+    },
+    "Suitable": {
+      "mean": 0.0676,
+      "50%": 0.0617,
+      "std": 0.0344
+    }
+  },
+  "spearman_label_vs_tfidf": {
+    "rho": 0.2295,
+    "p_value": 1.1091978647067905e-95
+  },
+  "kruskal_wallis": {
+    "H": 419.82,
+    "p_value": 6.875131736287202e-92
+  },
+  "share_suitable_below_unsuitable_median": 0.2826,
+  "jd_groups_total": 346,
+  "jd_groups_with_2plus_rows": 343,
+  "share_multi_row_jds_with_single_label": 0.1254,
+  "rows_per_jd_group": {
+    "count": 346.0,
+    "mean": 23.02,
+    "std": 21.41,
+    "min": 1.0,
+    "25%": 8.0,
+    "50%": 15.5,
+    "75%": 30.0,
+    "max": 111.0
+  },
+  "jd_majority_label_agreement": 0.6291
+}

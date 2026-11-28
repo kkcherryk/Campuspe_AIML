@@ -16,3 +16,6 @@ reports/label_audit_sample.csv
 *.egg-info/
 *.log
 .env
+
+# local tool config
+.claude/

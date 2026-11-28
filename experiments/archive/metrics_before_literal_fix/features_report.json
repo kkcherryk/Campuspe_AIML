@@ -1,0 +1,77 @@
+{
+  "n_features": 36,
+  "semantic_threshold": {
+    "threshold": 0.5126,
+    "precision": 0.9114,
+    "recall": 0.3293,
+    "target_precision": 0.9,
+    "n_pos": 3000,
+    "n_neg": 6000,
+    "n_hard_neg": 3000,
+    "pos_median_cos": 0.4201,
+    "neg_median_cos": 0.1734,
+    "hard_neg_median_cos": 0.2259,
+    "hard_neg_false_positive_rate_at_threshold": 0.0297,
+    "note": "pos:neg = 1:2 (half same-category hard negatives) on TRAIN resumes; see semantic.calibrate()"
+  },
+  "seed": 42,
+  "missing_rate_train": {
+    "n_mand_skills_log": 0.0,
+    "n_pref_skills_log": 0.0,
+    "mand_exact_cov": 0.043,
+    "mand_cov": 0.043,
+    "pref_cov": 0.616,
+    "mand_missing_log": 0.0,
+    "mand_sem_mean": 0.043,
+    "unknown_n_log": 0.0,
+    "unknown_cov": 0.347,
+    "skill_jaccard": 0.0,
+    "no_mand_skills": 0.0,
+    "cand_years": 0.019,
+    "exp_gap": 0.434,
+    "exp_short": 0.434,
+    "exp_over": 0.434,
+    "exp_meets": 0.434,
+    "cand_years_missing": 0.0,
+    "req_years_missing": 0.0,
+    "stated_dated_diff": 0.643,
+    "edu_level": 0.069,
+    "edu_gap": 0.469,
+    "edu_meets": 0.469,
+    "edu_missing": 0.0,
+    "edu_req_missing": 0.0,
+    "sim_doc": 0.0,
+    "sim_profile": 0.0,
+    "sim_head": 0.0,
+    "req_cov_mean": 0.006,
+    "req_cov_p25": 0.006,
+    "req_cov_max": 0.006,
+    "tfidf_sim": 0.0,
+    "family_match": 0.0,
+    "resume_len_log": 0.0,
+    "jd_len_log": 0.0,
+    "n_resume_sections": 0.0,
+    "n_resume_skills_log": 0.0
+  },
+  "ledger_status_means_by_label_train": {
+    "Partially Suitable": {
+      "n_matched": 3.97,
+      "n_not_found": 5.62,
+      "n_missing_info": 0.05,
+      "n_confirmed_mismatch": 0.13
+    },
+    "Suitable": {
+      "n_matched": 4.71,
+      "n_not_found": 6.32,
+      "n_missing_info": 0.05,
+      "n_confirmed_mismatch": 0.19
+    },
+    "Unsuitable": {
+      "n_matched": 3.17,
+      "n_not_found": 6.15,
+      "n_missing_info": 0.05,
+      "n_confirmed_mismatch": 0.26
+    }
+  },
+  "runtime_seconds": 1300.8
+}

@@ -15,6 +15,7 @@ it does NOT decide the suitability label - the trained model does.
 """
 from __future__ import annotations
 
+import re
 from dataclasses import asdict, dataclass
 
 import numpy as np
@@ -65,6 +66,14 @@ def _skill_items(r: ResumeProfile, j: JDProfile, thr: float) -> list[LedgerItem]
             if kind == "skill" and name in r.skills:
                 items.append(LedgerItem(name, kind, importance, MATCHED, "exact", r.skill_evidence.get(name, "")[:200], jd_sent[:200], 1.0))
                 continue
+            if kind == "unfamiliar":
+                # A new/rare tool name has no meaningful embedding, so check the literal phrase first.
+                # (Module 9 found "Zephyrix" written verbatim in the resume reported as NOT_FOUND.)
+                lit = re.compile(r"(?<![\w+#])" + re.escape(name) + r"(?![\w+#])", re.I)
+                hit = next((c for c in r.chunks if lit.search(c)), None)
+                if hit is not None:
+                    items.append(LedgerItem(name, kind, importance, MATCHED, "exact", hit[:200], jd_sent[:200], 1.0))
+                    continue
             vec = j.phrase_emb.get(name)
             if vec is None or len(cand_emb) == 0:
                 items.append(LedgerItem(name, kind, importance, NOT_FOUND, "none", "", jd_sent[:200]))

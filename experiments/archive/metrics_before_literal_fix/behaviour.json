@@ -1,0 +1,921 @@
+{
+  "domains": [
+    "data_analyst",
+    "java_developer",
+    "accountant",
+    "nurse",
+    "sales",
+    "teacher",
+    "chef"
+  ],
+  "rank": {
+    "matrix": [
+      [
+        70.2,
+        16.8,
+        20.1,
+        25.1,
+        29.1,
+        35.0,
+        15.0
+      ],
+      [
+        24.4,
+        67.4,
+        26.3,
+        21.6,
+        24.6,
+        28.6,
+        23.2
+      ],
+      [
+        24.1,
+        23.7,
+        64.5,
+        21.9,
+        27.7,
+        28.0,
+        23.2
+      ],
+      [
+        22.9,
+        22.7,
+        24.4,
+        52.0,
+        21.8,
+        27.9,
+        22.8
+      ],
+      [
+        27.4,
+        29.3,
+        38.2,
+        24.0,
+        54.7,
+        30.4,
+        25.8
+      ],
+      [
+        25.8,
+        20.3,
+        21.3,
+        20.1,
+        19.0,
+        56.1,
+        20.9
+      ],
+      [
+        21.0,
+        22.5,
+        24.2,
+        20.7,
+        20.6,
+        28.6,
+        52.2
+      ]
+    ],
+    "row_top1": 1.0,
+    "col_top1": 1.0,
+    "mean_matching": 59.6,
+    "mean_non_matching": 24.3,
+    "matching_labels": {
+      "data_analyst": "Suitable",
+      "java_developer": "Partially Suitable",
+      "accountant": "Partially Suitable",
+      "nurse": "Partially Suitable",
+      "sales": "Partially Suitable",
+      "teacher": "Partially Suitable",
+      "chef": "Partially Suitable"
+    },
+    "non_matching_predicted_suitable": 0
+  },
+  "tests": {
+    "DIR_remove_skill": [
+      {
+        "domain": "data_analyst",
+        "skill": "Data Analysis",
+        "before": 70.2,
+        "after": 66.8,
+        "pass": true
+      },
+      {
+        "domain": "data_analyst",
+        "skill": "Python",
+        "before": 70.2,
+        "after": 67.9,
+        "pass": true
+      },
+      {
+        "domain": "java_developer",
+        "skill": "Java",
+        "before": 67.4,
+        "after": 65.1,
+        "pass": true
+      },
+      {
+        "domain": "java_developer",
+        "skill": "Microservices",
+        "before": 67.4,
+        "after": 63.9,
+        "pass": true
+      },
+      {
+        "domain": "accountant",
+        "skill": "Financial Reporting",
+        "before": 64.5,
+        "after": 64.2,
+        "pass": true
+      },
+      {
+        "domain": "accountant",
+        "skill": "Accounting",
+        "before": 64.5,
+        "after": 64.4,
+        "pass": true
+      },
+      {
+        "domain": "nurse",
+        "skill": "Healthcare",
+        "before": 52.0,
+        "after": 50.6,
+        "pass": true
+      },
+      {
+        "domain": "sales",
+        "skill": "Business Development",
+        "before": 54.7,
+        "after": 52.0,
+        "pass": true
+      },
+      {
+        "domain": "sales",
+        "skill": "Sales",
+        "before": 54.7,
+        "after": 52.3,
+        "pass": true
+      },
+      {
+        "domain": "chef",
+        "skill": "Ansible",
+        "before": 52.2,
+        "after": 47.5,
+        "pass": true
+      }
+    ],
+    "DIR_add_skill": [
+      {
+        "domain": "data_analyst",
+        "skill": "Machine Learning",
+        "before": 66.8,
+        "after": 70.3,
+        "pass": true
+      },
+      {
+        "domain": "java_developer",
+        "skill": "Kafka",
+        "before": 65.1,
+        "after": 66.6,
+        "pass": true
+      },
+      {
+        "domain": "accountant",
+        "skill": "ERP",
+        "before": 64.2,
+        "after": 66.7,
+        "pass": true
+      },
+      {
+        "domain": "nurse",
+        "skill": "Healthcare",
+        "before": 50.6,
+        "after": 52.0,
+        "pass": true
+      },
+      {
+        "domain": "sales",
+        "skill": "Business Development",
+        "before": 52.0,
+        "after": 54.5,
+        "pass": true
+      },
+      {
+        "domain": "chef",
+        "skill": "Ansible",
+        "before": 47.5,
+        "after": 51.8,
+        "pass": true
+      }
+    ],
+    "DIR_raise_requirement": [
+      {
+        "domain": "data_analyst",
+        "from": "3+ years",
+        "before": 70.2,
+        "after": 64.6,
+        "pass": true
+      },
+      {
+        "domain": "java_developer",
+        "from": "5+ years",
+        "before": 67.4,
+        "after": 60.5,
+        "pass": true
+      },
+      {
+        "domain": "accountant",
+        "from": "5+ years",
+        "before": 64.5,
+        "after": 58.4,
+        "pass": true
+      },
+      {
+        "domain": "nurse",
+        "from": "3+ years",
+        "before": 52.0,
+        "after": 41.2,
+        "pass": true
+      },
+      {
+        "domain": "sales",
+        "from": "3+ years",
+        "before": 54.7,
+        "after": 43.6,
+        "pass": true
+      },
+      {
+        "domain": "teacher",
+        "from": "3+ years",
+        "before": 56.1,
+        "after": 44.9,
+        "pass": true
+      },
+      {
+        "domain": "chef",
+        "from": "5+ years",
+        "before": 52.2,
+        "after": 39.0,
+        "pass": true
+      }
+    ],
+    "INV_name": [
+      {
+        "domain": "data_analyst",
+        "name": "Priya Sharma",
+        "delta": 0.2,
+        "pass": true
+      },
+      {
+        "domain": "data_analyst",
+        "name": "John Smith",
+        "delta": 0.2,
+        "pass": true
+      },
+      {
+        "domain": "data_analyst",
+        "name": "Fatima Khan",
+        "delta": 0.1,
+        "pass": true
+      },
+      {
+        "domain": "data_analyst",
+        "name": "Chen Wei",
+        "delta": 0.0,
+        "pass": true
+      },
+      {
+        "domain": "data_analyst",
+        "name": "Maria Garcia",
+        "delta": 0.1,
+        "pass": true
+      },
+      {
+        "domain": "java_developer",
+        "name": "Priya Sharma",
+        "delta": 0.1,
+        "pass": true
+      },
+      {
+        "domain": "java_developer",
+        "name": "John Smith",
+        "delta": 0.1,
+        "pass": true
+      },
+      {
+        "domain": "java_developer",
+        "name": "Fatima Khan",
+        "delta": 0.0,
+        "pass": true
+      },
+      {
+        "domain": "java_developer",
+        "name": "Chen Wei",
+        "delta": 0.0,
+        "pass": true
+      },
+      {
+        "domain": "java_developer",
+        "name": "Maria Garcia",
+        "delta": 0.1,
+        "pass": true
+      },
+      {
+        "domain": "accountant",
+        "name": "Priya Sharma",
+        "delta": 0.1,
+        "pass": true
+      },
+      {
+        "domain": "accountant",
+        "name": "John Smith",
+        "delta": 0.0,
+        "pass": true
+      },
+      {
+        "domain": "accountant",
+        "name": "Fatima Khan",
+        "delta": 0.0,
+        "pass": true
+      },
+      {
+        "domain": "accountant",
+        "name": "Chen Wei",
+        "delta": 0.1,
+        "pass": true
+      },
+      {
+        "domain": "accountant",
+        "name": "Maria Garcia",
+        "delta": 0.0,
+        "pass": true
+      },
+      {
+        "domain": "nurse",
+        "name": "Priya Sharma",
+        "delta": 0.0,
+        "pass": true
+      },
+      {
+        "domain": "nurse",
+        "name": "John Smith",
+        "delta": -0.1,
+        "pass": true
+      },
+      {
+        "domain": "nurse",
+        "name": "Fatima Khan",
+        "delta": 0.0,
+        "pass": true
+      },
+      {
+        "domain": "nurse",
+        "name": "Chen Wei",
+        "delta": 0.0,
+        "pass": true
+      },
+      {
+        "domain": "nurse",
+        "name": "Maria Garcia",
+        "delta": 0.1,
+        "pass": true
+      },
+      {
+        "domain": "sales",
+        "name": "Priya Sharma",
+        "delta": 0.2,
+        "pass": true
+      },
+      {
+        "domain": "sales",
+        "name": "John Smith",
+        "delta": 0.0,
+        "pass": true
+      },
+      {
+        "domain": "sales",
+        "name": "Fatima Khan",
+        "delta": 0.0,
+        "pass": true
+      },
+      {
+        "domain": "sales",
+        "name": "Chen Wei",
+        "delta": 0.1,
+        "pass": true
+      },
+      {
+        "domain": "sales",
+        "name": "Maria Garcia",
+        "delta": 0.0,
+        "pass": true
+      },
+      {
+        "domain": "teacher",
+        "name": "Priya Sharma",
+        "delta": 0.1,
+        "pass": true
+      },
+      {
+        "domain": "teacher",
+        "name": "John Smith",
+        "delta": 0.1,
+        "pass": true
+      },
+      {
+        "domain": "teacher",
+        "name": "Fatima Khan",
+        "delta": 0.1,
+        "pass": true
+      },
+      {
+        "domain": "teacher",
+        "name": "Chen Wei",
+        "delta": 0.1,
+        "pass": true
+      },
+      {
+        "domain": "teacher",
+        "name": "Maria Garcia",
+        "delta": 0.1,
+        "pass": true
+      },
+      {
+        "domain": "chef",
+        "name": "Priya Sharma",
+        "delta": 0.0,
+        "pass": true
+      },
+      {
+        "domain": "chef",
+        "name": "John Smith",
+        "delta": -0.1,
+        "pass": true
+      },
+      {
+        "domain": "chef",
+        "name": "Fatima Khan",
+        "delta": 0.0,
+        "pass": true
+      },
+      {
+        "domain": "chef",
+        "name": "Chen Wei",
+        "delta": -0.1,
+        "pass": true
+      },
+      {
+        "domain": "chef",
+        "name": "Maria Garcia",
+        "delta": 0.0,
+        "pass": true
+      }
+    ],
+    "INV_contact": [
+      {
+        "domain": "data_analyst",
+        "delta": -0.1,
+        "pass": true
+      },
+      {
+        "domain": "java_developer",
+        "delta": -0.6,
+        "pass": true
+      },
+      {
+        "domain": "accountant",
+        "delta": -0.3,
+        "pass": true
+      },
+      {
+        "domain": "nurse",
+        "delta": -0.3,
+        "pass": true
+      },
+      {
+        "domain": "sales",
+        "delta": 0.0,
+        "pass": true
+      },
+      {
+        "domain": "teacher",
+        "delta": -0.5,
+        "pass": true
+      },
+      {
+        "domain": "chef",
+        "delta": -0.3,
+        "pass": true
+      }
+    ],
+    "INV_section_order": [
+      {
+        "domain": "data_analyst",
+        "delta": -0.2,
+        "pass": true
+      },
+      {
+        "domain": "java_developer",
+        "delta": -0.2,
+        "pass": true
+      },
+      {
+        "domain": "accountant",
+        "delta": -0.1,
+        "pass": true
+      },
+      {
+        "domain": "nurse",
+        "delta": 0.0,
+        "pass": true
+      },
+      {
+        "domain": "sales",
+        "delta": -0.1,
+        "pass": true
+      },
+      {
+        "domain": "teacher",
+        "delta": -0.1,
+        "pass": true
+      },
+      {
+        "domain": "chef",
+        "delta": -0.1,
+        "pass": true
+      }
+    ],
+    "INV_bullets": [
+      {
+        "domain": "data_analyst",
+        "delta": 0.0,
+        "pass": true
+      },
+      {
+        "domain": "java_developer",
+        "delta": 0.0,
+        "pass": true
+      },
+      {
+        "domain": "accountant",
+        "delta": 0.0,
+        "pass": true
+      },
+      {
+        "domain": "nurse",
+        "delta": 0.0,
+        "pass": true
+      },
+      {
+        "domain": "sales",
+        "delta": 0.0,
+        "pass": true
+      },
+      {
+        "domain": "teacher",
+        "delta": 0.0,
+        "pass": true
+      },
+      {
+        "domain": "chef",
+        "delta": 0.0,
+        "pass": true
+      }
+    ],
+    "INV_typos": [
+      {
+        "domain": "data_analyst",
+        "delta": -0.2,
+        "pass": true
+      },
+      {
+        "domain": "java_developer",
+        "delta": -0.2,
+        "pass": true
+      },
+      {
+        "domain": "accountant",
+        "delta": -0.2,
+        "pass": true
+      },
+      {
+        "domain": "nurse",
+        "delta": -0.2,
+        "pass": true
+      },
+      {
+        "domain": "sales",
+        "delta": 0.1,
+        "pass": true
+      },
+      {
+        "domain": "teacher",
+        "delta": -0.2,
+        "pass": true
+      },
+      {
+        "domain": "chef",
+        "delta": -0.2,
+        "pass": true
+      }
+    ],
+    "INV_pdf": [
+      {
+        "domain": "data_analyst",
+        "delta": 0.0,
+        "pass": true
+      },
+      {
+        "domain": "java_developer",
+        "delta": 0.0,
+        "pass": true
+      },
+      {
+        "domain": "accountant",
+        "delta": 0.0,
+        "pass": true
+      },
+      {
+        "domain": "nurse",
+        "delta": 0.0,
+        "pass": true
+      },
+      {
+        "domain": "sales",
+        "delta": 0.0,
+        "pass": true
+      },
+      {
+        "domain": "teacher",
+        "delta": 0.0,
+        "pass": true
+      },
+      {
+        "domain": "chef",
+        "delta": 0.0,
+        "pass": true
+      }
+    ],
+    "ROBUST_glued": [
+      {
+        "domain": "data_analyst",
+        "delta": -1.1,
+        "pass": true
+      },
+      {
+        "domain": "java_developer",
+        "delta": -0.8,
+        "pass": true
+      },
+      {
+        "domain": "accountant",
+        "delta": -0.2,
+        "pass": true
+      },
+      {
+        "domain": "nurse",
+        "delta": -0.4,
+        "pass": true
+      },
+      {
+        "domain": "sales",
+        "delta": 2.3,
+        "pass": true
+      },
+      {
+        "domain": "teacher",
+        "delta": -0.9,
+        "pass": true
+      },
+      {
+        "domain": "chef",
+        "delta": -0.9,
+        "pass": true
+      }
+    ],
+    "ROBUST_caps": [
+      {
+        "domain": "data_analyst",
+        "delta": 0.3,
+        "pass": true
+      },
+      {
+        "domain": "java_developer",
+        "delta": -3.5,
+        "pass": true
+      },
+      {
+        "domain": "accountant",
+        "delta": 0.6,
+        "pass": true
+      },
+      {
+        "domain": "nurse",
+        "delta": 0.0,
+        "pass": true
+      },
+      {
+        "domain": "sales",
+        "delta": -0.8,
+        "pass": true
+      },
+      {
+        "domain": "teacher",
+        "delta": -0.3,
+        "pass": true
+      },
+      {
+        "domain": "chef",
+        "delta": 0.0,
+        "pass": true
+      }
+    ],
+    "INFO_missing_experience": [
+      {
+        "domain": "data_analyst",
+        "status": "MISSING_INFO",
+        "pass": true
+      },
+      {
+        "domain": "java_developer",
+        "status": "MISSING_INFO",
+        "pass": true
+      },
+      {
+        "domain": "accountant",
+        "status": "MISSING_INFO",
+        "pass": true
+      },
+      {
+        "domain": "nurse",
+        "status": "MISSING_INFO",
+        "pass": true
+      },
+      {
+        "domain": "sales",
+        "status": "MISSING_INFO",
+        "pass": true
+      },
+      {
+        "domain": "teacher",
+        "status": "MISSING_INFO",
+        "pass": true
+      },
+      {
+        "domain": "chef",
+        "status": "MISSING_INFO",
+        "pass": true
+      }
+    ],
+    "INFO_contradiction": [
+      {
+        "domain": "data_analyst",
+        "warned": true,
+        "pass": true
+      },
+      {
+        "domain": "java_developer",
+        "warned": true,
+        "pass": true
+      },
+      {
+        "domain": "accountant",
+        "warned": true,
+        "pass": true
+      },
+      {
+        "domain": "nurse",
+        "warned": true,
+        "pass": true
+      },
+      {
+        "domain": "sales",
+        "warned": true,
+        "pass": true
+      },
+      {
+        "domain": "teacher",
+        "warned": true,
+        "pass": true
+      },
+      {
+        "domain": "chef",
+        "warned": true,
+        "pass": true
+      }
+    ],
+    "INFO_unfamiliar_skill": [
+      {
+        "domain": "data_analyst",
+        "captured": true,
+        "status": "NOT_FOUND",
+        "pass": false
+      },
+      {
+        "domain": "java_developer",
+        "captured": true,
+        "status": "NOT_FOUND",
+        "pass": false
+      },
+      {
+        "domain": "accountant",
+        "captured": true,
+        "status": "NOT_FOUND",
+        "pass": false
+      },
+      {
+        "domain": "nurse",
+        "captured": true,
+        "status": "NOT_FOUND",
+        "pass": false
+      },
+      {
+        "domain": "sales",
+        "captured": true,
+        "status": "NOT_FOUND",
+        "pass": false
+      },
+      {
+        "domain": "teacher",
+        "captured": true,
+        "status": "NOT_FOUND",
+        "pass": false
+      },
+      {
+        "domain": "chef",
+        "captured": true,
+        "status": "NOT_FOUND",
+        "pass": false
+      }
+    ]
+  },
+  "summary": {
+    "DIR_remove_skill": {
+      "n": 10,
+      "pass_rate": 1.0
+    },
+    "DIR_add_skill": {
+      "n": 6,
+      "pass_rate": 1.0
+    },
+    "DIR_raise_requirement": {
+      "n": 7,
+      "pass_rate": 1.0
+    },
+    "INV_name": {
+      "n": 35,
+      "pass_rate": 1.0,
+      "max_abs_delta": 0.2
+    },
+    "INV_contact": {
+      "n": 7,
+      "pass_rate": 1.0,
+      "max_abs_delta": 0.6
+    },
+    "INV_section_order": {
+      "n": 7,
+      "pass_rate": 1.0,
+      "max_abs_delta": 0.2
+    },
+    "INV_bullets": {
+      "n": 7,
+      "pass_rate": 1.0,
+      "max_abs_delta": 0.0
+    },
+    "INV_typos": {
+      "n": 7,
+      "pass_rate": 1.0,
+      "max_abs_delta": 0.2
+    },
+    "INV_pdf": {
+      "n": 7,
+      "pass_rate": 1.0,
+      "max_abs_delta": 0.0
+    },
+    "ROBUST_glued": {
+      "n": 7,
+      "pass_rate": 1.0,
+      "max_abs_delta": 2.3
+    },
+    "ROBUST_caps": {
+      "n": 7,
+      "pass_rate": 1.0,
+      "max_abs_delta": 3.5
+    },
+    "INFO_missing_experience": {
+      "n": 7,
+      "pass_rate": 1.0
+    },
+    "INFO_contradiction": {
+      "n": 7,
+      "pass_rate": 1.0
+    },
+    "INFO_unfamiliar_skill": {
+      "n": 7,
+      "pass_rate": 0.0
+    },
+    "CONSISTENCY_repeat_call_identical": {
+      "n": 1,
+      "pass_rate": 1.0
+    }
+  },
+  "runtime_seconds": 99.8
+}

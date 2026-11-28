@@ -1,62 +1,62 @@
 {
   "mean_abs_group_shapley": {
-    "experience": 7.02,
-    "education": 4.71,
-    "semantic": 4.57,
-    "skills": 3.8,
-    "context": 2.49
+    "experience": 7.01,
+    "education": 4.69,
+    "semantic": 4.56,
+    "skills": 3.85,
+    "context": 2.47
   },
   "mean_group_shapley_by_true_label": {
     "Partially Suitable": {
-      "skills": 1.57,
+      "skills": 1.64,
       "experience": -3.46,
-      "education": 5.33,
-      "semantic": 1.78,
+      "education": 5.3,
+      "semantic": 1.77,
       "context": 3.1
     },
     "Suitable": {
-      "skills": 3.96,
-      "experience": -5.76,
-      "education": 4.57,
+      "skills": 4.01,
+      "experience": -5.75,
+      "education": 4.55,
       "semantic": 0.02,
       "context": 2.37
     },
     "Unsuitable": {
-      "skills": 1.35,
-      "experience": -6.93,
-      "education": 4.51,
-      "semantic": -1.25,
+      "skills": 1.44,
+      "experience": -6.92,
+      "education": 4.49,
+      "semantic": -1.24,
       "context": 1.2
     }
   },
   "grouped_permutation_importance": {
     "skills": {
-      "macro_f1_drop": 0.0424,
-      "macro_f1_drop_std": 0.0082,
+      "macro_f1_drop": 0.0475,
+      "macro_f1_drop_std": 0.0064,
       "log_loss_rise": 0.0341
     },
     "experience": {
-      "macro_f1_drop": 0.0377,
-      "macro_f1_drop_std": 0.0054,
+      "macro_f1_drop": 0.0431,
+      "macro_f1_drop_std": 0.0069,
       "log_loss_rise": 0.0457
     },
     "education": {
-      "macro_f1_drop": -0.0091,
-      "macro_f1_drop_std": 0.0061,
+      "macro_f1_drop": -0.0027,
+      "macro_f1_drop_std": 0.0049,
       "log_loss_rise": 0.0068
     },
     "semantic": {
-      "macro_f1_drop": 0.0077,
-      "macro_f1_drop_std": 0.0082,
-      "log_loss_rise": 0.017
+      "macro_f1_drop": 0.0101,
+      "macro_f1_drop_std": 0.0088,
+      "log_loss_rise": 0.0169
     },
     "context": {
-      "macro_f1_drop": 0.0145,
-      "macro_f1_drop_std": 0.0044,
+      "macro_f1_drop": 0.0136,
+      "macro_f1_drop_std": 0.0033,
       "log_loss_rise": 0.0129
     }
   },
-  "baseline_test_macro_f1": 0.4483,
+  "baseline_test_macro_f1": 0.4604,
   "faithfulness": {
     "share_top_group_moves_score_more_than_random_group": 0.99,
     "mean_abs_change_top_group": 9.67,

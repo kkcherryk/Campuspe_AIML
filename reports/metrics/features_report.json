@@ -1,5 +1,5 @@
 {
-  "n_features": 36,
+  "n_features": 34,
   "semantic_threshold": {
     "threshold": 0.5126,
     "precision": 0.9114,
@@ -48,30 +48,28 @@
     "req_cov_max": 0.006,
     "tfidf_sim": 0.0,
     "family_match": 0.0,
-    "resume_len_log": 0.0,
-    "jd_len_log": 0.0,
     "n_resume_sections": 0.0,
     "n_resume_skills_log": 0.0
   },
   "ledger_status_means_by_label_train": {
     "Partially Suitable": {
-      "n_matched": 3.97,
-      "n_not_found": 5.62,
+      "n_matched": 3.99,
+      "n_not_found": 5.6,
       "n_missing_info": 0.05,
       "n_confirmed_mismatch": 0.13
     },
     "Suitable": {
-      "n_matched": 4.71,
-      "n_not_found": 6.32,
+      "n_matched": 4.74,
+      "n_not_found": 6.29,
       "n_missing_info": 0.05,
       "n_confirmed_mismatch": 0.19
     },
     "Unsuitable": {
-      "n_matched": 3.17,
-      "n_not_found": 6.15,
+      "n_matched": 3.19,
+      "n_not_found": 6.13,
       "n_missing_info": 0.05,
       "n_confirmed_mismatch": 0.26
     }
   },
-  "runtime_seconds": 1300.8
+  "runtime_seconds": 131.6
 }

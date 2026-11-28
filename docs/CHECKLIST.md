@@ -30,6 +30,8 @@
 | - | Edge cases (empty, invalid PDF, gibberish, short, swapped, contradictory) | done | `validate.py`, tuned on real invalid examples; 19 tests |
 | - | Confidence / uncertainty | done | conformal sets, 83.6% coverage on test (target 80%) |
 | - | Explainability (model-faithful) | done | exact group Shapley + faithfulness checks, `docs/07_explainability.md` |
-| U | Basic UI | to do | UI step |
+| U1 | Basic UI: PDF upload or text, JD entry, all outputs shown | done | `ui/` + `src/talentlens/api/app.py`; run `uvicorn talentlens.api.app:app` |
+| - | Behaviour / generalisation tests (unseen roles, formats, invariance, monotonicity) | done | `src/talentlens/models/behaviour.py`, `docs/09_testing.md` |
+| - | Works on unseen inputs without retraining | done | challenge set, strict split, external set |
 | T | Critical-thinking answers | to do | Module 10 |
-| S | Repo and README | in progress | Module 10 |
+| S1–S2 | Repo + README (setup, UI, dependencies, assumptions, limitations, AI disclosure) | done | `README.md` |

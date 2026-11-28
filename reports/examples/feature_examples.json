@@ -35,10 +35,10 @@
       "req_cov_max": 0.598,
       "tfidf_sim": 0.069,
       "family_match": 1.0,
-      "resume_len_log": 8.805,
-      "jd_len_log": 8.28,
       "n_resume_sections": 4.0,
-      "n_resume_skills_log": 2.944
+      "n_resume_skills_log": 2.944,
+      "resume_len_log": 8.805,
+      "jd_len_log": 8.28
     },
     "ledger": [
       {
@@ -179,10 +179,10 @@
       "req_cov_max": 0.41,
       "tfidf_sim": 0.026,
       "family_match": 0.0,
-      "resume_len_log": 8.709,
-      "jd_len_log": 5.673,
       "n_resume_sections": 5.0,
-      "n_resume_skills_log": 2.708
+      "n_resume_skills_log": 2.708,
+      "resume_len_log": 8.709,
+      "jd_len_log": 5.673
     },
     "ledger": [
       {
@@ -253,10 +253,10 @@
       "req_cov_max": 0.515,
       "tfidf_sim": 0.118,
       "family_match": 1.0,
-      "resume_len_log": 8.515,
-      "jd_len_log": 6.68,
       "n_resume_sections": 3.0,
-      "n_resume_skills_log": 3.135
+      "n_resume_skills_log": 3.135,
+      "resume_len_log": 8.515,
+      "jd_len_log": 6.68
     },
     "ledger": [
       {

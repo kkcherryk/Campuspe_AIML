@@ -1,0 +1,427 @@
+{
+  "n_pairs": 5458,
+  "n_resumes": 624,
+  "n_jds": 242,
+  "02_top_skills": {
+    "top_jd_skills": {
+      "Accounting": 0.376,
+      "SQL": 0.252,
+      "Microsoft Excel": 0.223,
+      "Agile": 0.198,
+      "Python": 0.186,
+      "Financial Reporting": 0.169,
+      "Business Analysis": 0.161,
+      "Data Analysis": 0.161,
+      "Microsoft Office": 0.157,
+      "Account Reconciliation": 0.157,
+      "AWS": 0.14,
+      "Auditing": 0.136,
+      "CPA": 0.128,
+      "GAAP": 0.124,
+      "REST APIs": 0.12,
+      "Recruiting": 0.12,
+      "Data Engineering": 0.12,
+      "Java": 0.112,
+      "Git": 0.107,
+      "Sales": 0.103
+    },
+    "top_resume_skills": {
+      "Microsoft Office": 0.489,
+      "Microsoft Excel": 0.421,
+      "Sales": 0.391,
+      "Customer Service": 0.356,
+      "SQL": 0.349,
+      "Accounting": 0.324,
+      "Project Management": 0.309,
+      "Software Testing": 0.285,
+      "Data Analysis": 0.264,
+      "Auditing": 0.252,
+      "Linux": 0.231,
+      "Java": 0.221,
+      "Retail": 0.212,
+      "Account Reconciliation": 0.207,
+      "Marketing": 0.207,
+      "SQL Server": 0.196,
+      "Networking": 0.194,
+      "C": 0.194,
+      "Agile": 0.191,
+      "Payroll": 0.184
+    },
+    "largest_undersupplied": {
+      "CPA": 0.093,
+      "GAAP": 0.06,
+      "AWS": 0.054,
+      "Accounting": 0.052,
+      "DevOps": 0.043,
+      "Recruiting": 0.041,
+      "Python": 0.039,
+      "Azure": 0.033
+    },
+    "jds_with_no_taxonomy_skill": 0.0165
+  },
+  "02_coverage_vs_label": {
+    "spearman_coverage_vs_label": {
+      "rho": 0.216,
+      "ci95": [
+        0.19,
+        0.239
+      ],
+      "p_value": 1.3907196064405018e-57,
+      "n": 5378
+    },
+    "median_coverage_by_label": {
+      "Unsuitable": 0.143,
+      "Partially Suitable": 0.25,
+      "Suitable": 0.308
+    },
+    "suitable_share_by_bin": {
+      "0": 0.167,
+      "0-20%": 0.259,
+      "20-40%": 0.255,
+      "40-60%": 0.296,
+      "60-100%": 0.389
+    },
+    "unsuitable_share_by_bin": {
+      "0": 0.628,
+      "0-20%": 0.532,
+      "20-40%": 0.461,
+      "40-60%": 0.388,
+      "60-100%": 0.328
+    },
+    "kruskal_p": 3.44301294150403e-56
+  },
+  "02_experience": {
+    "resume_years_median": 12.0,
+    "jd_required_median": 4.0,
+    "spearman_years_vs_label": {
+      "rho": -0.014,
+      "ci95": [
+        -0.039,
+        0.013
+      ],
+      "p_value": 0.2978319766702169,
+      "n": 5352
+    },
+    "spearman_gap_vs_label": {
+      "rho": -0.039,
+      "ci95": [
+        -0.077,
+        -0.003
+      ],
+      "p_value": 0.030157867081474946,
+      "n": 3087
+    },
+    "suitable_share_by_gap": {
+      "short by 3+ yrs": 0.239,
+      "short by 1-3": 0.191,
+      "meets (0-2 over)": 0.329,
+      "exceeds by 3+": 0.23
+    },
+    "n_pairs_with_gap": 3087
+  },
+  "02_education": {
+    "resume_level_share": {
+      "master": 0.415,
+      "bachelor": 0.34,
+      "associate/diploma": 0.123,
+      "not stated": 0.085,
+      "doctorate": 0.026,
+      "high school": 0.011
+    },
+    "jd_required_share": {
+      "bachelor": 0.566,
+      "not stated": 0.405,
+      "master": 0.017,
+      "high school": 0.008,
+      "associate/diploma": 0.004
+    },
+    "pairs_with_both_known": 2896,
+    "share_meeting": 0.862,
+    "label_share_by_meets": {
+      "below requirement": {
+        "Unsuitable": 0.554,
+        "Partially Suitable": 0.218,
+        "Suitable": 0.228
+      },
+      "meets requirement": {
+        "Unsuitable": 0.497,
+        "Partially Suitable": 0.251,
+        "Suitable": 0.252
+      }
+    },
+    "chi2_p": 0.10760731912468674,
+    "cramers_v": 0.039
+  },
+  "02_job_family": {
+    "jd_family_counts": {
+      "Accounting & Finance": 90,
+      "Software Engineering": 47,
+      "Data & Analytics": 25,
+      "Project & Product Management": 22,
+      "Engineering & Trades": 20,
+      "Other": 18,
+      "Healthcare": 11,
+      "Sales & Marketing": 8,
+      "HR & Recruiting": 1
+    },
+    "resume_family_counts": {
+      "Accounting & Finance": 142,
+      "Engineering & Trades": 110,
+      "Sales & Marketing": 108,
+      "Data & Analytics": 93,
+      "Software Engineering": 74,
+      "Healthcare": 31,
+      "QA & Testing": 30,
+      "Administrative": 15,
+      "Project & Product Management": 8,
+      "HR & Recruiting": 7,
+      "Other": 6
+    },
+    "label_share_by_family_match": {
+      "different field": {
+        "Unsuitable": 0.571,
+        "Partially Suitable": 0.215,
+        "Suitable": 0.214
+      },
+      "same field": {
+        "Unsuitable": 0.32,
+        "Partially Suitable": 0.338,
+        "Suitable": 0.342
+      }
+    },
+    "cramers_v_family_match": 0.226,
+    "chi2_p": 3.177566341334964e-61,
+    "suitable_share_by_jd_family": {
+      "Accounting & Finance": 0.218,
+      "Software Engineering": 0.268,
+      "Data & Analytics": 0.323,
+      "Project & Product Management": 0.251,
+      "Engineering & Trades": 0.263,
+      "Other": 0.282,
+      "Healthcare": 0.176,
+      "Sales & Marketing": 0.149,
+      "HR & Recruiting": 0.306
+    }
+  },
+  "02_missing_info": {
+    "missing_rate_by_label": {
+      "resume: no stated years": {
+        "Unsuitable": 0.604,
+        "Partially Suitable": 0.655,
+        "Suitable": 0.688
+      },
+      "resume: no dated jobs": {
+        "Unsuitable": 0.024,
+        "Partially Suitable": 0.024,
+        "Suitable": 0.026
+      },
+      "resume: no education": {
+        "Unsuitable": 0.068,
+        "Partially Suitable": 0.065,
+        "Suitable": 0.074
+      },
+      "JD: no years required": {
+        "Unsuitable": 0.422,
+        "Partially Suitable": 0.432,
+        "Suitable": 0.417
+      },
+      "JD: no degree required": {
+        "Unsuitable": 0.422,
+        "Partially Suitable": 0.437,
+        "Suitable": 0.434
+      },
+      "JD: no taxonomy skills": {
+        "Unsuitable": 0.009,
+        "Partially Suitable": 0.021,
+        "Suitable": 0.02
+      }
+    },
+    "tests": {
+      "resume: no stated years": {
+        "overall_missing": 0.638,
+        "chi2_p": 3.1300574390074435e-07,
+        "cramers_v": 0.074
+      },
+      "resume: no dated jobs": {
+        "overall_missing": 0.025,
+        "chi2_p": 0.8724095564298502,
+        "cramers_v": 0.007
+      },
+      "resume: no education": {
+        "overall_missing": 0.069,
+        "chi2_p": 0.614297566174274,
+        "cramers_v": 0.013
+      },
+      "JD: no years required": {
+        "overall_missing": 0.423,
+        "chi2_p": 0.715070802412241,
+        "cramers_v": 0.011
+      },
+      "JD: no degree required": {
+        "overall_missing": 0.429,
+        "chi2_p": 0.6003300239135478,
+        "cramers_v": 0.014
+      },
+      "JD: no taxonomy skills": {
+        "overall_missing": 0.015,
+        "chi2_p": 0.003126973255317063,
+        "cramers_v": 0.046
+      }
+    }
+  },
+  "02_misleading_correlations": {
+    "spearman_resume_length_vs_label": {
+      "rho": 0.008,
+      "ci95": [
+        -0.018,
+        0.037
+      ],
+      "p_value": 0.5355687093410887,
+      "n": 5458
+    },
+    "spearman_n_resume_skills_vs_label": {
+      "rho": 0.062,
+      "ci95": [
+        0.034,
+        0.087
+      ],
+      "p_value": 4.975162128135766e-06,
+      "n": 5458
+    },
+    "spearman_length_vs_n_skills": {
+      "rho": 0.267,
+      "ci95": [
+        0.24,
+        0.292
+      ],
+      "p_value": 1.0996303790872399e-89,
+      "n": 5458
+    },
+    "partial_rho_n_skills_vs_label_given_length": 0.062,
+    "jds_almost_always_unsuitable_(>=90%)": 32,
+    "jds_almost_never_unsuitable_(<=10%)": 0,
+    "jds_considered": 224
+  },
+  "02_required_years_paradox": {
+    "label_share_by_required_years": {
+      "1-2 yrs": {
+        "Unsuitable": 0.725,
+        "Partially Suitable": 0.161,
+        "Suitable": 0.114
+      },
+      "3-4 yrs": {
+        "Unsuitable": 0.643,
+        "Partially Suitable": 0.234,
+        "Suitable": 0.124
+      },
+      "5-6 yrs": {
+        "Unsuitable": 0.378,
+        "Partially Suitable": 0.349,
+        "Suitable": 0.274
+      },
+      "7+ yrs": {
+        "Unsuitable": 0.491,
+        "Partially Suitable": 0.192,
+        "Suitable": 0.318
+      }
+    },
+    "pairs_and_jds_per_bin": {
+      "1-2 yrs": {
+        "pairs": 298,
+        "jds": 32
+      },
+      "3-4 yrs": {
+        "pairs": 518,
+        "jds": 46
+      },
+      "5-6 yrs": {
+        "pairs": 998,
+        "jds": 40
+      },
+      "7+ yrs": {
+        "pairs": 1335,
+        "jds": 24
+      }
+    },
+    "jd_level_spearman_required_vs_mean_label": {
+      "rho": 0.579,
+      "ci95": [
+        0.449,
+        0.69
+      ],
+      "p_value": 4.1890034019113234e-14,
+      "n": 142
+    },
+    "by_family": {
+      "Accounting & Finance": {
+        "median_req": 3.0,
+        "mean_label": 0.4,
+        "n_jds": 60
+      },
+      "Data & Analytics": {
+        "median_req": 5.0,
+        "mean_label": 0.83,
+        "n_jds": 17
+      },
+      "Engineering & Trades": {
+        "median_req": 5.0,
+        "mean_label": 0.52,
+        "n_jds": 13
+      },
+      "HR & Recruiting": {
+        "median_req": 12.0,
+        "mean_label": 0.72,
+        "n_jds": 1
+      },
+      "Healthcare": {
+        "median_req": 4.0,
+        "mean_label": 0.72,
+        "n_jds": 8
+      },
+      "Other": {
+        "median_req": 7.5,
+        "mean_label": 0.66,
+        "n_jds": 6
+      },
+      "Project & Product Management": {
+        "median_req": 5.0,
+        "mean_label": 0.77,
+        "n_jds": 9
+      },
+      "Sales & Marketing": {
+        "median_req": 5.0,
+        "mean_label": 0.4,
+        "n_jds": 3
+      },
+      "Software Engineering": {
+        "median_req": 5.0,
+        "mean_label": 0.6,
+        "n_jds": 25
+      }
+    }
+  },
+  "02_correlation_matrix": {
+    "corr_with_label": {
+      "skills overlapping": 0.222,
+      "skill coverage": 0.216,
+      "same field": 0.214,
+      "required years": 0.119,
+      "JD skills": 0.075,
+      "resume skills": 0.062,
+      "resume length": 0.008,
+      "resume edu level": -0.004,
+      "candidate years": -0.014,
+      "required edu": -0.015,
+      "experience gap": -0.039
+    }
+  },
+  "anomalies": {
+    "resumes_claiming_30plus_years": 8,
+    "resumes_stated_vs_dated_differ_by_5plus_years": 149,
+    "resumes_with_both_signals": 236,
+    "jds_requiring_10plus_years": 8,
+    "suitable_pairs_with_zero_skill_overlap": 304,
+    "unsuitable_pairs_with_60pct_plus_coverage": 271,
+    "suitable_pairs_short_by_3plus_years": 102
+  }
+}

@@ -1,0 +1,150 @@
+# Hand-written challenge set for Module 9 (never used for training or tuning).
+# 7 domains, each with one resume and one job description written to match it.
+# Three domains (nursing, teaching, chef) are rare or absent in the training data -> "unfamiliar roles".
+# Every resume is paired with every JD: the matching JD should score highest in each row.
+
+data_analyst:
+  resume: |
+    Aarav Mehta
+    Professional Summary
+    Data analyst with 4 years of experience turning business data into decisions using Python, SQL and Tableau.
+    Skills
+    Python, SQL, Pandas, Tableau, Power BI, Excel, statistics, A/B testing, scikit-learn
+    Experience
+    Data Analyst, BrightCart Retail, Mar 2021 - Present
+    - Built churn and demand forecasting models in Python, improving stock planning by 12%.
+    - Designed Tableau dashboards used weekly by the sales leadership team.
+    Junior Analyst, Insight Labs, Jul 2019 - Feb 2021
+    - Wrote SQL queries and Excel reports for finance and marketing.
+    Education
+    B.Sc. in Statistics, 2019
+  jd: |
+    Data Analyst
+    We are looking for a data analyst to support our commercial team.
+    Requirements: 3+ years of experience in data analysis. Strong SQL and Python. Experience building dashboards in Tableau or Power BI.
+    Knowledge of statistics and A/B testing. Bachelor's degree in Statistics, Mathematics or a related field.
+    Experience with machine learning is a plus.
+
+java_developer:
+  resume: |
+    Rohan Iyer
+    Summary
+    Backend software engineer with 6 years of experience building Java microservices.
+    Technical Skills
+    Java, Spring Boot, REST APIs, Microservices, PostgreSQL, Docker, Kubernetes, AWS, Git, JUnit, CI/CD
+    Work History
+    Senior Software Engineer, PayLane Fintech, Jan 2020 - Present
+    - Designed and built payment microservices in Java and Spring Boot handling 2M transactions a day.
+    - Moved services to Docker and Kubernetes on AWS; set up CI/CD pipelines in Jenkins.
+    Software Engineer, CodeNest, Jun 2018 - Dec 2019
+    - Developed REST APIs and wrote unit tests with JUnit.
+    Education
+    B.Tech in Computer Science, 2018
+  jd: |
+    Senior Java Developer
+    Responsibilities: design, build and maintain backend microservices for our payments platform.
+    Requirements: 5+ years of professional Java development. Spring Boot and REST API design. Microservices architecture.
+    Experience with SQL databases (PostgreSQL or MySQL). Docker and Kubernetes. Bachelor's degree in Computer Science.
+    Experience with AWS is preferred. Kafka is a plus.
+
+accountant:
+  resume: |
+    Neha Kapoor
+    Profile
+    Chartered accountant with 7 years of experience in financial reporting, month-end close and audits.
+    Core Skills
+    Financial Reporting, GAAP, IFRS, Account Reconciliation, General Ledger, Month-end Close, QuickBooks, SAP, Excel, Tax, Auditing
+    Employment History
+    Senior Accountant, Northwind Manufacturing, Apr 2019 - Present
+    - Led month-end close and prepared financial statements under GAAP and IFRS.
+    - Managed bank and intercompany reconciliations; supported external audits.
+    Accountant, Kapoor & Associates, Jan 2017 - Mar 2019
+    - Prepared tax returns and maintained general ledger in QuickBooks.
+    Education
+    Bachelor of Commerce, 2016; CPA
+  jd: |
+    Senior Accountant
+    Responsibilities: own the month-end close, prepare financial statements and support audits.
+    Requirements: 5+ years of accounting experience. Strong knowledge of GAAP. Account reconciliations and general ledger.
+    Experience with SAP or another ERP. Advanced Excel. Bachelor's degree in Accounting or Finance.
+    CPA preferred.
+
+nurse:
+  resume: |
+    Meera Joseph
+    Summary
+    Registered nurse with 6 years of ICU and critical care experience.
+    Licenses and Certifications
+    Registered Nurse (RN) license, BLS, ACLS
+    Experience
+    ICU Staff Nurse, City General Hospital, Feb 2019 - Present
+    - Provided patient care for critically ill adults in a 24-bed ICU.
+    - Administered medications, monitored ventilated patients and documented care in Epic EMR.
+    Staff Nurse, Sunrise Clinic, Jan 2018 - Jan 2019
+    Education
+    Bachelor of Science in Nursing, 2017
+  jd: |
+    ICU Registered Nurse
+    Requirements: Active RN license required. 3+ years of clinical experience in an ICU or critical care setting.
+    BLS and ACLS certification. Patient care, medication administration and EMR documentation (Epic preferred).
+    Bachelor of Science in Nursing required.
+
+sales:
+  resume: |
+    Kabir Shah
+    Summary
+    B2B sales executive with 5 years of experience closing SaaS deals and growing key accounts.
+    Skills
+    B2B Sales, Account Management, Lead Generation, Salesforce CRM, Negotiation, Business Development, Cold Calling
+    Experience
+    Account Executive, CloudSuite, Aug 2020 - Present
+    - Closed 1.2M USD in new annual recurring revenue; exceeded quota 8 quarters in a row.
+    - Managed pipeline and forecasting in Salesforce.
+    Sales Representative, OfficeMart, Jun 2019 - Jul 2020
+    Education
+    Bachelor of Business Administration, 2019
+  jd: |
+    Account Executive (B2B SaaS)
+    We are looking for a driven account executive to grow new business.
+    Requirements: 3+ years of B2B sales experience, ideally selling software. Proven record of meeting quota.
+    Lead generation, prospecting and account management. Experience with Salesforce CRM.
+    Bachelor's degree preferred.
+
+teacher:
+  resume: |
+    Ananya Rao
+    Summary
+    Secondary school mathematics teacher with 8 years of classroom experience.
+    Skills
+    Lesson planning, curriculum design, classroom management, student assessment, differentiated instruction, Google Classroom
+    Experience
+    Mathematics Teacher, Greenfield High School, Jun 2017 - Present
+    - Taught algebra and geometry to grades 9-12; improved pass rates by 15%.
+    - Designed the school's new mathematics curriculum and mentored two new teachers.
+    Education
+    Master of Education (M.Ed.), 2016; Bachelor of Science in Mathematics, 2014
+  jd: |
+    High School Mathematics Teacher
+    Requirements: Bachelor's degree in Mathematics or Education; teaching certification required.
+    3+ years of experience teaching mathematics at secondary level. Strong lesson planning and classroom management.
+    Experience with curriculum design and student assessment. Familiarity with Google Classroom is a plus.
+
+chef:
+  resume: |
+    Vikram Nair
+    Summary
+    Sous chef with 7 years of experience in high-volume restaurant kitchens.
+    Skills
+    Menu planning, food preparation, kitchen management, food safety (HACCP), inventory control, team supervision
+    Experience
+    Sous Chef, The Spice Route Restaurant, Mar 2020 - Present
+    - Supervised a team of 12 cooks and managed daily kitchen operations for 300 covers a night.
+    - Designed seasonal menus and cut food waste by 18% through better inventory control.
+    Line Cook, Harbour Grill, Jan 2017 - Feb 2020
+    Education
+    Diploma in Culinary Arts, 2016
+  jd: |
+    Head Chef
+    Requirements: 5+ years of experience in professional kitchens, including at least 2 years in a supervisory role.
+    Menu planning and food cost control. Food safety certification (HACCP). Kitchen management and staff supervision.
+    Culinary diploma preferred.

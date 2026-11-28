@@ -1,0 +1,6 @@
+PRIMARY valid (800): {'ok': 800, 'warn:SHORT_JOB_DESCRIPTION': 22, 'warn:RESUME_LOOKS_LIKE_JD': 1}
+EXTERNAL valid: {'ok': 619, 'warn:UNUSUAL_TEXT': 21, 'warn:RESUME_LOOKS_LIKE_JD': 17, 'warn:SHORT_RESUME': 11, 'warn:PDF_TEXT_PARTLY_UNREADABLE': 9, 'ERROR:EMPTY_RESUME': 3}
+invalid_resume {'ok': 55, 'warn:RESUME_LOOKS_LIKE_JD': 49}
+invalid_job_description {'ok': 57, 'warn:JD_LOOKS_LIKE_RESUME': 16, 'warn:UNUSUAL_TEXT': 6, 'warn:RESUME_LOOKS_LIKE_JD': 4, 'warn:SHORT_RESUME': 2, 'warn:PDF_TEXT_PARTLY_UNREADABLE': 1}
+invalid_gibberish_resume {'ERROR:UNREADABLE_RESUME': 14, 'warn:SHORT_RESUME': 3, 'ok': 1, 'warn:UNUSUAL_TEXT': 1}
+invalid_gibberish_job_description {'ERROR:UNREADABLE_JOB_DESCRIPTION': 14, 'ok': 1, 'warn:UNUSUAL_TEXT': 1}

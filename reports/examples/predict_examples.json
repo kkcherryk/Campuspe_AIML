@@ -9,25 +9,25 @@
   "strong_match_data_scientist": {
    "status": "ok",
    "schema_version": "1.0",
-   "matching_score": 68.1,
+   "matching_score": 68.4,
    "suitability": "Suitable",
    "score_band": {
     "range": "65-100",
     "meaning": "strong fit signal",
     "observed_label_mix_on_unseen_jds": {
-     "Unsuitable": 0.211,
-     "Partially Suitable": 0.367,
-     "Suitable": 0.422
+     "Unsuitable": 0.216,
+     "Partially Suitable": 0.375,
+     "Suitable": 0.409
     }
    },
    "probabilities": {
-    "Unsuitable": 0.139,
-    "Partially Suitable": 0.36,
-    "Suitable": 0.501
+    "Unsuitable": 0.138,
+    "Partially Suitable": 0.356,
+    "Suitable": 0.505
    },
    "confidence": {
     "level": "medium",
-    "top_probability": 0.501,
+    "top_probability": 0.505,
     "prediction_set": [
      "Partially Suitable",
      "Suitable"
@@ -191,7 +191,7 @@
     }
    ],
    "explanation": {
-    "summary": "Predicted Suitable with a matching score of 68/100 (P(Suitable)=0.50, P(Partial)=0.36, P(Unsuitable)=0.14). Confidence: medium - The model cannot separate 'Partially Suitable' from 'Suitable' with 80% confidence.",
+    "summary": "Predicted Suitable with a matching score of 68/100 (P(Suitable)=0.51, P(Partial)=0.36, P(Unsuitable)=0.14). Confidence: medium - The model cannot separate 'Partially Suitable' from 'Suitable' with 80% confidence.",
     "supporting_evidence": [
      "7 of 7 mandatory skill requirements are evidenced in the resume",
      "experience: 3+ years of experience -> 4 years (stated in resume)",
@@ -204,11 +204,11 @@
      "method": "exact Shapley values over feature groups, relative to a typical training pair",
      "typical_pair_score": 35.0,
      "group_contributions": {
-      "skills": 12.81,
-      "experience": -0.12,
+      "skills": 13.29,
+      "experience": -0.1,
       "education": 1.03,
-      "semantic": 12.85,
-      "context": 6.48
+      "semantic": 12.7,
+      "context": 6.44
      },
      "top_feature_effects": [
       {
@@ -216,45 +216,45 @@
        "label": "mandatory skills missing",
        "value": 0.0,
        "typical_value": 1.386,
-       "effect_on_score": 7.04
+       "effect_on_score": 7.01
       },
       {
        "feature": "tfidf_sim",
        "label": "keyword overlap",
        "value": 0.339,
        "typical_value": 0.067,
-       "effect_on_score": 5.0
+       "effect_on_score": 4.93
       },
       {
        "feature": "req_cov_mean",
        "label": "requirement coverage (avg)",
        "value": 0.485,
        "typical_value": 0.4,
-       "effect_on_score": 4.67
+       "effect_on_score": 4.57
       },
       {
        "feature": "family_match",
        "label": "same job family",
        "value": 1.0,
        "typical_value": 0.0,
-       "effect_on_score": 4.09
-      },
-      {
-       "feature": "req_cov_max",
-       "label": "best requirement match",
-       "value": 0.752,
-       "typical_value": 0.573,
-       "effect_on_score": -2.88
+       "effect_on_score": 4.03
       },
       {
        "feature": "unknown_cov",
        "label": "unfamiliar requirements matched",
        "value": 1.0,
        "typical_value": 0.0,
-       "effect_on_score": 2.73
+       "effect_on_score": 3.06
+      },
+      {
+       "feature": "req_cov_max",
+       "label": "best requirement match",
+       "value": 0.752,
+       "typical_value": 0.573,
+       "effect_on_score": -2.84
       }
      ],
-     "narrative": "Compared with a typical pair (score 35): Semantic relevance raised the score by 12.8 points; Skills match raised the score by 12.8 points; Field / context raised the score by 6.5 points; Education fit raised the score by 1.0 points.",
+     "narrative": "Compared with a typical pair (score 35): Skills match raised the score by 13.3 points; Semantic relevance raised the score by 12.7 points; Field / context raised the score by 6.4 points; Education fit raised the score by 1.0 points.",
      "additivity_check": 0.0
     }
    },
@@ -265,7 +265,7 @@
     "job_title_guess": "Data Scientist",
     "resume_words": 85,
     "jd_words": 53,
-    "latency_ms": 14875.1
+    "latency_ms": 17188.0
    }
   },
   "partial_senior_data_engineer": {
@@ -277,19 +277,19 @@
     "range": "0-35",
     "meaning": "low fit",
     "observed_label_mix_on_unseen_jds": {
-     "Unsuitable": 0.638,
+     "Unsuitable": 0.639,
      "Partially Suitable": 0.182,
      "Suitable": 0.179
     }
    },
    "probabilities": {
-    "Unsuitable": 0.58,
+    "Unsuitable": 0.581,
     "Partially Suitable": 0.209,
-    "Suitable": 0.211
+    "Suitable": 0.21
    },
    "confidence": {
     "level": "high",
-    "top_probability": 0.58,
+    "top_probability": 0.581,
     "prediction_set": [
      "Unsuitable"
     ],
@@ -490,7 +490,7 @@
     }
    ],
    "explanation": {
-    "summary": "Predicted Unsuitable with a matching score of 32/100 (P(Suitable)=0.21, P(Partial)=0.21, P(Unsuitable)=0.58). Confidence: high - Only 'Unsuitable' is plausible at 80% coverage.",
+    "summary": "Predicted Unsuitable with a matching score of 31/100 (P(Suitable)=0.21, P(Partial)=0.21, P(Unsuitable)=0.58). Confidence: high - Only 'Unsuitable' is plausible at 80% coverage.",
     "supporting_evidence": [
      "the resume and the job are in the same job family",
      "overall semantic similarity of profile and job is moderate (0.68)"
@@ -505,11 +505,11 @@
      "method": "exact Shapley values over feature groups, relative to a typical training pair",
      "typical_pair_score": 35.0,
      "group_contributions": {
-      "skills": -2.04,
-      "experience": -13.8,
-      "education": 1.84,
-      "semantic": 3.6,
-      "context": 6.88
+      "skills": -1.98,
+      "experience": -13.79,
+      "education": 1.81,
+      "semantic": 3.57,
+      "context": 6.86
      },
      "top_feature_effects": [
       {
@@ -517,42 +517,42 @@
        "label": "meets experience requirement",
        "value": 0.0,
        "typical_value": 1.0,
-       "effect_on_score": -23.08
+       "effect_on_score": -23.07
       },
       {
        "feature": "family_match",
        "label": "same job family",
        "value": 1.0,
        "typical_value": 0.0,
-       "effect_on_score": 5.88
+       "effect_on_score": 5.86
       },
       {
        "feature": "exp_gap",
        "label": "experience gap vs requirement",
        "value": -4.0,
        "typical_value": 3.0,
-       "effect_on_score": 4.71
+       "effect_on_score": 4.7
       },
       {
        "feature": "req_cov_mean",
        "label": "requirement coverage (avg)",
        "value": 0.464,
        "typical_value": 0.4,
-       "effect_on_score": 3.94
+       "effect_on_score": 3.9
       },
       {
        "feature": "unknown_n_log",
        "label": "unfamiliar requirements in JD",
        "value": 0.0,
        "typical_value": 1.099,
-       "effect_on_score": -2.9
+       "effect_on_score": -2.84
       },
       {
        "feature": "exp_over",
        "label": "years above requirement",
        "value": 0.0,
        "typical_value": 3.0,
-       "effect_on_score": 2.82
+       "effect_on_score": 2.81
       }
      ],
      "narrative": "Compared with a typical pair (score 35): Experience fit lowered the score by 13.8 points; Field / context raised the score by 6.9 points; Semantic relevance raised the score by 3.6 points; Skills match lowered the score by 2.0 points; Education fit raised the score by 1.8 points.",
@@ -571,7 +571,7 @@
     "job_title_guess": "Senior Data Engineer",
     "resume_words": 85,
     "jd_words": 26,
-    "latency_ms": 108.1
+    "latency_ms": 136.8
    }
   },
   "unrelated_nurse": {
@@ -583,7 +583,7 @@
     "range": "0-35",
     "meaning": "low fit",
     "observed_label_mix_on_unseen_jds": {
-     "Unsuitable": 0.638,
+     "Unsuitable": 0.639,
      "Partially Suitable": 0.182,
      "Suitable": 0.179
     }
@@ -703,9 +703,9 @@
      "typical_pair_score": 35.0,
      "group_contributions": {
       "skills": -1.62,
-      "experience": -10.96,
+      "experience": -10.95,
       "education": 1.08,
-      "semantic": -7.91,
+      "semantic": -7.88,
       "context": 0.06
      },
      "top_feature_effects": [
@@ -714,14 +714,14 @@
        "label": "meets experience requirement",
        "value": 0.0,
        "typical_value": 1.0,
-       "effect_on_score": -10.54
+       "effect_on_score": -10.55
       },
       {
        "feature": "req_cov_mean",
        "label": "requirement coverage (avg)",
        "value": 0.284,
        "typical_value": 0.4,
-       "effect_on_score": -3.15
+       "effect_on_score": -3.12
       },
       {
        "feature": "sim_profile",
@@ -735,7 +735,7 @@
        "label": "number of mandatory skills in JD",
        "value": 0.693,
        "typical_value": 1.792,
-       "effect_on_score": -1.26
+       "effect_on_score": -1.27
       },
       {
        "feature": "sim_doc",
@@ -752,7 +752,7 @@
        "effect_on_score": -1.2
       }
      ],
-     "narrative": "Compared with a typical pair (score 35): Experience fit lowered the score by 11.0 points; Semantic relevance lowered the score by 7.9 points; Skills match lowered the score by 1.6 points; Education fit raised the score by 1.1 points.",
+     "narrative": "Compared with a typical pair (score 35): Experience fit lowered the score by 10.9 points; Semantic relevance lowered the score by 7.9 points; Skills match lowered the score by 1.6 points; Education fit raised the score by 1.1 points.",
      "additivity_check": 0.0
     }
    },
@@ -768,7 +768,7 @@
     "job_title_guess": "Registered Nurse",
     "resume_words": 85,
     "jd_words": 32,
-    "latency_ms": 84.2
+    "latency_ms": 165.2
    }
   },
   "error_example": {
