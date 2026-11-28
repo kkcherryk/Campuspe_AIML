@@ -47,6 +47,7 @@ Dashboard views:
 - **Ask Profiloe**: the grounded assistant ("Why this score?", "Which skills should I learn first?", interview questions, …). It answers only from this resume, this job and the prediction.
 - **Rank candidates**: drop up to 25 resumes (PDF or .txt) for one job and get a ranked shortlist with mandatory coverage and the main gaps. Click a row to open its full analysis.
 - **History**: past analyses, stored only in your browser (localStorage), which you can reopen with one click.
+- **AI suggestions** (optional): an LLM on NVIDIA's API turns the checked evidence into plain advice: where the candidate is lagging, one-line actions, rewrites of real resume lines and a learning plan. Personal details (name, email, phone, links) are removed before anything is sent. The LLM only sees the evidence ledger, and its reply is checked against it: gaps must be skills the ledger marked missing, and rewrites must start from a real resume line without adding a missing skill. **The score always comes from the ML model.** The feature turns on when the server has an `NVIDIA_API_KEY` environment variable; the key is never stored in the repo. Code: `src/talentlens/assistant/llm.py`, tests in `tests/test_llm.py`.
 - **Download report**: a PDF summary of the current analysis, recomputed on the server.
 - **Model insights**: test metrics, the model comparison, per-family results and the experiment figures, all read from `reports/`.
 
