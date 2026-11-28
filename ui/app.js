@@ -189,7 +189,8 @@ function evidenceText(r) {
 function render(d) {
   state.result = d;
   resetAI();
-  $("#warnings").innerHTML = (d.warnings || []).map((w) => `<div class="warn">⚠ ${esc(w.message)}</div>`).join("");
+  const INFO = new Set(["JD_IS_SKILL_LIST"]);  // notes that explain the result rather than flag a problem
+  $("#warnings").innerHTML = (d.warnings || []).map((w) => INFO.has(w.code) ? `<div class="warn info">ⓘ ${esc(w.message)}</div>` : `<div class="warn">⚠ ${esc(w.message)}</div>`).join("");
   if (d.status !== "ok") {
     $("#result").classList.add("hidden"); $("#errorbox").classList.remove("hidden");
     $("#errorbox").innerHTML = `<h4>Can't score this input</h4><p style="margin:6px 0">${esc(d.error?.message)}</p><div class="cap">code: ${esc(d.error?.code)}</div>`;

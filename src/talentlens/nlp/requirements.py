@@ -81,13 +81,34 @@ _LIST_SPLIT = re.compile(r"[,;\n|•·]+")
 _LIST_LABEL = re.compile(r"^\s*(skills?|requirements?|required skills|must have|key skills|tech stack|stack)\s*[:\-]\s*", re.I)
 
 
+_ACTION_VERBS = {"collect", "clean", "create", "build", "identify", "present", "develop", "manage", "analyse", "analyze",
+                 "design", "maintain", "work", "support", "ensure", "prepare", "lead", "drive", "deliver", "implement",
+                 "write", "monitor", "coordinate", "assist", "communicate", "report", "perform", "conduct", "provide",
+                 "collaborate", "own", "define", "track", "review", "test", "deploy", "handle", "help", "use", "apply"}
+_YEARS = re.compile(r"\d+\s*(?:\+|-|–|to)?\s*\d*\s*(?:\+\s*)?(?:years?|yrs?)\b", re.I)
+
+
+def _looks_like_job_ad(text: str) -> bool:
+    """Signs of a real (if short) job description that a bare skills list never has."""
+    lines = [ln.strip(" \t*#_-•") for ln in text.splitlines() if ln.strip(" \t*#_-•")]
+    if any(ln.endswith(":") for ln in lines):  # section headings like "Responsibilities:"
+        return True
+    if _YEARS.search(text):  # "0-2 years", "3+ years of experience"
+        return True
+    sentences = [ln for ln in lines if ln.endswith(".") and len(ln.split()) >= 3]
+    verb_lines = [ln for ln in lines if ln.split()[0].lower().strip(",.") in _ACTION_VERBS and len(ln.split()) >= 2]
+    return len(sentences) >= 2 or len(verb_lines) >= 2
+
+
 def skill_list_items(jd: str) -> list[str] | None:
     """If the whole JD is just a list of skills ("data analysis, machine learning, sql, ai"), return the items.
 
     Only short texts qualify (<= 40 words, at least 2 items, every item <= 5 words), so real job ads -
-    which contain comma lists inside long sentences - never trigger this. (Checked: 0 training JDs do.)"""
+    which contain comma lists inside long sentences - never trigger this. (Checked: 0 training JDs do.)
+    Short job ads ("Responsibilities: - Collect, clean, and analyse datasets.") are excluded too: splitting
+    them at commas would turn duties into fake requirements such as "Collect" and "clean"."""
     text = _LIST_LABEL.sub("", jd.strip())
-    if len(text.split()) > 40:
+    if len(text.split()) > 40 or _looks_like_job_ad(text):
         return None
     items = [i.strip(" .-*\t") for i in _LIST_SPLIT.split(text)]
     items = [i for i in items if i]
@@ -126,6 +147,8 @@ def parse_jd(jd: str) -> JDRequirements:
     else:  # fall back to the first short line, which is usually the job title
         first = [c for c in chunks(jd[:600]) if 2 <= len(c.split()) <= 10]
         req.title = first[0] if first else ""
+    # pasted from chats/markdown: "*2. Data Analyst*" -> "Data Analyst"
+    req.title = re.sub(r"^\s*\d+[.)]\s*", "", req.title.strip(" *_#`")).strip(" *_#`")
 
     mentions: dict[str, list[tuple[bool, str]]] = {}
     unknown: dict[str, bool] = {}

@@ -146,8 +146,7 @@ def validate(resume: object, jd: object) -> Check:
     if rw < WARN_RESUME_WORDS:
         c.warn("SHORT_RESUME", f"The resume is very short ({rw} words); the prediction relies on little evidence.")
     if is_list:
-        c.warn("JD_IS_SKILL_LIST", "The job description is a list of skills, so experience, education and context "
-                                   "requirements are unknown. The prediction relies on skills and overall similarity.")
+        c.warn("JD_IS_SKILL_LIST", "You entered a skills list, so only skills are compared (not experience or education).")
     elif jw < WARN_JD_WORDS:
         c.warn("SHORT_JOB_DESCRIPTION", f"The job description is very short ({jw} words); requirements may be incomplete.")
 
@@ -164,7 +163,9 @@ def validate(resume: object, jd: object) -> Check:
             return c.fail(code, f"The {name} contains no recognisable {'resume' if name == 'resume' else 'job'} content "
                                 f"(no skills, dates, education or requirements; {ratio:.0%} known words). "
                                 "It may be gibberish, unrelated text or badly extracted.")
-        if not content:
+        if not content and not (is_list and name == "job description"):
+            # a skills list whose items aren't in the dictionary still gets checked (matched by meaning), so
+            # "nothing was found" would contradict the skills-list note above
             c.warn("NO_STRUCTURED_CONTENT", f"No skills, dates or requirements were found in the {name}.")
         if ratio < 0.70:
             c.warn("UNUSUAL_TEXT", f"Only {ratio:.0%} of words in the {name} are recognised (unusual formatting, "
