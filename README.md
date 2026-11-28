@@ -35,18 +35,20 @@ The trained model is in `models/`, so you can predict straight away. On first us
 .\.venv\Scripts\python.exe -m uvicorn talentlens.api.app:app --port 8000
 ```
 
-Then open **http://localhost:8000**. You can paste text or upload a PDF resume, paste a job description, and click **Analyze match**. The example chips load ready-made pairs, including a deliberate mismatch.
+Then open **http://localhost:8000**. The front end is called **Profiloe** (the ML project underneath is still TalentLens). It's a landing page with the working dashboard embedded in it. When the model is ready, the dashboard shows a demo analysis, marked "DEMO".
 
-The page shows:
-- an animated score dial and the label
-- the score band and what it means
-- confidence, with the labels that remain plausible
-- probabilities
-- a "why this score" chart (exact Shapley values)
-- matched / missing skills, experience and education cards, context meters
-- the full evidence ledger with resume quotes
-- an **"Ask TalentLens" assistant** ("Why this score?", "Which skills should I learn first?", interview questions, …), answering only from this resume, job and prediction
-- the raw JSON
+![Profiloe](design/app_full.png)
+
+Dashboard views:
+- **Analyze**: paste text or upload a PDF resume, paste a job description (or just a skill list), and click **Analyze match**. You get the score, label, confidence set, mandatory-skill coverage, a "why this score" chart (exact Shapley values, by group or by single feature), the requirement check, skills, and experience and education. The example chips load ready-made pairs, including a deliberate mismatch.
+- **Evidence ledger**: every requirement with its status (matched / not found / missing info / mismatch), the resume line used as evidence, and the matching method. You can filter it by status and search it (press `/`).
+- **Ask Profiloe**: the grounded assistant ("Why this score?", "Which skills should I learn first?", interview questions, …). It answers only from this resume, this job and the prediction.
+- **Rank candidates**: drop up to 25 resumes (PDF or .txt) for one job and get a ranked shortlist with mandatory coverage and the main gaps. Click a row to open its full analysis.
+- **History**: past analyses, stored only in your browser (localStorage), which you can reopen with one click.
+- **Download report**: a PDF summary of the current analysis, recomputed on the server.
+- **Model insights**: test metrics, the model comparison, per-family results and the experiment figures, all read from `reports/`.
+
+The design mockup the UI was built from is in `design/mockup.html`.
 
 ### Call it from Python
 
@@ -66,6 +68,9 @@ result["matching_score"], result["suitability"], result["confidence"]["predictio
 | POST | `/api/predict` | JSON `{"resume": "...", "job_description": "..."}` |
 | POST | `/api/predict_file` | multipart: `file` (PDF or .txt) + `job_description` |
 | POST | `/api/ask` | JSON `{"resume", "job_description", "question"}`: grounded assistant answer |
+| POST | `/api/rank` | multipart: `files` (up to 25 PDF/.txt resumes) + `job_description`: ranked shortlist |
+| POST | `/api/report` | JSON `{"resume", "job_description"}`: PDF report |
+| GET | `/api/insights` | model metrics read from `reports/` and `models/` |
 | GET | `/api/health`, `/api/examples`, `/api/assistant/suggestions` | |
 
 Interactive API docs: http://localhost:8000/docs
@@ -161,7 +166,8 @@ src/talentlens/
   inference/   predict(), input validation, explanations
   assistant/   grounded Q&A assistant (Module 8)
   api/         FastAPI app
-ui/            the web page (HTML/CSS/JS, no build step)
+ui/            the Profiloe web front end (HTML/CSS/JS, no build step)
+design/        UI mockup and screenshots
 models/        final model, calibration files, model card
 reports/       figures, metrics (JSON), examples, error cases
 experiments/   experiment log + archived earlier runs

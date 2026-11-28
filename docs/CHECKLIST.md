@@ -30,7 +30,8 @@
 | - | Edge cases (empty, invalid PDF, gibberish, short, swapped, contradictory) | done | `validate.py`, tuned on real invalid examples; 19 tests |
 | - | Confidence / uncertainty | done | conformal sets, 83.9% coverage on test (target 80%) |
 | - | Explainability (model-faithful) | done | exact group Shapley + faithfulness checks, `docs/07_explainability.md` |
-| U1 | Basic UI: PDF upload or text, JD entry, all outputs shown | done | `ui/` + `src/talentlens/api/app.py`; run `uvicorn talentlens.api.app:app` |
+| U1 | Basic UI: PDF upload or text, JD entry, all outputs shown | done | `ui/` (Profiloe front end) + `src/talentlens/api/app.py`; run `uvicorn talentlens.api.app:app` |
+| - | Extras: rank many resumes, PDF report, history, model insights | done | `/api/rank`, `/api/report`, `/api/insights`, `src/talentlens/api/report.py` |
 | - | Behaviour / generalisation tests (unseen roles, formats, invariance, monotonicity) | done | `src/talentlens/models/behaviour.py`, `docs/09_testing.md` |
 | - | Works on unseen inputs without retraining | done | challenge set, strict split, external set |
 | T | Critical-thinking answers (all 6, evidence-based) | done | `docs/10_critical_thinking.md` |

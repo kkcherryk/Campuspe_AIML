@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Profiloe · design mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #0d0f0c; --ink2: #3b4038; --muted: #6b7166;
+    --d-bg: #0f110e; --d-panel: #161914; --d-panel2: #1c2019; --d-line: #2a2f26; --d-text: #e7eae2; --d-muted: #8b927f;
+    --lime: #d4f442; --lime2: #b8dc2a; --green: #4ade80; --red: #f87171; --amber: #fbbf24; --blue: #60a5fa;
+  }
+  * { box-sizing: border-box; } body { margin: 0; font: 14px/1.5 Inter, system-ui, sans-serif; color: var(--ink); background: #f6f4ee; }
+  h1, h2, h3, .num { font-family: "Space Grotesk", Inter, sans-serif; }
+  .tag-new { display: inline-block; font: 600 10px Inter; letter-spacing: .06em; padding: 2px 7px; border-radius: 6px; background: var(--lime); color: #1a2200; vertical-align: middle; }
+  .note { position: absolute; background: #fff; color: #1b1f17; border: 1.5px dashed #7a8f00; border-radius: 10px; padding: 8px 11px; font-size: 12px; max-width: 230px; box-shadow: 0 6px 20px rgba(0,0,0,.12); z-index: 5; }
+  .note b { color: #4d5c00; }
+
+  /* ===== HERO ===== */
+  .hero { position: relative; overflow: hidden; padding: 26px 0 0;
+    background: linear-gradient(180deg, #b9d3ec 0%, #dce6ee 30%, #f3e6cf 55%, #f0dcb8 70%, #cfe0b0 100%); }
+  .hills { position: absolute; left: 0; right: 0; bottom: 0; height: 58%; }
+  nav { position: relative; z-index: 2; max-width: 1140px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; }
+  .logo { display: flex; align-items: center; gap: 10px; font: 600 20px "Space Grotesk"; }
+  .logo i { width: 30px; height: 30px; border-radius: 9px; background: var(--ink); display: grid; place-items: center; }
+  .logo i::after { content: ""; width: 12px; height: 12px; border-radius: 50%; border: 2.5px solid var(--lime); }
+  nav ul { display: flex; gap: 26px; list-style: none; margin: 0; padding: 0; font-weight: 500; color: var(--ink2); }
+  .btn-dark { background: var(--ink); color: #fff; border: 0; border-radius: 10px; padding: 11px 18px; font: 600 14px "Space Grotesk"; }
+  .hero-copy { position: relative; z-index: 2; text-align: center; max-width: 900px; margin: 70px auto 0; padding: 0 24px; }
+  .hero-copy h1 { font-size: 64px; line-height: 1.04; letter-spacing: -.035em; margin: 0; }
+  .hero-copy p { font-size: 17px; color: var(--ink2); max-width: 640px; margin: 18px auto 0; }
+  .hero-cta { display: flex; gap: 12px; justify-content: center; margin-top: 26px; }
+  .btn-lime { background: var(--lime); color: #1a2200; border: 0; border-radius: 10px; padding: 12px 20px; font: 600 14px "Space Grotesk"; }
+  .btn-ghost { background: rgba(255,255,255,.6); border: 1px solid rgba(0,0,0,.12); border-radius: 10px; padding: 12px 20px; font: 600 14px "Space Grotesk"; }
+  .trust { display: flex; justify-content: center; gap: 28px; margin-top: 22px; font-size: 13px; color: var(--ink2); }
+  .trust b { font-family: "Space Grotesk"; color: var(--ink); }
+
+  /* ===== DASHBOARD (dark) ===== */
+  .app-wrap { position: relative; z-index: 2; max-width: 1140px; margin: 46px auto 0; padding: 0 24px; }
+  .app { display: grid; grid-template-columns: 210px 1fr; background: var(--d-bg); color: var(--d-text); border-radius: 18px 18px 0 0;
+    border: 1px solid #262b22; box-shadow: 0 30px 80px rgba(20,30,10,.45); overflow: hidden; min-height: 760px; }
+  .side { background: #12140f; border-right: 1px solid var(--d-line); padding: 16px 12px; }
+  .side .logo { font-size: 16px; color: var(--d-text); margin-bottom: 18px; }
+  .side .logo i { width: 26px; height: 26px; background: var(--lime); } .side .logo i::after { border-color: #1a2200; }
+  .side h6 { margin: 16px 8px 6px; font: 600 10px Inter; letter-spacing: .1em; color: #5f6656; text-transform: uppercase; }
+  .side a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; color: var(--d-muted); font-size: 13px; text-decoration: none; }
+  .side a.on { background: var(--d-panel2); color: var(--d-text); }
+  .side a .ic { width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid currentColor; opacity: .8; }
+  .side .ws { background: var(--d-panel); border: 1px solid var(--d-line); border-radius: 9px; padding: 8px 10px; font-size: 12.5px; display: flex; justify-content: space-between; }
+  .main { padding: 0; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 13px 20px; border-bottom: 1px solid var(--d-line); font-size: 13px; color: var(--d-muted); }
+  .search { background: var(--d-panel); border: 1px solid var(--d-line); border-radius: 9px; padding: 7px 12px; width: 270px; font-size: 12.5px; }
+  .content { padding: 18px 20px; display: grid; gap: 14px; }
+  .greet { display: flex; justify-content: space-between; align-items: end; }
+  .greet h2 { margin: 0; font-size: 24px; } .greet p { margin: 2px 0 0; color: var(--d-muted); font-size: 12.5px; } .greet p b { color: var(--lime); }
+  .pill { background: var(--d-panel); border: 1px solid var(--d-line); border-radius: 9px; padding: 7px 12px; font-size: 12.5px; color: var(--d-text); }
+  .banner { display: flex; align-items: center; justify-content: space-between; background: var(--d-panel); border: 1px solid var(--d-line); border-radius: 12px; padding: 12px 14px; font-size: 13px; }
+  .banner .spark { width: 26px; height: 26px; border-radius: 8px; background: var(--lime); display: inline-grid; place-items: center; color: #1a2200; font-weight: 700; margin-right: 10px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--d-line); border-radius: 12px; background: var(--d-panel); }
+  .kpi { padding: 14px 16px; border-right: 1px solid var(--d-line); } .kpi:last-child { border-right: 0; }
+  .kpi small { color: var(--d-muted); font-size: 12px; } .kpi .num { font-size: 28px; margin-top: 4px; }
+  .kpi .sub { font-size: 11.5px; color: var(--green); } .kpi .sub.warn { color: var(--amber); }
+  .row2 { display: grid; grid-template-columns: 1.55fr 1fr; gap: 14px; }
+  .card { background: var(--d-panel); border: 1px solid var(--d-line); border-radius: 12px; padding: 14px 16px; }
+  .card h4 { margin: 0 0 2px; font: 600 14px "Space Grotesk"; display: flex; justify-content: space-between; align-items: center; }
+  .card .cap { color: var(--d-muted); font-size: 11.5px; margin-bottom: 10px; }
+  .gauge { display: flex; gap: 18px; align-items: center; }
+  .seg { display: inline-flex; background: #0f110e; border: 1px solid var(--d-line); border-radius: 8px; padding: 2px; font-size: 11px; }
+  .seg span { padding: 3px 9px; border-radius: 6px; color: var(--d-muted); } .seg span.on { background: #2b3125; color: var(--d-text); }
+  .wf { display: grid; gap: 9px; margin-top: 6px; }
+  .wf .r { display: grid; grid-template-columns: 130px 1fr 46px; gap: 10px; align-items: center; font-size: 12.5px; }
+  .wf .t { position: relative; height: 12px; } .wf .t::before { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: #3a4033; }
+  .wf .b { position: absolute; top: 0; height: 100%; border-radius: 4px; }
+  .b.p { left: 50%; background: linear-gradient(90deg, #8fb020, var(--lime)); } .b.n { right: 50%; background: linear-gradient(270deg, #7a2a2a, var(--red)); }
+  .v.p { color: var(--lime); text-align: right; } .v.n { color: var(--red); text-align: right; }
+  .ledger .it { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid #22271f; font-size: 12.5px; }
+  .ledger .it:last-child { border-bottom: 0; }
+  .ledger .it small { display: block; color: var(--d-muted); font-size: 11px; }
+  .dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid; }
+  .dot.ok { border-color: var(--green); } .dot.miss { border-color: var(--red); } .dot.info { border-color: var(--blue); } .dot.mm { border-color: var(--amber); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: #20251c; border: 1px solid #333a2c; }
+  .chip.ok { border-color: rgba(74,222,128,.45); } .chip.miss { border-color: rgba(248,113,113,.5); } .chip.pref { border-color: rgba(251,191,36,.5); }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 14px; }
+  .chat .m { font-size: 12.5px; padding: 8px 11px; border-radius: 10px; margin-bottom: 7px; max-width: 92%; }
+  .chat .u { background: #2b3324; margin-left: auto; } .chat .a { background: #1a1e17; border: 1px solid var(--d-line); }
+  .chat .in { display: flex; gap: 6px; margin-top: 6px; } .chat .in div { flex: 1; background: #0f110e; border: 1px solid var(--d-line); border-radius: 9px; padding: 8px 10px; color: var(--d-muted); font-size: 12px; }
+  .chat .in span { background: var(--lime); color: #1a2200; border-radius: 9px; padding: 8px 12px; font-weight: 700; }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 5px 10px; font-size: 12.5px; } .kv dt { color: var(--d-muted); } .kv dd { margin: 0; text-align: right; }
+
+  /* ===== SECTIONS (light) ===== */
+  section.s { max-width: 1140px; margin: 0 auto; padding: 70px 24px 0; }
+  .eyebrow { font: 600 12px Inter; letter-spacing: .12em; color: #6b7a1a; text-transform: uppercase; }
+  section.s h2 { font-size: 40px; letter-spacing: -.03em; margin: 8px 0 26px; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .step { background: #fff; border: 1px solid #e6e3da; border-radius: 16px; padding: 18px; }
+  .step .n { width: 30px; height: 30px; border-radius: 9px; background: var(--ink); color: var(--lime); display: grid; place-items: center; font: 700 14px "Space Grotesk"; }
+  .step h3 { margin: 12px 0 4px; font-size: 17px; } .step p { margin: 0; color: var(--muted); font-size: 13.5px; }
+  .feat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .f { background: #fff; border: 1px solid #e6e3da; border-radius: 16px; padding: 18px; position: relative; }
+  .f h3 { margin: 0 0 6px; font-size: 16.5px; } .f p { margin: 0; color: var(--muted); font-size: 13.5px; }
+  .f .mini { margin-top: 12px; background: var(--d-bg); border-radius: 10px; padding: 10px; color: var(--d-text); font-size: 11.5px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .st { background: var(--ink); color: #fff; border-radius: 16px; padding: 20px; }
+  .st .num { font-size: 38px; color: var(--lime); } .st p { margin: 4px 0 0; color: #b9bfb0; font-size: 13px; }
+  .rank table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .rank td, .rank th { padding: 8px 6px; border-bottom: 1px solid #22271f; text-align: left; } .rank th { color: var(--d-muted); font-weight: 500; }
+  .bar { height: 7px; border-radius: 7px; background: #262b21; overflow: hidden; } .bar i { display: block; height: 100%; background: linear-gradient(90deg, #8fb020, var(--lime)); }
+  footer { margin-top: 70px; background: var(--ink); color: #b9bfb0; padding: 36px 24px; }
+  footer .in { max-width: 1140px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+  .legend-box { max-width: 1140px; margin: 26px auto 0; padding: 0 24px; }
+  .legend-box div { background: #fff; border: 1.5px dashed #7a8f00; border-radius: 14px; padding: 14px 18px; font-size: 13.5px; }
+</style>
+</head>
+<body>
+
+<!-- ================= 1. LANDING HERO ================= -->
+<header class="hero">
+  <svg class="hills" viewBox="0 0 1440 500" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b7d18a"/><stop offset="1" stop-color="#7fa64a"/></linearGradient>
+      <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#93b860"/><stop offset="1" stop-color="#4f7a2a"/></linearGradient>
+      <linearGradient id="h3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f9a3e"/><stop offset="1" stop-color="#2f5418"/></linearGradient>
+    </defs>
+    <path d="M0 230 C 250 150, 470 200, 720 170 S 1200 120, 1440 190 V500 H0Z" fill="url(#h1)" opacity=".75"/>
+    <path d="M0 300 C 300 220, 520 300, 820 250 S 1250 230, 1440 290 V500 H0Z" fill="url(#h2)" opacity=".9"/>
+    <path d="M0 380 C 260 330, 600 400, 900 350 S 1300 340, 1440 380 V500 H0Z" fill="url(#h3)"/>
+  </svg>
+
+  <nav>
+    <div class="logo"><i></i>Profiloe</div>
+    <ul><li>How it works</li><li>Features</li><li>Results</li><li>Assistant</li><li>GitHub</li></ul>
+    <button class="btn-dark">Analyze a resume</button>
+  </nav>
+
+  <div class="hero-copy">
+    <h1>See every resume through<br/>a sharper lens</h1>
+    <p>Profiloe scores how well a candidate fits a job, shows the evidence behind every requirement, and explains its decision with a calibrated ML model, not keyword guessing.</p>
+    <div class="hero-cta"><button class="btn-lime">Try it with a resume →</button><button class="btn-ghost">See how it works</button></div>
+    <div class="trust"><span><b>0.47</b> macro-F1 on unseen jobs</span><span><b>7/7</b> unfamiliar roles ranked right</span><span><b>94</b> automated tests</span><span><b>No</b> paid APIs</span></div>
+  </div>
+
+  <!-- ================= 2. THE APP (dark dashboard) ================= -->
+  <div class="app-wrap">
+    <div class="note" style="left:24px; top:-78px;"><b>① App dashboard</b> embedded in the hero, like your reference. Scrolling down or clicking "Analyze" opens the full app.</div>
+    <div class="app">
+      <aside class="side">
+        <div class="logo"><i></i>Profiloe</div>
+        <div class="ws"><span>Job: Senior Java Developer</span><span>▾</span></div>
+        <h6>Workspace</h6>
+        <a class="on"><span class="ic"></span>Analyze</a>
+        <a><span class="ic"></span>Evidence ledger</a>
+        <a><span class="ic"></span>Ask Profiloe</a>
+        <a><span class="ic"></span>Rank candidates <span class="tag-new">NEW</span></a>
+        <a><span class="ic"></span>History <span class="tag-new">NEW</span></a>
+        <h6>Model</h6>
+        <a><span class="ic"></span>Model insights <span class="tag-new">NEW</span></a>
+        <a><span class="ic"></span>How it works</a>
+      </aside>
+
+      <div class="main">
+        <div class="topbar">
+          <span>Workspace / <b style="color:var(--d-text)">Analysis</b></span>
+          <span class="search">Search skills, requirements, resumes…  ⌘K</span>
+          <span style="display:flex;gap:8px"><span class="pill">⇪ Upload PDF</span><span class="pill" style="background:var(--lime);color:#1a2200;border:0;font-weight:600">＋ New analysis</span></span>
+        </div>
+
+        <div class="content">
+          <div class="greet">
+            <div><h2>Rohan Iyer → Senior Java Developer</h2><p>Analyzed in <b>0.9 s</b> · 9 requirements checked · model: calibrated Logistic Regression</p></div>
+            <div style="display:flex;gap:8px"><span class="pill">⤓ Download report <span class="tag-new">NEW</span></span><span class="pill">⇄ Compare</span></div>
+          </div>
+
+          <div class="banner"><span><span class="spark">✦</span><b>Strong match.</b> 8 of 9 mandatory skills are evidenced; only Kafka (nice-to-have) is missing.</span><span class="pill">Ask why →</span></div>
+
+          <div class="kpis">
+            <div class="kpi"><small>Matching score</small><div class="num">67<span style="font-size:15px;color:var(--d-muted)">/100</span></div><div class="sub">band 65–100 · strong fit signal</div></div>
+            <div class="kpi"><small>Suitability</small><div class="num" style="color:var(--lime)">Suitable</div><div class="sub">P = 0.49 · Partial 0.37</div></div>
+            <div class="kpi"><small>Confidence</small><div class="num">Medium</div><div class="sub warn">Partial or Suitable at 80%</div></div>
+            <div class="kpi"><small>Mandatory coverage</small><div class="num">8 / 9</div><div class="sub">experience ✓ · degree ✓</div></div>
+          </div>
+
+          <div class="row2">
+            <div class="card">
+              <h4>Why this score <span class="seg"><span class="on">Groups</span><span>Features</span></span></h4>
+              <div class="cap">Exact Shapley values from the model, compared with a typical pair (score 35)</div>
+              <div class="wf">
+                <div class="r"><span>Skills match</span><div class="t"><i class="b p" style="width:42%"></i></div><span class="v p">+13.2</span></div>
+                <div class="r"><span>Semantic relevance</span><div class="t"><i class="b p" style="width:37%"></i></div><span class="v p">+11.7</span></div>
+                <div class="r"><span>Field / context</span><div class="t"><i class="b p" style="width:20%"></i></div><span class="v p">+6.2</span></div>
+                <div class="r"><span>Education fit</span><div class="t"><i class="b p" style="width:3%"></i></div><span class="v p">+0.9</span></div>
+                <div class="r"><span>Experience fit</span><div class="t"><i class="b n" style="width:2%"></i></div><span class="v n">−0.4</span></div>
+              </div>
+              <div class="cap" style="margin-top:12px">▲ mandatory skills found 1.0 (typical 0.4) → +9.1 pts · ▲ same job family → +3.3 pts</div>
+            </div>
+            <div class="card ledger">
+              <h4>Requirement check <span class="pill" style="padding:2px 8px;font-size:11px">9 items</span></h4>
+              <div class="cap">Missing info ≠ mismatch: each requirement is checked separately</div>
+              <div class="it"><span>Java <small>“Senior Software Engineer… Java microservices”</small></span><span class="dot ok"></span></div>
+              <div class="it"><span>Spring Boot <small>exact match</small></span><span class="dot ok"></span></div>
+              <div class="it"><span>5+ years experience <small>6 years stated · met</small></span><span class="dot ok"></span></div>
+              <div class="it"><span>Bachelor's degree <small>B.Tech found · met</small></span><span class="dot ok"></span></div>
+              <div class="it"><span>Kafka (preferred) <small>not shown in resume</small></span><span class="dot miss"></span></div>
+            </div>
+          </div>
+
+          <div class="row3">
+            <div class="card">
+              <h4>Skills</h4><div class="cap">Matched · missing · nice-to-have</div>
+              <div class="chips"><span class="chip ok">Java</span><span class="chip ok">Spring</span><span class="chip ok">REST APIs</span><span class="chip ok">Microservices</span><span class="chip ok">PostgreSQL</span><span class="chip ok">Docker</span><span class="chip ok">Kubernetes</span><span class="chip ok">AWS</span><span class="chip pref">Kafka</span></div>
+            </div>
+            <div class="card">
+              <h4>Experience &amp; education</h4><div class="cap">From the evidence ledger</div>
+              <dl class="kv"><dt>Required</dt><dd>5+ yrs · bachelor</dd><dt>Candidate</dt><dd>6 yrs · bachelor</dd><dt>Source</dt><dd>stated in resume</dd><dt>Field</dt><dd>Software ✓ same</dd></dl>
+            </div>
+            <div class="card chat">
+              <h4>Ask Profiloe <span class="pill" style="padding:2px 8px;font-size:11px">grounded</span></h4><div class="cap">Answers only from this resume, job and prediction</div>
+              <div class="m u">Which skill should I learn first?</div>
+              <div class="m a"><b>Kafka</b>, the only gap. Re-running the model with it adds about +1.8 points.</div>
+              <div class="in"><div>Ask about this result…</div><span>➤</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= 3. HOW IT WORKS ================= -->
+<section class="s" style="position:relative">
+  <div class="note" style="right:20px; top:30px;"><b>② Landing sections</b> below the hero explain the project to CampusPe at a glance.</div>
+  <div class="eyebrow">How it works</div>
+  <h2>From two documents to an explained decision</h2>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><h3>Read</h3><p>PDF or text. Headings are un-glued, sections found, contact details redacted.</p></div>
+    <div class="step"><div class="n">2</div><h3>Extract</h3><p>143 skills + aliases, typo-tolerant matching, years, degree, mandatory vs preferred.</p></div>
+    <div class="step"><div class="n">3</div><h3>Check</h3><p>Every requirement becomes matched, not found, missing info, or a confirmed mismatch.</p></div>
+    <div class="step"><div class="n">4</div><h3>Decide &amp; explain</h3><p>A calibrated ML model scores the fit; exact Shapley values say why.</p></div>
+  </div>
+</section>
+
+<!-- ================= 4. FEATURES incl. NEW ================= -->
+<section class="s" style="position:relative">
+  <div class="eyebrow">Features</div>
+  <h2>Everything a screener needs, nothing invented</h2>
+  <div class="feat">
+    <div class="f"><h3>Explained score</h3><p>0–100 score, label, calibrated probabilities and a confidence level with an 80% guarantee.</p></div>
+    <div class="f"><h3>Evidence ledger</h3><p>Each requirement with the exact resume line behind it. Missing info is never called a mismatch.</p></div>
+    <div class="f"><h3>Ask Profiloe</h3><p>Grounded assistant: why this score, what to learn, interview questions, the job in plain words.</p></div>
+    <div class="f"><h3>Rank candidates <span class="tag-new">NEW</span></h3><p>Upload several resumes for one job and get a ranked shortlist.</p>
+      <div class="mini rank"><table><tr><th>#</th><th>Candidate</th><th>Score</th><th></th></tr>
+        <tr><td>1</td><td>Rohan Iyer</td><td>67</td><td style="width:40%"><div class="bar"><i style="width:67%"></i></div></td></tr>
+        <tr><td>2</td><td>Aarav Mehta</td><td>41</td><td><div class="bar"><i style="width:41%"></i></div></td></tr>
+        <tr><td>3</td><td>Kabir Shah</td><td>23</td><td><div class="bar"><i style="width:23%"></i></div></td></tr></table></div></div>
+    <div class="f"><h3>History <span class="tag-new">NEW</span></h3><p>Recent analyses saved in your browser so you can reopen and compare them. Nothing is stored on a server.</p></div>
+    <div class="f"><h3>Download report <span class="tag-new">NEW</span></h3><p>One-click PDF summary (score, evidence, explanation) to attach to an application or share.</p></div>
+  </div>
+</section>
+
+<!-- ================= 5. MODEL INSIGHTS / RESULTS ================= -->
+<section class="s" style="position:relative">
+  <div class="note" style="right:20px; top:20px;"><b>③ Model insights page <span class="tag-new">NEW</span></b>: honest numbers and charts from the project's own experiments.</div>
+  <div class="eyebrow">Results</div>
+  <h2>Measured honestly, on data it never saw</h2>
+  <div class="stats">
+    <div class="st"><div class="num">0.474</div><p>macro-F1 on unseen job descriptions (keyword baseline 0.38)</p></div>
+    <div class="st"><div class="num">0.455</div><p>on resumes <i>and</i> jobs it never saw</p></div>
+    <div class="st"><div class="num">83.9%</div><p>confidence-set coverage (80% target)</p></div>
+    <div class="st"><div class="num">0.2</div><p>max score change from changing only the candidate's name</p></div>
+  </div>
+</section>
+
+<div class="legend-box"><div>
+  <b>What's in this plan.</b> Same look as your reference (sky &amp; hills landing, dark dashboard, lime accents) under the Profiloe brand.
+  Everything works with the existing backend; <span class="tag-new">NEW</span> items add small backend pieces (a batch-ranking endpoint, a PDF report) and browser-only history.
+  The ML model, <code>predict()</code> and the 94 tests stay unchanged.
+</div></div>
+
+<footer><div class="in"><div class="logo" style="color:#fff"><i style="background:var(--lime)"></i>Profiloe</div><span>Built for the CampusPe AI/ML assignment · GitHub · Docs</span></div></footer>
+</body>
+</html>

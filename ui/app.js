@@ -1,249 +1,28 @@
-// TalentLens AI - front end. Only calls the API and renders predict() output; no scoring happens here.
-const $ = (s) => document.querySelector(s);
+// Profiloe front end. It only calls the API and renders predict() output; all scoring happens server side.
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const GROUP_LABELS = { skills: "Skills match", experience: "Experience fit", education: "Education fit",
-  semantic: "Semantic relevance", context: "Field / context", embedding_fit: "Overall meaning" };
-const STATUS_TEXT = { MATCHED: "MATCHED", NOT_FOUND: "NOT FOUND", MISSING_INFO: "MISSING INFO",
-  CONFIRMED_MISMATCH: "MISMATCH", NO_REQUIREMENT_STATED: "NOT REQUIRED" };
-let mode = "text";
-let file = null;
-let lastPair = null;   // {resume, job_description} used for the shown prediction -> the assistant answers about this pair
+const STATUS = { MATCHED: "MATCHED", NOT_FOUND: "NOT FOUND", MISSING_INFO: "MISSING INFO", CONFIRMED_MISMATCH: "MISMATCH", NO_REQUIREMENT_STATED: "NOT REQUIRED" };
+const GROUPS = { skills: "Skills match", experience: "Experience fit", education: "Education fit", semantic: "Semantic relevance", context: "Field / context", embedding_fit: "Overall meaning" };
+const HKEY = "profiloe.history.v1";
+const state = { pair: null, result: null, demo: false, mode: "text", file: null, rfiles: [], ledgerFilter: "ALL", wfMode: "groups", ready: false };
 
-/* ---------------- health + examples ---------------- */
-async function pollHealth() {
-  try {
-    const h = await (await fetch("/api/health")).json();
-    if (h.model_ready) {
-      $("#status").classList.add("ready");
-      $("#status-text").textContent = `Model ready · ${h.model}`;
-      return;
-    }
-    $("#status-text").textContent = "Loading model…";
-  } catch { $("#status-text").textContent = "API offline"; }
-  setTimeout(pollHealth, 1500);
+async function postJSON(url, body) {
+  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  return r.json();
 }
-
-async function loadExamples() {
-  try {
-    const ex = await (await fetch("/api/examples")).json();
-    const box = $("#example-chips");
-    const keys = Object.keys(ex);
-    keys.forEach((k, i) => {
-      const b = document.createElement("button");
-      b.className = "ex-chip"; b.type = "button";
-      b.textContent = k.replace(/_/g, " ");
-      b.onclick = () => {
-        setMode("text");
-        $("#resume-text").value = ex[k].resume;
-        $("#jd-text").value = ex[k].job_description;
-      };
-      box.appendChild(b);
-    });
-    // a deliberately mismatched pair, to show the other end of the scale
-    if (keys.includes("chef") && keys.includes("data_analyst")) {
-      const b = document.createElement("button");
-      b.className = "ex-chip"; b.type = "button"; b.textContent = "mismatch: chef → data analyst";
-      b.onclick = () => { setMode("text"); $("#resume-text").value = ex.chef.resume; $("#jd-text").value = ex.data_analyst.job_description; };
-      box.appendChild(b);
-    }
-  } catch { /* examples are optional */ }
+function guessName(resume, fallback = "Candidate") {
+  const line = (resume || "").split("\n").map((l) => l.trim()).find(Boolean) || "";
+  return /^([A-Z][a-zA-Z.'-]*)(\s[A-Z][a-zA-Z.'-]*){0,3}$/.test(line) ? line : fallback;
 }
-
-/* ---------------- input mode ---------------- */
-function setMode(m) {
-  mode = m;
-  document.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === m));
-  $("#resume-text").classList.toggle("hidden", m !== "text");
-  $("#dropzone").classList.toggle("hidden", m !== "pdf");
-}
-document.querySelectorAll(".seg-btn").forEach((b) => (b.onclick = () => setMode(b.dataset.mode)));
-const dz = $("#dropzone");
-function setFile(f) {
-  file = f;
-  $("#file-name").textContent = f ? `${f.name} · ${(f.size / 1024).toFixed(0)} KB` : "PDF or .txt, up to 5 MB";
-  dz.classList.toggle("has-file", !!f);
-}
-$("#resume-file").onchange = (e) => setFile(e.target.files[0] || null);
-["dragenter", "dragover"].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add("drag"); }));
-["dragleave", "drop"].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove("drag"); }));
-dz.addEventListener("drop", (e) => setFile(e.dataTransfer.files[0] || null));
-
-/* ---------------- analyze ---------------- */
-let stepTimer = null;
-function runSteps() {
-  const items = [...document.querySelectorAll("#steps li")];
-  $("#steps").classList.remove("hidden");
-  items.forEach((li) => li.classList.remove("active", "done"));
-  let i = 0;
-  items[0].classList.add("active");
-  stepTimer = setInterval(() => {
-    if (i < items.length - 1) { items[i].classList.replace("active", "done"); i++; items[i].classList.add("active"); }
-  }, 420);
-}
-function stopSteps() {
-  clearInterval(stepTimer);
-  document.querySelectorAll("#steps li").forEach((li) => { li.classList.remove("active"); li.classList.add("done"); });
-  setTimeout(() => $("#steps").classList.add("hidden"), 900);
-}
-
-$("#analyze").onclick = async () => {
-  const jd = $("#jd-text").value;
-  const btn = $("#analyze");
-  btn.disabled = true; btn.classList.add("loading"); btn.querySelector(".btn-label").textContent = "Analyzing…";
-  runSteps();
-  try {
-    let res;
-    if (mode === "pdf") {
-      if (!file) throw new Error("Choose a PDF (or .txt) resume first.");
-      const fd = new FormData(); fd.append("file", file); fd.append("job_description", jd);
-      res = await fetch("/api/predict_file", { method: "POST", body: fd });
-    } else {
-      res = await fetch("/api/predict", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ resume: $("#resume-text").value, job_description: jd }) });
-    }
-    const data = await res.json();
-    if (!res.ok && !data.status) throw new Error(data.detail || `Request failed (${res.status})`);
-    lastPair = data.status === "ok"
-      ? { resume: mode === "pdf" ? data.resume_text : $("#resume-text").value, job_description: jd } : null;
-    render(data);
-    resetChat();
-  } catch (e) {
-    render({ status: "error", error: { code: "CLIENT", message: e.message } });
-  } finally {
-    stopSteps();
-    btn.disabled = false; btn.classList.remove("loading"); btn.querySelector(".btn-label").textContent = "Analyze match";
-  }
-};
-
-/* ---------------- render ---------------- */
-function reveal() {
-  document.querySelectorAll("#results .reveal").forEach((el, i) => {
-    el.classList.remove("in");
-    setTimeout(() => el.classList.add("in"), 80 + i * 110);
-  });
-}
-
-function countUp(el, to, ms = 1400) {
+function countUp(el, to, ms = 1300) {
   const t0 = performance.now();
-  const step = (t) => {
-    const p = Math.min(1, (t - t0) / ms);
-    el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
-    if (p < 1) requestAnimationFrame(step);
-  };
+  const step = (t) => { const p = Math.min(1, (t - t0) / ms); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
-  // browsers pause requestAnimationFrame in background tabs: always land on the true value
-  setTimeout(() => { el.textContent = Math.round(to); }, ms + 150);
+  setTimeout(() => { el.textContent = Math.round(to); }, ms + 150); // background tabs pause rAF: always land on the true value
 }
-
-function render(d) {
-  const results = $("#results");
-  results.classList.remove("hidden");
-  $("#warnings").innerHTML = (d.warnings || []).map((w, i) =>
-    `<div class="warn-item" style="animation-delay:${i * 80}ms">⚠ ${esc(w.message)}</div>`).join("");
-
-  if (d.status !== "ok") {
-    $("#ok-results").classList.add("hidden");
-    $("#error-box").classList.remove("hidden");
-    $("#error-box").innerHTML = `<h3>Can't score this input</h3><p>${esc(d.error?.message)}</p><p class="muted small">code: ${esc(d.error?.code)}</p>`;
-    results.scrollIntoView({ behavior: "smooth", block: "start" });
-    return;
-  }
-  $("#error-box").classList.add("hidden");
-  $("#ok-results").classList.remove("hidden");
-  reveal();
-
-  // gauge + score
-  const arc = $("#g-arc");
-  arc.style.transition = "none"; arc.style.strokeDashoffset = 578;
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    arc.style.transition = ""; arc.style.strokeDashoffset = 578 * (1 - d.matching_score / 100);
-  }));
-  countUp($("#score"), d.matching_score);
-
-  const pill = $("#label-pill");
-  pill.textContent = d.suitability;
-  pill.className = "label-pill " + d.suitability.split(" ")[0];
-  pill.style.animation = "none"; void pill.offsetWidth; pill.style.animation = "";
-
-  const b = d.score_band || {};
-  $("#band").textContent = b.range ? `Band ${b.range} (${b.meaning}). On unseen jobs, pairs in this band were ` +
-    Object.entries(b.observed_label_mix_on_unseen_jds).map(([k, v]) => `${Math.round(v * 100)}% ${k}`).join(", ") + "." : "";
-
-  const c = d.confidence;
-  $("#confidence").innerHTML = `<span class="conf-badge ${c.level}">${c.level} confidence</span>
-    <span class="muted">plausible at ${Math.round(c.set_coverage_target * 100)}%: <b>${c.prediction_set.map(esc).join(" / ")}</b></span>`;
-
-  const colors = { Unsuitable: "var(--red)", "Partially Suitable": "var(--amber)", Suitable: "var(--green)" };
-  $("#probs").innerHTML = Object.entries(d.probabilities).map(([k, v]) =>
-    `<div class="prob-row"><span>${k}</span><div class="bar"><i data-w="${v * 100}" style="background:${colors[k]}"></i></div><span>${Math.round(v * 100)}%</span></div>`).join("");
-  setTimeout(() => document.querySelectorAll("#probs .bar > i").forEach((i) => (i.style.width = i.dataset.w + "%")), 250);
-
-  // why this score
-  const att = d.explanation.model_attribution;
-  $("#narrative").textContent = att.narrative;
-  const contrib = Object.entries(att.group_contributions).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
-  const maxAbs = Math.max(5, ...contrib.map(([, v]) => Math.abs(v)));
-  $("#waterfall").innerHTML = contrib.map(([g, v]) => {
-    const cls = v >= 0 ? "pos" : "neg";
-    return `<div class="wf-row"><span>${GROUP_LABELS[g] || g}</span>
-      <div class="wf-track"><div class="wf-bar ${cls}" data-w="${(Math.abs(v) / maxAbs) * 50}"></div></div>
-      <span class="wf-val ${cls}">${v >= 0 ? "+" : ""}${v.toFixed(1)}</span></div>`;
-  }).join("");
-  setTimeout(() => document.querySelectorAll(".wf-bar").forEach((el) => (el.style.width = el.dataset.w + "%")), 400);
-  $("#drivers").innerHTML = (att.top_feature_effects || []).slice(0, 4).map((f) =>
-    `<div>${f.effect_on_score >= 0 ? "▲" : "▼"} <b>${esc(f.label)}</b>: ${f.value ?? "n/a"} (typical ${f.typical_value ?? "n/a"}) → ${f.effect_on_score >= 0 ? "+" : ""}${f.effect_on_score} pts</div>`).join("");
-
-  // skills
-  const chips = (arr, cls, el) => {
-    $(el).innerHTML = arr.length ? arr.map((m, i) =>
-      `<span class="chip ${cls}" style="animation-delay:${300 + i * 60}ms" title="${esc(m.evidence_in_resume || m.job_description_context || "")}">${esc(m.requirement)}${m.match_method === "semantic" && m.status === "MATCHED" ? ' <span class="tag">≈ semantic</span>' : ""}</span>`).join("")
-      : `<span class="empty">none</span>`;
-  };
-  chips(d.matched_skills, "ok", "#matched");
-  chips(d.missing_mandatory_requirements.filter((m) => m.type === "skill" || m.type === "unfamiliar"), "bad", "#missing-mand");
-  chips(d.missing_preferred_skills, "warn", "#missing-pref");
-
-  // mini cards
-  const e = d.experience_assessment, q = d.qualification_assessment, x = d.contextual_relevance;
-  $("#exp-card").innerHTML = `<h3>Experience <span class="st ${e.status}">${STATUS_TEXT[e.status] || e.status}</span></h3>
-    <dl class="kv"><dt>Required</dt><dd>${e.required_years != null ? e.required_years + "+ yrs" : "not stated"}</dd>
-    <dt>Candidate</dt><dd>${e.candidate_years != null ? e.candidate_years + " yrs" : "not found"}</dd>
-    <dt>Source</dt><dd>${esc(e.source || "–")}</dd></dl>
-    <p class="muted small">${esc(e.note || e.detail || "")}</p>`;
-  $("#edu-card").innerHTML = `<h3>Education <span class="st ${q.status}">${STATUS_TEXT[q.status] || q.status}</span></h3>
-    <dl class="kv"><dt>Required</dt><dd>${esc(q.required_level || "not stated")}</dd>
-    <dt>Candidate</dt><dd>${esc(q.candidate_level || "not found")}</dd></dl>
-    <p class="muted small">${esc(q.detail)}</p>`;
-  const pct = (v) => (v == null ? 0 : Math.max(0, Math.min(100, v * 100)));
-  $("#ctx-card").innerHTML = `<h3>Context</h3>
-    <div class="meter">
-      ${[["Profile ↔ role meaning", x.semantic_similarity_profile], ["Requirement coverage", x.requirement_coverage_mean], ["Keyword overlap", x.keyword_similarity_tfidf]]
-        .map(([k, v]) => `<div class="row"><span>${k}</span><span>${v != null ? v.toFixed(2) : "–"}</span></div><div class="bar"><i data-w="${pct(v)}"></i></div>`).join("")}
-    </div>
-    <p class="muted small">Resume: ${esc(x.resume_job_family)} · Job: ${esc(x.job_family)} ${x.same_job_family ? "✓ same field" : "· different field"}</p>`;
-  setTimeout(() => document.querySelectorAll("#ctx-card .bar > i").forEach((i) => (i.style.width = i.dataset.w + "%")), 500);
-
-  // ledger: every requirement
-  const rows = [...d.matched_skills, ...d.missing_mandatory_requirements, ...d.missing_preferred_skills];
-  const seen = new Set();
-  const uniq = rows.filter((r) => { const k = r.requirement + r.importance; if (seen.has(k)) return false; seen.add(k); return true; });
-  $("#ledger").innerHTML = uniq.map((r, i) => `
-    <div class="l-row" style="animation-delay:${200 + i * 55}ms">
-      <div class="l-req">${esc(r.requirement)}<small>${r.importance} · ${r.type}</small></div>
-      <div><span class="st ${r.status}">${STATUS_TEXT[r.status] || r.status}</span></div>
-      <div class="l-ev">${r.evidence_in_resume ? "“" + esc(r.evidence_in_resume) + "”" : '<span class="muted">no evidence in resume</span>'}
-        <small>${r.match_method}${r.similarity != null ? " · similarity " + r.similarity : ""}${r.job_description_context ? " · JD: " + esc(r.job_description_context) : ""}</small></div>
-    </div>`).join("") || `<span class="empty">No requirements extracted from the job description.</span>`;
-
-  $("#raw").textContent = JSON.stringify(d, null, 2);
-  setTimeout(() => results.scrollIntoView({ behavior: "smooth", block: "start" }), 150);
-}
-
-/* ---------------- assistant (Module 8) ---------------- */
 function md(text) {
-  // tiny, safe markdown: escape first, then **bold**, "- " bullets and "1. " numbered lines
-  const lines = esc(text).split("\n");
-  let html = "", list = null;
+  const lines = esc(text).split("\n"); let html = "", list = null;
   const close = () => { if (list) { html += `</${list}>`; list = null; } };
   for (const raw of lines) {
     const l = raw.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
@@ -251,58 +30,375 @@ function md(text) {
     else if (/^\d+\. /.test(l)) { if (list !== "ol") { close(); html += "<ol>"; list = "ol"; } html += `<li>${l.replace(/^\d+\. /, "")}</li>`; }
     else { close(); html += `<div>${l}</div>`; }
   }
-  close();
-  return html;
+  close(); return html;
 }
 
-function addMsg(who, html) {
-  const el = document.createElement("div");
-  el.className = `msg ${who}`;
-  el.innerHTML = html;
-  $("#chat-log").appendChild(el);
-  $("#chat-log").scrollTop = $("#chat-log").scrollHeight;
-  return el;
+/* ---------------- views ---------------- */
+const VIEW_NAMES = { analyze: "Analyze", ledger: "Evidence ledger", ask: "Ask Profiloe", rank: "Rank candidates", history: "History", insights: "Model insights" };
+function setView(v, scroll = false) {
+  $$("[data-pane]").forEach((p) => p.classList.toggle("hidden", p.dataset.pane !== v));
+  $$(".navbtn[data-view]").forEach((b) => b.classList.toggle("on", b.dataset.view === v));
+  $("#crumb").textContent = VIEW_NAMES[v] || v;
+  if (v === "history") renderHistory();
+  if (v === "insights") loadInsights();
+  if (v === "ask" && !$("#chat").children.length) greetChat();
+  if (scroll) $("#app").scrollIntoView({ behavior: "smooth", block: "start" });
 }
+$$(".navbtn[data-view]").forEach((b) => (b.onclick = () => setView(b.dataset.view)));
+$$("[data-go]").forEach((a) => a.addEventListener("click", () => setView(a.dataset.go)));
+document.addEventListener("click", (e) => {
+  const link = e.target.closest("[data-view-link]"); if (link) setView(link.dataset.viewLink);
+  const q = e.target.closest("[data-ask]"); if (q) { setView("ask"); askQuestion(q.dataset.ask); }
+});
+$("#newbtn").onclick = () => {
+  setView("analyze"); $("#inputcard").classList.remove("hidden");
+  $("#inputcard").scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => $("#resume").focus(), 400);
+};
 
-async function askQuestion(q) {
-  if (!q.trim() || !lastPair) return;
-  addMsg("user", esc(q));
-  const typing = addMsg("bot", '<span class="typing"><i></i><i></i><i></i></span>');
+/* ---------------- health, insights, examples ---------------- */
+async function pollHealth() {
   try {
-    const r = await (await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...lastPair, question: q }) })).json();
-    typing.innerHTML = md(r.answer || "No answer.") +
-      (r.intent ? `<span class="meta">understood as: ${esc(r.intent.replace(/_/g, " "))} · grounded in ${esc(r.grounded_in || "")}</span>` : "");
-  } catch (e) {
-    typing.innerHTML = "Sorry, the assistant is unavailable right now.";
-  }
+    const h = await (await fetch("/api/health")).json();
+    if (h.model_ready) {
+      state.ready = true; $("#sdot").classList.add("ok"); $("#stext").textContent = "Model ready";
+      if (!state.result) runDemo();
+      return;
+    }
+  } catch { $("#stext").textContent = "API offline"; }
+  setTimeout(pollHealth, 1500);
 }
-
-function resetChat() {
-  $("#chat-log").innerHTML = "";
-  if (lastPair) addMsg("bot", "Ask me anything about this result. I only use this resume, this job description and the model's prediction, and I'll say when something isn't stated.");
+let insightsCache = null;
+async function getInsights() {
+  if (!insightsCache) insightsCache = await (await fetch("/api/insights")).json();
+  return insightsCache;
 }
-
-async function loadSuggestions() {
+async function fillNumbers() {
   try {
-    const qs = await (await fetch("/api/assistant/suggestions")).json();
-    $("#chat-suggestions").innerHTML = "";
-    qs.forEach((q) => {
-      const b = document.createElement("button");
-      b.className = "ex-chip"; b.type = "button"; b.textContent = q;
-      b.onclick = () => askQuestion(q);
-      $("#chat-suggestions").appendChild(b);
-    });
+    const i = await getInsights();
+    const set = (k, v) => $$(`[data-k="${k}"]`).forEach((el) => (el.textContent = v));
+    set("test", i.test.macro_f1?.toFixed(2)); set("strict", i.strict.macro_f1?.toFixed(3));
+    set("kw", i.keyword_baseline_macro_f1?.toFixed(2)); set("cov", `${(i.conformal.coverage_test * 100).toFixed(1)}%`);
+    set("name", i.name_change_max_delta ?? "–");
+    set("rank", i.ranking_challenge.row_top1 != null ? `${Math.round(i.ranking_challenge.row_top1 * 7)}/7` : "–");
+    set("lat", i.latency_median_ms ? `~${(i.latency_median_ms / 1000).toFixed(1)} s` : "–");
+  } catch { /* numbers are decoration; the app works without them */ }
+}
+async function loadExamples() {
+  try {
+    const ex = await (await fetch("/api/examples")).json();
+    state.examples = ex;
+    const add = (label, r, j) => {
+      const b = document.createElement("button"); b.className = "ex"; b.type = "button"; b.textContent = label;
+      b.onclick = () => { setMode("text"); $("#resume").value = r; $("#jd").value = j; };
+      $("#examples").appendChild(b);
+    };
+    ["java_developer", "data_analyst", "nurse"].forEach((k) => ex[k] && add(k.replace("_", " "), ex[k].resume, ex[k].job_description));
+    if (ex.chef && ex.data_analyst) add("mismatch", ex.chef.resume, ex.data_analyst.job_description);
+    if (ex.data_analyst) add("skill list", ex.data_analyst.resume, "data anyasis, machine learning, sql, ai");
   } catch { /* optional */ }
 }
+async function runDemo() {
+  if (!state.examples) { setTimeout(runDemo, 500); return; }
+  const e = state.examples.java_developer; if (!e) return;
+  const r = await postJSON("/api/predict", { resume: e.resume, job_description: e.job_description });
+  if (state.result) return; // the user started their own analysis meanwhile
+  state.demo = true; state.pair = { resume: e.resume, job_description: e.job_description };
+  render(r);
+}
 
-$("#chat-form").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const q = $("#chat-input").value;
-  $("#chat-input").value = "";
-  askQuestion(q);
+/* ---------------- input ---------------- */
+function setMode(m) {
+  state.mode = m;
+  $$(".seg [data-mode]").forEach((b) => b.classList.toggle("on", b.dataset.mode === m));
+  $("#resume").classList.toggle("hidden", m !== "text"); $("#drop").classList.toggle("hidden", m !== "pdf");
+}
+$$(".seg [data-mode]").forEach((b) => (b.onclick = () => setMode(b.dataset.mode)));
+function wireDrop(zone, input, onFiles) {
+  input.onchange = (e) => onFiles([...e.target.files]);
+  ["dragenter", "dragover"].forEach((ev) => zone.addEventListener(ev, (e) => { e.preventDefault(); zone.classList.add("drag"); }));
+  ["dragleave", "drop"].forEach((ev) => zone.addEventListener(ev, (e) => { e.preventDefault(); zone.classList.remove("drag"); }));
+  zone.addEventListener("drop", (e) => onFiles([...e.dataTransfer.files]));
+}
+wireDrop($("#drop"), $("#file"), (fs) => {
+  state.file = fs[0] || null;
+  $("#fname").textContent = state.file ? `${state.file.name} · ${(state.file.size / 1024).toFixed(0)} KB` : "PDF or .txt, up to 5 MB";
+  $("#drop").classList.toggle("has", !!state.file);
 });
 
-pollHealth();
-loadExamples();
-loadSuggestions();
+let stepTimer = null;
+function steps(on) {
+  const items = $$("#steps span"); clearInterval(stepTimer);
+  if (!on) { items.forEach((s) => { s.classList.remove("on"); s.classList.add("done"); }); setTimeout(() => items.forEach((s) => s.classList.remove("done")), 1500); return; }
+  items.forEach((s) => s.classList.remove("on", "done")); let i = 0; items[0].classList.add("on");
+  stepTimer = setInterval(() => { if (i < items.length - 1) { items[i].classList.replace("on", "done"); items[++i].classList.add("on"); } }, 380);
+}
+$("#run").onclick = async () => {
+  const jd = $("#jd").value, btn = $("#run");
+  btn.disabled = true; btn.classList.add("loading"); btn.textContent = "Analyzing…"; steps(true);
+  try {
+    let data, resumeText;
+    if (state.mode === "pdf") {
+      if (!state.file) throw new Error("Choose a PDF (or .txt) resume first.");
+      const fd = new FormData(); fd.append("file", state.file); fd.append("job_description", jd);
+      data = await (await fetch("/api/predict_file", { method: "POST", body: fd })).json();
+      resumeText = data.resume_text;
+    } else {
+      resumeText = $("#resume").value;
+      data = await postJSON("/api/predict", { resume: resumeText, job_description: jd });
+    }
+    state.demo = false; state.pair = data.status === "ok" ? { resume: resumeText, job_description: jd } : null;
+    render(data);
+    if (data.status === "ok") saveHistory(data);
+  } catch (e) {
+    render({ status: "error", error: { code: "CLIENT", message: e.message } });
+  } finally { steps(false); btn.disabled = false; btn.classList.remove("loading"); btn.textContent = "Analyze match"; }
+};
+
+/* ---------------- render one prediction ---------------- */
+function mandatoryCoverage(d) {
+  const mand = [...d.matched_skills.filter((m) => m.importance === "mandatory"),
+                ...d.missing_mandatory_requirements.filter((m) => m.type === "skill" || m.type === "unfamiliar")];
+  return { got: d.matched_skills.filter((m) => m.importance === "mandatory").length, total: mand.length };
+}
+function allRequirements(d) {
+  const rows = [...d.matched_skills, ...d.missing_mandatory_requirements, ...d.missing_preferred_skills];
+  const seen = new Set();
+  return rows.filter((r) => { const k = r.requirement + "|" + r.importance; if (seen.has(k)) return false; seen.add(k); return true; });
+}
+function evidenceText(r) {
+  if (r.status === "MATCHED") return r.evidence_in_resume ? `“${esc(r.evidence_in_resume)}”` : "matched";
+  if (r.status === "NOT_FOUND") return "not shown in the resume";
+  return esc(r.evidence_in_resume || "");
+}
+
+function render(d) {
+  state.result = d;
+  $("#warnings").innerHTML = (d.warnings || []).map((w) => `<div class="warn">⚠ ${esc(w.message)}</div>`).join("");
+  if (d.status !== "ok") {
+    $("#result").classList.add("hidden"); $("#errorbox").classList.remove("hidden");
+    $("#errorbox").innerHTML = `<h4>Can't score this input</h4><p style="margin:6px 0">${esc(d.error?.message)}</p><div class="cap">code: ${esc(d.error?.code)}</div>`;
+    return;
+  }
+  $("#errorbox").classList.add("hidden"); $("#result").classList.remove("hidden");
+  const cand = guessName(state.pair?.resume), job = d.meta.job_title_guess || "this job";
+  $("#jobbox").innerHTML = `<small>Current job</small><span>${esc(job)}</span>`;
+  $("#title").innerHTML = `${esc(cand)} → ${esc(job)}${state.demo ? '<span class="demo-tag">DEMO</span>' : ""}`;
+  const nreq = allRequirements(d).length + (d.experience_assessment.status !== "NO_REQUIREMENT_STATED" ? 1 : 0) + (d.qualification_assessment.status !== "NO_REQUIREMENT_STATED" ? 1 : 0);
+  $("#meta").innerHTML = `Analyzed in <b>${(d.meta.latency_ms / 1000).toFixed(1)} s</b> · ${nreq} requirements checked · ${esc(d.meta.model)}`;
+
+  // banner
+  const cov = mandatoryCoverage(d);
+  const missM = d.missing_mandatory_requirements.filter((m) => m.type === "skill" || m.type === "unfamiliar").map((m) => m.requirement);
+  const missP = d.missing_preferred_skills.map((m) => m.requirement);
+  const lab = d.suitability;
+  const lead = lab === "Suitable" ? "Strong match." : lab === "Partially Suitable" ? "Partial match." : "Weak match.";
+  const gaps = missM.length ? `missing mandatory: ${missM.slice(0, 3).join(", ")}${missM.length > 3 ? "…" : ""}` : missP.length ? `only nice-to-have gaps: ${missP.slice(0, 3).join(", ")}` : "no skill gaps found";
+  $("#banner").className = "banner " + (lab === "Suitable" ? "" : lab === "Unsuitable" ? "bad" : "mid");
+  $("#btext").innerHTML = `<b>${lead}</b>&nbsp;${cov.total ? `${cov.got} of ${cov.total} mandatory skills evidenced; ` : ""}${esc(gaps)}.`;
+
+  // KPIs
+  countUp($("#k-score"), d.matching_score);
+  const meter = $("#k-meter"); meter.style.width = "0"; requestAnimationFrame(() => setTimeout(() => (meter.style.width = d.matching_score + "%"), 60));
+  $("#k-band").textContent = d.score_band.range ? `band ${d.score_band.range} · ${d.score_band.meaning}` : "";
+  const L = $("#k-label"); L.textContent = lab; L.className = "num lab-" + lab.split(" ")[0];
+  const p = d.probabilities;
+  $("#k-prob").textContent = `P(Suitable) ${p.Suitable.toFixed(2)} · Partial ${p["Partially Suitable"].toFixed(2)}`;
+  $("#k-conf").textContent = d.confidence.level[0].toUpperCase() + d.confidence.level.slice(1);
+  const ks = $("#k-set"); ks.textContent = `${d.confidence.prediction_set.join(" or ")} at ${Math.round(d.confidence.set_coverage_target * 100)}%`;
+  ks.className = "sub " + (d.confidence.level === "high" ? "" : d.confidence.level === "low" ? "bad" : "warn");
+  $("#k-cov").innerHTML = cov.total ? `${cov.got}<span> / ${cov.total}</span>` : "–";
+  const e = d.experience_assessment, q = d.qualification_assessment;
+  const mark = (s) => (s === "MATCHED" ? "✓" : s === "NO_REQUIREMENT_STATED" ? "–" : "✗");
+  $("#k-covsub").textContent = `experience ${mark(e.status)} · degree ${mark(q.status)}`;
+
+  renderWaterfall();
+  // requirement check (short list)
+  const short = [...allRequirements(d).filter((r) => r.importance === "mandatory"), ...allRequirements(d).filter((r) => r.importance !== "mandatory")]
+    .filter((r) => r.type === "skill" || r.type === "unfamiliar").slice(0, 5);
+  const extra = [e.status !== "NO_REQUIREMENT_STATED" ? { requirement: `${e.required_years}+ years experience`, status: e.status, ev: e.detail } : null,
+                 q.status !== "NO_REQUIREMENT_STATED" ? { requirement: `${q.required_level} degree`, status: q.status, ev: q.detail } : null].filter(Boolean);
+  $("#reqs").innerHTML = [...short.map((r) => ({ requirement: r.requirement, status: r.status, ev: evidenceText(r), imp: r.importance })), ...extra.map((x) => ({ ...x, ev: esc(x.ev) }))]
+    .map((r, i) => `<div class="li" data-s="${esc(r.requirement.toLowerCase())}" style="animation-delay:${150 + i * 70}ms"><span>${esc(r.requirement)}${r.imp === "preferred" ? ' <span class="muted">(preferred)</span>' : ""}<small>${r.ev}</small></span><span class="ring ${r.status}" title="${STATUS[r.status]}"></span></div>`).join("");
+  $("#reqcount").textContent = `${allRequirements(d).length + extra.length} items`;
+
+  // skills
+  const chip = (t, cls, i, tag = "") => `<span class="chip ${cls}" data-s="${esc(t.toLowerCase())}" style="animation-delay:${200 + i * 45}ms">${esc(t)}${tag}</span>`;
+  let i = 0;
+  $("#skills").innerHTML = [
+    ...d.matched_skills.map((m) => chip(m.requirement, "ok", i++, m.match_method === "semantic" ? ' <span class="tag">≈</span>' : "")),
+    ...missM.map((s) => chip(s, "miss", i++)), ...missP.map((s) => chip(s, "pref", i++)),
+  ].join("") || '<span class="muted">No skills extracted from the job description.</span>';
+  const yrs = (v) => (v == null ? "not stated" : `${v} yrs`);
+  $("#expedu").innerHTML = `<dt>Required</dt><dd>${yrs(e.required_years)} · ${esc(q.required_level || "no degree stated")}</dd>
+    <dt>Candidate</dt><dd>${e.candidate_years == null ? "not found" : e.candidate_years + " yrs"} · ${esc(q.candidate_level || "not found")}</dd>
+    <dt>Experience</dt><dd><span class="st ${e.status}">${STATUS[e.status]}</span></dd><dt>Education</dt><dd><span class="st ${q.status}">${STATUS[q.status]}</span></dd>
+    <dt>Field</dt><dd>${esc(d.contextual_relevance.resume_job_family)} ${d.contextual_relevance.same_job_family ? "✓ same" : "≠ " + esc(d.contextual_relevance.job_family)}</dd>`;
+  $("#quickq").innerHTML = ["Why did I receive this matching score?", "Which skills should I learn first?", "What interview questions might this job involve?"]
+    .map((q) => `<button class="ex" data-ask="${esc(q)}">${esc(q)}</button>`).join("");
+
+  renderLedger();
+  $("#c-ledger").textContent = allRequirements(d).length + extra.length;
+  $("#chat").innerHTML = "";
+  applySearch();
+}
+
+function renderWaterfall() {
+  const d = state.result; if (!d || d.status !== "ok") return;
+  const att = d.explanation.model_attribution;
+  let rows;
+  if (state.wfMode === "groups") {
+    rows = Object.entries(att.group_contributions).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).map(([g, v]) => [GROUPS[g] || g, v]);
+    $("#wfcap").textContent = `Exact Shapley values from the model, compared with a typical pair (score ${att.typical_pair_score})`;
+    $("#narr").textContent = "";
+  } else {
+    rows = att.top_feature_effects.map((f) => [f.label, f.effect_on_score]);
+    $("#wfcap").textContent = "Single features: score change if this feature were typical";
+    $("#narr").textContent = "";
+  }
+  const max = Math.max(5, ...rows.map(([, v]) => Math.abs(v)));
+  $("#wf").innerHTML = rows.map(([k, v]) => `<div class="r"><span>${esc(k)}</span><div class="t"><i class="b ${v >= 0 ? "p" : "n"}" data-w="${(Math.abs(v) / max) * 50}"></i></div><span class="v ${v >= 0 ? "p" : "n"}">${v >= 0 ? "+" : ""}${v.toFixed(1)}</span></div>`).join("");
+  setTimeout(() => $$("#wf .b").forEach((b) => (b.style.width = b.dataset.w + "%")), 120);
+}
+$$("#wfmode button").forEach((b) => (b.onclick = () => { $$("#wfmode button").forEach((x) => x.classList.toggle("on", x === b)); state.wfMode = b.dataset.m; renderWaterfall(); }));
+
+/* ---------------- ledger view ---------------- */
+function renderLedger() {
+  const d = state.result; if (!d || d.status !== "ok") return;
+  const e = d.experience_assessment, q = d.qualification_assessment;
+  const rows = [...allRequirements(d).map((r) => ({ req: r.requirement, type: r.type, imp: r.importance, status: r.status, ev: evidenceText(r), method: r.match_method, sim: r.similarity, jd: r.job_description_context }))];
+  if (e.status !== "NO_REQUIREMENT_STATED") rows.push({ req: `${e.required_years}+ years of experience`, type: "experience", imp: "mandatory", status: e.status, ev: esc(e.detail), method: "rule" });
+  if (q.status !== "NO_REQUIREMENT_STATED") rows.push({ req: `${q.required_level} degree or higher`, type: "education", imp: "mandatory", status: q.status, ev: esc(q.detail), method: "rule" });
+  const f = state.ledgerFilter;
+  const shown = rows.filter((r) => f === "ALL" || r.status === f);
+  $("#ledgerbody").innerHTML = shown.length ? `<table class="table"><tr><th>Requirement</th><th>Status</th><th>Evidence in resume</th><th>Method</th></tr>${shown.map((r) => `
+    <tr data-s="${esc(r.req.toLowerCase())}"><td><b>${esc(r.req)}</b><small>${r.imp} · ${r.type}</small></td><td><span class="st ${r.status}">${STATUS[r.status]}</span></td>
+    <td>${r.ev}${r.jd ? `<small>JD: ${esc(r.jd)}</small>` : ""}</td><td>${esc(r.method)}${r.sim != null ? `<small>similarity ${r.sim}</small>` : ""}</td></tr>`).join("")}</table>`
+    : '<div class="empty">Nothing with this status.</div>';
+  applySearch();
+}
+$$("#lfilters button").forEach((b) => (b.onclick = () => { $$("#lfilters button").forEach((x) => x.classList.toggle("on", x === b)); state.ledgerFilter = b.dataset.f; renderLedger(); }));
+
+/* ---------------- search ---------------- */
+function applySearch() {
+  const q = $("#search").value.trim().toLowerCase();
+  $$("[data-s]").forEach((el) => el.classList.toggle("dim", !!q && !el.dataset.s.includes(q)));
+}
+$("#search").addEventListener("input", applySearch);
+$("#search").addEventListener("keydown", (e) => { if (e.key === "Enter") setView("ledger"); });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "/" && !/input|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); $("#search").focus(); }
+});
+
+/* ---------------- report + compare ---------------- */
+$("#dl").onclick = async () => {
+  if (!state.pair) return;
+  const btn = $("#dl"); btn.textContent = "Preparing…";
+  try {
+    const r = await fetch("/api/report", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(state.pair) });
+    const blob = await r.blob();
+    const name = (r.headers.get("content-disposition") || "").match(/filename="(.+)"/)?.[1] || "profiloe_report.pdf";
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
+    document.body.appendChild(a); a.click(); a.remove();
+  } finally { btn.textContent = "⤓ Download report"; }
+};
+$("#cmp").onclick = () => { if (state.pair) $("#rjd").value = state.pair.job_description; setView("rank"); };
+
+/* ---------------- assistant ---------------- */
+function addMsg(who, html) {
+  const el = document.createElement("div"); el.className = `msg ${who}`; el.innerHTML = html;
+  $("#chat").appendChild(el); $("#chat").scrollTop = $("#chat").scrollHeight; return el;
+}
+function greetChat() {
+  if (!state.pair) { addMsg("a", "Run an analysis first, then ask me anything about it."); return; }
+  addMsg("a", "Ask me anything about this result. I only use this resume, this job description and the model's prediction, and I'll say when something isn't stated.");
+}
+async function askQuestion(q) {
+  if (!q || !q.trim()) return;
+  if (!$("#chat").children.length) greetChat();
+  if (!state.pair) return;
+  addMsg("u", esc(q));
+  const t = addMsg("a", '<span class="typing"><i></i><i></i><i></i></span>');
+  try {
+    const r = await postJSON("/api/ask", { ...state.pair, question: q });
+    t.innerHTML = md(r.answer || "No answer.") + (r.intent ? `<span class="meta">understood as: ${esc(r.intent.replace(/_/g, " "))}</span>` : "");
+  } catch { t.textContent = "The assistant is unavailable right now."; }
+}
+$("#chatform").addEventListener("submit", (e) => { e.preventDefault(); const q = $("#q").value; $("#q").value = ""; askQuestion(q); });
+(async () => {
+  try {
+    const qs = await (await fetch("/api/assistant/suggestions")).json();
+    $("#sugg").innerHTML = qs.map((q) => `<button class="ex" data-ask="${esc(q)}">${esc(q)}</button>`).join("");
+  } catch { /* optional */ }
+})();
+
+/* ---------------- rank candidates ---------------- */
+wireDrop($("#rdrop"), $("#rfiles"), (fs) => {
+  state.rfiles = fs.slice(0, 25);
+  $("#rnames").textContent = state.rfiles.length ? `${state.rfiles.length} file(s): ${state.rfiles.map((f) => f.name).join(", ").slice(0, 120)}` : "PDF or .txt";
+  $("#rdrop").classList.toggle("has", state.rfiles.length > 0);
+});
+$("#rrun").onclick = async () => {
+  const jd = $("#rjd").value, btn = $("#rrun");
+  if (!state.rfiles.length) { $("#rinfo").textContent = "Add at least one resume."; return; }
+  btn.classList.add("loading"); btn.textContent = `Scoring ${state.rfiles.length}…`; $("#rinfo").textContent = "";
+  try {
+    const fd = new FormData(); state.rfiles.forEach((f) => fd.append("files", f)); fd.append("job_description", jd);
+    const r = await (await fetch("/api/rank", { method: "POST", body: fd })).json();
+    $("#rres").classList.remove("hidden"); $("#rcount").textContent = `${r.ranked.length} ranked${r.errors.length ? ` · ${r.errors.length} skipped` : ""}`;
+    $("#rtable").innerHTML = `<table class="table"><tr><th>#</th><th>Candidate</th><th>Score</th><th style="width:28%"></th><th>Label</th><th>Mandatory</th><th>Top gaps</th></tr>
+      ${r.ranked.map((c, i) => `<tr class="clickable" data-i="${i}"><td><span class="medal ${i === 0 ? "g" : ""}">${c.rank}</span></td><td><b>${esc(c.candidate)}</b><small>${esc(c.file)}</small></td>
+      <td class="num" style="font-size:16px">${Math.round(c.matching_score)}</td><td><div class="bar"><i data-w="${c.matching_score}"></i></div></td>
+      <td class="lab-${c.suitability.split(" ")[0]}">${esc(c.suitability)}</td><td>${c.mandatory_matched}/${c.mandatory_total}</td><td>${esc(c.top_missing.join(", ") || "–")}</td></tr>`).join("")}
+      ${r.errors.map((x) => `<tr><td>–</td><td>${esc(x.file)}</td><td colspan="5" class="muted">${esc(x.error)}</td></tr>`).join("")}</table>`;
+    setTimeout(() => $$("#rtable .bar i").forEach((b) => (b.style.width = b.dataset.w + "%")), 100);
+    $$("#rtable tr.clickable").forEach((tr) => (tr.onclick = async () => {
+      const c = r.ranked[+tr.dataset.i];
+      state.demo = false; state.pair = { resume: c.resume_text, job_description: jd };
+      setView("analyze"); const d = await postJSON("/api/predict", state.pair); render(d); if (d.status === "ok") saveHistory(d);
+    }));
+  } catch (e) { $("#rinfo").textContent = "Ranking failed: " + e.message; }
+  finally { btn.classList.remove("loading"); btn.textContent = "Rank resumes"; }
+};
+
+/* ---------------- history (browser only) ---------------- */
+function loadHistory() { try { return JSON.parse(localStorage.getItem(HKEY) || "[]"); } catch { return []; } }
+function storeHistory(h) { try { localStorage.setItem(HKEY, JSON.stringify(h)); } catch { /* storage full or blocked: history is optional */ } }
+function saveHistory(d) {
+  const h = loadHistory();
+  h.unshift({ id: Date.now(), ts: new Date().toLocaleString(), cand: guessName(state.pair.resume), job: d.meta.job_title_guess || "job",
+              score: d.matching_score, label: d.suitability, pair: state.pair, result: d });
+  storeHistory(h.slice(0, 12)); $("#c-hist").textContent = Math.min(h.length, 12);
+}
+function renderHistory() {
+  const h = loadHistory(); $("#c-hist").textContent = h.length;
+  $("#hist").innerHTML = h.length ? `<div class="hist">${h.map((x, i) => `<div class="hcard" data-i="${i}"><small>${esc(x.ts)}</small>
+      <div style="margin:6px 0 2px;font-weight:600">${esc(x.cand)}</div><small>${esc(x.job)}</small>
+      <div style="display:flex;justify-content:space-between;align-items:end;margin-top:10px"><span class="num">${Math.round(x.score)}</span><span class="lab-${x.label.split(" ")[0]}">${esc(x.label)}</span></div></div>`).join("")}</div>`
+    : '<div class="empty"><div class="big">No history yet</div>Your analyses will appear here (stored only in this browser).</div>';
+  $$("#hist .hcard").forEach((c) => (c.onclick = () => { const x = h[+c.dataset.i]; state.demo = false; state.pair = x.pair; setView("analyze"); render(x.result); }));
+}
+$("#hclear").onclick = () => { storeHistory([]); renderHistory(); };
+$("#c-hist").textContent = loadHistory().length;
+
+/* ---------------- model insights ---------------- */
+async function loadInsights() {
+  const i = await getInsights();
+  const tile = (v, t) => `<div class="tile"><div class="num">${v}</div><p>${t}</p></div>`;
+  $("#itiles").innerHTML = tile(i.test.macro_f1?.toFixed(3), "macro-F1, unseen job descriptions") + tile(i.strict.macro_f1?.toFixed(3), "macro-F1, unseen resumes and jobs")
+    + tile(`${(i.conformal.coverage_test * 100).toFixed(1)}%`, `confidence-set coverage (target ${Math.round(i.conformal.target * 100)}%)`)
+    + tile(i.external.roc_auc_score_match_vs_random_jd?.toFixed(2), "ROC-AUC on an external dataset (domain shift: the weakest result)");
+  const names = { baseline_majority: "Always 'Unsuitable'", baseline_stratified: "Random guess", baseline_keyword_lr: "Keyword matching", logreg: "Logistic Regression (chosen)", svm: "SVM", random_forest: "Random Forest", hist_gb: "Gradient Boosting" };
+  $("#imodels").innerHTML = `<table class="table"><tr><th>Model</th><th>CV macro-F1</th><th style="width:38%"></th><th>Train</th></tr>${Object.entries(i.models).map(([k, m]) =>
+    `<tr><td>${names[k] || k}</td><td>${m.cv_macro_f1?.toFixed(3)} <small>± ${m.cv_std?.toFixed(3)}</small></td><td><div class="bar"><i data-w="${(m.cv_macro_f1 / 0.6) * 100}"></i></div></td><td class="muted">${m.train_macro_f1?.toFixed(2)}</td></tr>`).join("")}</table>`;
+  $("#ifam").innerHTML = `<table class="table">${i.slices_jd_family.map((s) => `<tr><td>${esc(s.slice)}<small>${s.n_jds} JDs · ${s.n} pairs</small></td><td style="width:45%"><div class="bar"><i data-w="${(s.macro_f1 / 0.8) * 100}"></i></div></td><td>${s.macro_f1.toFixed(2)}</td></tr>`).join("")}</table>`;
+  const caps = { "04_model_comparison.png": "Models compared (train vs unseen JDs)", "04_leakage.png": "Leakage: why random splits overstate accuracy", "06_confusion_matrices.png": "Confusion matrices (test and strict)",
+                 "07_global_importance.png": "What drives decisions (Shapley vs permutation)", "09_ranking_matrix.png": "Challenge set: every resume vs every job", "06_by_job_family.png": "Performance by job family" };
+  $("#ifigs").innerHTML = i.figures.map((f) => `<figure><img loading="lazy" src="${f}" alt="${esc(caps[f.split("/").pop()] || f)}"/><figcaption>${esc(caps[f.split("/").pop()] || "")}</figcaption></figure>`).join("");
+  setTimeout(() => $$("[data-pane=insights] .bar i").forEach((b) => (b.style.width = Math.min(100, b.dataset.w) + "%")), 100);
+}
+
+/* ---------------- scroll reveal ---------------- */
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.15 });
+$$(".reveal").forEach((el, i) => { el.style.transitionDelay = `${(i % 4) * 80}ms`; io.observe(el); });
+
+loadExamples(); fillNumbers(); pollHealth();

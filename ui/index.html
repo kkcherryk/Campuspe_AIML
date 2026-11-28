@@ -3,149 +3,225 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>TalentLens AI</title>
-  <meta name="description" content="Resume and job description suitability prediction with evidence and explanations." />
+  <title>Profiloe</title>
+  <meta name="description" content="Profiloe scores how well a resume fits a job, shows the evidence behind every requirement and explains the decision." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=3" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css?v=4" />
 </head>
 <body>
-  <div class="bg-orbs" aria-hidden="true"><span></span><span></span><span></span></div>
 
-  <header class="top">
-    <div class="brand">
-      <div class="lens" aria-hidden="true"><div class="lens-ring"></div><div class="lens-dot"></div></div>
-      <div>
-        <h1>TalentLens <span>AI</span></h1>
-        <p class="tagline">Resume ↔ job suitability, with the evidence behind every score</p>
-      </div>
+<!-- ======================= LANDING HERO ======================= -->
+<header class="hero" id="top">
+  <div class="cloud" style="top:70px;animation-duration:70s"></div>
+  <div class="cloud" style="top:150px;width:180px;animation-duration:95s;animation-delay:-40s"></div>
+  <svg class="hills" viewBox="0 0 1440 500" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b7d18a"/><stop offset="1" stop-color="#7fa64a"/></linearGradient>
+      <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#93b860"/><stop offset="1" stop-color="#4f7a2a"/></linearGradient>
+      <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f9a3e"/><stop offset="1" stop-color="#2f5418"/></linearGradient>
+    </defs>
+    <path class="h1" d="M-40 230 C 250 150, 470 200, 720 170 S 1200 120, 1480 190 V500 H-40Z" fill="url(#g1)" opacity=".75"/>
+    <path class="h2" d="M-40 300 C 300 220, 520 300, 820 250 S 1250 230, 1480 290 V500 H-40Z" fill="url(#g2)" opacity=".9"/>
+    <path d="M-40 380 C 260 330, 600 400, 900 350 S 1300 340, 1480 380 V500 H-40Z" fill="url(#g3)"/>
+  </svg>
+
+  <nav class="top">
+    <a class="brand" href="#top"><span class="mark"></span>Profiloe</a>
+    <div class="navlinks"><a href="#how">How it works</a><a href="#features">Features</a><a href="#results">Results</a><a href="#app" data-go="ask">Assistant</a>
+      <a href="https://github.com/kkcherryk/Campuspe_AIML" target="_blank" rel="noopener">GitHub</a></div>
+    <a class="btn btn-dark" href="#app" data-go="analyze">Analyze a resume</a>
+  </nav>
+
+  <div class="hero-copy">
+    <h1 class="rise d1">See every resume through<br/>a sharper lens</h1>
+    <p class="rise d2">Profiloe scores how well a candidate fits a job, shows the evidence behind every requirement, and explains its decision with a calibrated ML model, not keyword guessing.</p>
+    <div class="cta rise d3"><a class="btn btn-lime" href="#app" data-go="analyze">Try it with a resume →</a><a class="btn btn-ghost" href="#how">See how it works</a></div>
+    <div class="trust rise d4" id="trust">
+      <span><b data-k="test">–</b> macro-F1 on unseen jobs</span><span><b data-k="rank">–</b> unfamiliar roles ranked right</span>
+      <span><b>no</b> paid APIs</span><span><b data-k="lat">–</b> per prediction</span>
     </div>
-    <div class="status" id="status"><span class="dot"></span><span id="status-text">Connecting…</span></div>
-  </header>
+  </div>
 
-  <main class="layout">
-    <!-- ======================= INPUT ======================= -->
-    <section class="card input-card reveal">
-      <div class="examples">
-        <span class="muted">Try an example:</span>
-        <div id="example-chips" class="chips"></div>
-      </div>
+  <!-- ======================= THE APP ======================= -->
+  <div class="app-wrap" id="app">
+    <div class="app">
+      <aside class="side">
+        <div class="brand"><span class="mark"></span>Profiloe</div>
+        <div class="jobbox" id="jobbox"><small>Current job</small><span>none yet</span></div>
+        <h6>Workspace</h6>
+        <button class="navbtn on" data-view="analyze"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Analyze</button>
+        <button class="navbtn" data-view="ledger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11"/></svg>Evidence ledger<span class="count" id="c-ledger">0</span></button>
+        <button class="navbtn" data-view="ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/></svg>Ask Profiloe</button>
+        <button class="navbtn" data-view="rank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Rank candidates</button>
+        <button class="navbtn" data-view="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>History<span class="count" id="c-hist">0</span></button>
+        <h6>Model</h6>
+        <button class="navbtn" data-view="insights"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>Model insights</button>
+        <a class="navbtn" href="#how"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>How it works</a>
+      </aside>
 
-      <div class="field">
-        <div class="field-head">
-          <label for="resume-text">Resume</label>
-          <div class="seg" role="tablist">
-            <button class="seg-btn active" data-mode="text" type="button">Paste text</button>
-            <button class="seg-btn" data-mode="pdf" type="button">Upload PDF</button>
-          </div>
+      <div class="main">
+        <div class="topbar">
+          <span class="crumb">Workspace / <b id="crumb">Analyze</b></span>
+          <label class="search"><input id="search" placeholder="Search skills & requirements…" autocomplete="off" /><span class="kbd">/</span></label>
+          <span class="pill" id="status"><span class="status-dot" id="sdot"></span><span id="stext">Loading model…</span></span>
+          <button class="pill lime" id="newbtn">＋ New analysis</button>
         </div>
-        <textarea id="resume-text" placeholder="Paste the candidate's resume here…" spellcheck="false"></textarea>
-        <label id="dropzone" class="dropzone hidden" for="resume-file">
-          <input id="resume-file" type="file" accept=".pdf,.txt" hidden />
-          <div class="drop-icon" aria-hidden="true">⇪</div>
-          <div><strong>Drop a PDF here</strong> or click to choose</div>
-          <div class="muted small" id="file-name">PDF or .txt, up to 5 MB</div>
-        </label>
-      </div>
 
-      <div class="field">
-        <div class="field-head"><label for="jd-text">Job description</label></div>
-        <textarea id="jd-text" placeholder="Paste the job description here…" spellcheck="false"></textarea>
-      </div>
-
-      <button id="analyze" class="primary" type="button">
-        <span class="btn-label">Analyze match</span>
-        <span class="btn-shine" aria-hidden="true"></span>
-      </button>
-
-      <ol class="steps hidden" id="steps">
-        <li>Reading documents</li><li>Extracting skills &amp; requirements</li>
-        <li>Semantic matching</li><li>Scoring with the model</li><li>Explaining</li>
-      </ol>
-    </section>
-
-    <!-- ======================= RESULTS ======================= -->
-    <section id="results" class="results hidden" aria-live="polite">
-      <div id="error-box" class="card error hidden"></div>
-      <div id="warnings" class="warnings"></div>
-
-      <div id="ok-results">
-        <div class="card hero-card reveal">
-          <div class="gauge-wrap">
-            <svg class="gauge" viewBox="0 0 220 220" aria-hidden="true">
-              <defs>
-                <linearGradient id="g-grad" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#7c5cff" /><stop offset="100%" stop-color="#22d3ee" />
-                </linearGradient>
-              </defs>
-              <circle class="g-track" cx="110" cy="110" r="92" />
-              <circle id="g-arc" class="g-arc" cx="110" cy="110" r="92" />
-            </svg>
-            <div class="gauge-center">
-              <div class="score" id="score">0</div>
-              <div class="muted small">matching score</div>
+        <!-- ===== ANALYZE ===== -->
+        <div class="view" data-pane="analyze">
+          <div class="card" id="inputcard">
+            <h4>New analysis <span class="chips" id="examples"></span></h4>
+            <div class="cap">Paste text or upload a PDF resume, then paste the job description (or just a list of skills)</div>
+            <div class="inputs">
+              <div>
+                <div class="lbl">Resume <span class="seg"><button class="on" data-mode="text">Paste text</button><button data-mode="pdf">Upload PDF</button></span></div>
+                <textarea id="resume" placeholder="Paste the candidate's resume here…" spellcheck="false"></textarea>
+                <label class="drop hidden" id="drop" for="file"><input id="file" type="file" accept=".pdf,.txt" hidden />
+                  <div><div style="font-size:22px;color:var(--lime)">⇪</div><b>Drop a PDF here</b> or click to choose<br/><span id="fname">PDF or .txt, up to 5 MB</span></div></label>
+              </div>
+              <div>
+                <div class="lbl">Job description</div>
+                <textarea id="jd" placeholder="Paste the job description, or a list like: python, sql, machine learning" spellcheck="false"></textarea>
+              </div>
+            </div>
+            <div class="runrow">
+              <button class="run" id="run">Analyze match</button>
+              <div class="steps" id="steps"><span>Reading</span><span>Extracting requirements</span><span>Semantic matching</span><span>Scoring</span><span>Explaining</span></div>
             </div>
           </div>
 
-          <div class="verdict">
-            <div class="label-pill" id="label-pill">–</div>
-            <div class="band" id="band"></div>
-            <div class="confidence" id="confidence"></div>
-            <div class="probs" id="probs"></div>
+          <div id="warnings" class="chips" style="display:grid;gap:8px"></div>
+          <div class="card err hidden" id="errorbox"></div>
+
+          <div id="result" class="hidden" style="display:grid;gap:14px">
+            <div class="rhead">
+              <div><h2 id="title">–</h2><p id="meta"></p></div>
+              <div class="chips"><button class="pill" id="dl">⤓ Download report</button><button class="pill" id="cmp">⇄ Compare candidates</button></div>
+            </div>
+            <div class="banner" id="banner"><span style="display:flex;align-items:center"><span class="spark">✦</span><span id="btext"></span></span><button class="pill" data-ask="Why did I receive this matching score?">Ask why →</button></div>
+            <div class="kpis">
+              <div class="kpi"><small>Matching score</small><div class="num"><b id="k-score">0</b><span>/100</span></div><div class="sub" id="k-band"></div><i class="meter" id="k-meter"></i></div>
+              <div class="kpi"><small>Suitability</small><div class="num" id="k-label">–</div><div class="sub" id="k-prob"></div></div>
+              <div class="kpi"><small>Confidence</small><div class="num" id="k-conf">–</div><div class="sub warn" id="k-set"></div></div>
+              <div class="kpi"><small>Mandatory coverage</small><div class="num" id="k-cov">–</div><div class="sub" id="k-covsub"></div></div>
+            </div>
+            <div class="grid2">
+              <div class="card">
+                <h4>Why this score <span class="seg" id="wfmode"><button class="on" data-m="groups">Groups</button><button data-m="features">Features</button></span></h4>
+                <div class="cap" id="wfcap">Exact Shapley values from the model, compared with a typical pair</div>
+                <p class="narr" id="narr"></p>
+                <div class="wf" id="wf"></div>
+              </div>
+              <div class="card">
+                <h4>Requirement check <span class="pill" style="padding:2px 9px;font-size:11px" id="reqcount">0 items</span></h4>
+                <div class="cap">Missing info ≠ mismatch: every requirement is checked on its own</div>
+                <div id="reqs"></div>
+                <button class="pill" style="margin-top:10px" data-view-link="ledger">Open full ledger →</button>
+              </div>
+            </div>
+            <div class="grid3">
+              <div class="card"><h4>Skills</h4><div class="cap">Matched · missing (mandatory) · nice-to-have</div><div class="chips" id="skills"></div></div>
+              <div class="card"><h4>Experience &amp; education</h4><div class="cap">From the evidence ledger</div><dl class="kv" id="expedu"></dl></div>
+              <div class="card"><h4>Ask Profiloe <span class="st MATCHED">grounded</span></h4><div class="cap">Answers only from this resume, job and prediction</div>
+                <div class="chips" id="quickq"></div></div>
+            </div>
           </div>
         </div>
 
-        <div class="grid-2">
-          <div class="card reveal">
-            <h3>Why this score <span class="hint">exact Shapley values from the model</span></h3>
-            <p class="narrative" id="narrative"></p>
-            <div id="waterfall" class="waterfall"></div>
-            <div id="drivers" class="drivers"></div>
-          </div>
-          <div class="card reveal">
-            <h3>Skills</h3>
-            <div class="skill-block"><div class="skill-title ok">Matched</div><div id="matched" class="chips"></div></div>
-            <div class="skill-block"><div class="skill-title bad">Missing · mandatory</div><div id="missing-mand" class="chips"></div></div>
-            <div class="skill-block"><div class="skill-title warn">Missing · preferred</div><div id="missing-pref" class="chips"></div></div>
+        <!-- ===== LEDGER ===== -->
+        <div class="view hidden" data-pane="ledger">
+          <div class="card">
+            <h4>Evidence ledger <span class="filters" id="lfilters"><button class="on" data-f="ALL">All</button><button data-f="MATCHED">Matched</button><button data-f="NOT_FOUND">Not found</button><button data-f="MISSING_INFO">Missing info</button><button data-f="CONFIRMED_MISMATCH">Mismatch</button></span></h4>
+            <div class="cap">Every requirement in the job description, checked against the resume. "Not found" means not shown, not proven absent.</div>
+            <div id="ledgerbody"><div class="empty"><div class="big">No analysis yet</div>Run an analysis to see every requirement here.</div></div>
           </div>
         </div>
 
-        <div class="grid-3">
-          <div class="card mini reveal" id="exp-card"></div>
-          <div class="card mini reveal" id="edu-card"></div>
-          <div class="card mini reveal" id="ctx-card"></div>
-        </div>
-
-        <div class="card reveal">
-          <h3>Evidence ledger <span class="hint">every requirement, checked against the resume</span></h3>
-          <div class="legend">
-            <span class="st MATCHED">MATCHED</span><span class="st NOT_FOUND">NOT FOUND</span>
-            <span class="st MISSING_INFO">MISSING INFO</span><span class="st CONFIRMED_MISMATCH">CONFIRMED MISMATCH</span>
+        <!-- ===== ASK ===== -->
+        <div class="view hidden" data-pane="ask">
+          <div class="card">
+            <h4>Ask Profiloe <span class="st MATCHED">grounded · never changes the score</span></h4>
+            <div class="cap">Answers come only from this resume, this job description and the model's prediction; it says when something isn't stated.</div>
+            <div class="chips" id="sugg"></div>
+            <div class="chatlog" id="chat"></div>
+            <form class="chatform" id="chatform"><input class="tinput" id="q" placeholder="Ask about this result…" autocomplete="off" /><button class="send" type="submit" aria-label="Send">➤</button></form>
           </div>
-          <div id="ledger" class="ledger"></div>
         </div>
 
-        <div class="card chat reveal" id="chat">
-          <h3>Ask TalentLens <span class="hint">answers come only from this resume, this job and the prediction</span></h3>
-          <div id="chat-suggestions" class="chips"></div>
-          <div id="chat-log" class="chat-log"></div>
-          <form id="chat-form" class="chat-form" autocomplete="off">
-            <input id="chat-input" type="text" placeholder="e.g. Which skills should I learn first?" />
-            <button type="submit" class="send" aria-label="Send question">➤</button>
-          </form>
+        <!-- ===== RANK ===== -->
+        <div class="view hidden" data-pane="rank">
+          <div class="card">
+            <h4>Rank candidates</h4>
+            <div class="cap">One job, many resumes: upload PDFs or .txt files (up to 25) and get a ranked shortlist</div>
+            <div class="inputs">
+              <div><div class="lbl">Job description</div><textarea id="rjd" placeholder="Paste the job description…"></textarea></div>
+              <div><div class="lbl">Resumes</div><label class="drop" id="rdrop" for="rfiles"><input id="rfiles" type="file" accept=".pdf,.txt" multiple hidden />
+                <div><div style="font-size:22px;color:var(--lime)">⇪</div><b>Drop several resumes</b> or click to choose<br/><span id="rnames">PDF or .txt</span></div></label></div>
+            </div>
+            <div class="runrow"><button class="run" id="rrun">Rank resumes</button><span class="muted" style="font-size:12px" id="rinfo"></span></div>
+          </div>
+          <div class="card hidden" id="rres"><h4>Shortlist <span class="pill" style="padding:2px 9px;font-size:11px" id="rcount"></span></h4><div class="cap">Click a candidate to open the full analysis</div><div id="rtable"></div></div>
         </div>
 
-        <details class="card raw reveal">
-          <summary>Raw JSON response (predict() output)</summary>
-          <pre id="raw"></pre>
-        </details>
+        <!-- ===== HISTORY ===== -->
+        <div class="view hidden" data-pane="history">
+          <div class="card"><h4>History <button class="pill" id="hclear">Clear</button></h4><div class="cap">Your recent analyses, saved only in this browser</div><div id="hist"></div></div>
+        </div>
+
+        <!-- ===== INSIGHTS ===== -->
+        <div class="view hidden" data-pane="insights">
+          <div class="tiles" id="itiles"></div>
+          <div class="grid2">
+            <div class="card"><h4>Models compared</h4><div class="cap">Grouped cross-validation (unseen job descriptions)</div><div id="imodels"></div></div>
+            <div class="card"><h4>By job family</h4><div class="cap">Test macro-F1 per job family</div><div id="ifam"></div></div>
+          </div>
+          <div class="card"><h4>From the experiments</h4><div class="cap">Figures generated by the project's scripts</div><div class="figs" id="ifigs"></div></div>
+        </div>
       </div>
-    </section>
-  </main>
+    </div>
+  </div>
+</header>
 
-  <footer class="foot muted small">
-    TalentLens AI · calibrated ML model + evidence ledger · scores support screening decisions, they don't replace them.
-  </footer>
-  <script src="/static/app.js?v=3"></script>
+<!-- ======================= LANDING SECTIONS ======================= -->
+<section class="s" id="how">
+  <div class="eyebrow reveal">How it works</div>
+  <h2 class="reveal">From two documents to an explained decision</h2>
+  <div class="steps4">
+    <div class="lcard reveal"><div class="n">1</div><h3>Read</h3><p>PDF or text. Glued headings are split, sections found, contact details redacted.</p></div>
+    <div class="lcard reveal"><div class="n">2</div><h3>Extract</h3><p>143+ skills with aliases and typo-tolerant matching, years, degree, mandatory vs preferred.</p></div>
+    <div class="lcard reveal"><div class="n">3</div><h3>Check</h3><p>Every requirement becomes matched, not found, missing info, or a confirmed mismatch.</p></div>
+    <div class="lcard reveal"><div class="n">4</div><h3>Decide &amp; explain</h3><p>A calibrated ML model scores the fit; exact Shapley values say why.</p></div>
+  </div>
+</section>
+
+<section class="s" id="features">
+  <div class="eyebrow reveal">Features</div>
+  <h2 class="reveal">Everything a screener needs, nothing invented</h2>
+  <div class="feat">
+    <div class="lcard reveal"><h3>Explained score</h3><p>0–100 score, label, calibrated probabilities and a confidence level backed by an 80% coverage guarantee.</p></div>
+    <div class="lcard reveal"><h3>Evidence ledger</h3><p>Each requirement with the exact resume line behind it. Missing information is never called a mismatch.</p></div>
+    <div class="lcard reveal"><h3>Ask Profiloe</h3><p>A grounded assistant: why this score, what to learn first, likely interview questions, the job in plain words.</p></div>
+    <div class="lcard reveal"><h3>Rank candidates</h3><p>Upload many resumes for one job and get a ranked shortlist with coverage and gaps.</p></div>
+    <div class="lcard reveal"><h3>History</h3><p>Recent analyses are kept in your browser to reopen and compare. Nothing is stored on a server.</p></div>
+    <div class="lcard reveal"><h3>PDF report</h3><p>One click turns any analysis into a clean report: score, evidence and explanation.</p></div>
+  </div>
+</section>
+
+<section class="s" id="results">
+  <div class="eyebrow reveal">Results</div>
+  <h2 class="reveal">Measured honestly, on data it never saw</h2>
+  <div class="stats" id="lstats">
+    <div class="stat reveal"><div class="num" data-k="test">–</div><p>macro-F1 on unseen job descriptions (keyword baseline <span data-k="kw">–</span>)</p></div>
+    <div class="stat reveal"><div class="num" data-k="strict">–</div><p>on resumes <i>and</i> jobs it never saw</p></div>
+    <div class="stat reveal"><div class="num" data-k="cov">–</div><p>confidence-set coverage (80% target)</p></div>
+    <div class="stat reveal"><div class="num" data-k="name">–</div><p>max score change from changing only the candidate's name</p></div>
+  </div>
+</section>
+
+<footer><div class="in"><a class="brand" href="#top"><span class="mark"></span>Profiloe</a>
+  <span>Built for the CampusPe AI/ML assignment<a href="https://github.com/kkcherryk/Campuspe_AIML" target="_blank" rel="noopener">GitHub</a><a href="/docs" target="_blank">API docs</a></span></div></footer>
+
+<script src="/static/app.js?v=4"></script>
 </body>
 </html>

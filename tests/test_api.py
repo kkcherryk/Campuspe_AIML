@@ -86,3 +86,31 @@ def test_predict_file_bad_pdf(client):
     r = client.post("/api/predict_file", files={"file": ("cv.pdf", b"garbage", "application/pdf")},
                     data={"job_description": JD}).json()
     assert r["error"]["code"] == "INVALID_PDF"
+
+
+def test_rank_orders_best_first_and_reports_bad_files(client):
+    weak = ("Meera Iyer\nProfessional Summary\nHead chef with 6 years of experience running busy restaurant kitchens.\n"
+            "Skills\nMenu planning, food safety, inventory, staff training, cost control\n"
+            "Experience\nHead Chef, Spice Route Restaurant, 2019 - Present\nEducation\nDiploma in Culinary Arts, 2017")
+    files = [("files", ("chef.txt", weak.encode(), "text/plain")),
+             ("files", ("aarav.txt", RESUME.encode(), "text/plain")),
+             ("files", ("broken.pdf", b"not a pdf", "application/pdf"))]
+    r = client.post("/api/rank", files=files, data={"job_description": JD}).json()
+    assert r["status"] == "ok" and [c["rank"] for c in r["ranked"]] == [1, 2]
+    assert r["ranked"][0]["candidate"] == "Aarav Mehta"
+    assert r["ranked"][0]["matching_score"] >= r["ranked"][1]["matching_score"]
+    assert len(r["errors"]) == 1 and r["errors"][0]["file"] == "broken.pdf"
+
+
+def test_report_is_a_pdf(client):
+    r = client.post("/api/report", json={"resume": RESUME, "job_description": JD})
+    assert r.status_code == 200 and r.headers["content-type"] == "application/pdf"
+    assert "profiloe_report_Aarav_Mehta.pdf" in r.headers["content-disposition"]
+    text = "".join(p.get_text() for p in fitz.open(stream=r.content, filetype="pdf"))
+    assert "Matching score" in text and "Requirement checks" in text
+
+
+def test_insights_and_figures(client):
+    i = client.get("/api/insights").json()
+    assert 0 < i["test"]["macro_f1"] < 1 and i["models"] and i["figures"]
+    assert client.get(i["figures"][0]).status_code == 200
