@@ -48,7 +48,7 @@ h1, h3, .score, .label-pill { font-family: "Space Grotesk", Inter, sans-serif; }
 .brand h1 { margin: 0; font-size: 26px; letter-spacing: -.02em; }
 .brand h1 span { background: linear-gradient(90deg, var(--violet), var(--cyan)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .tagline { margin: 2px 0 0; color: var(--muted); font-size: 13.5px; }
-.lens { position: relative; width: 44px; height: 44px; }
+.lens { position: relative; width: 44px; height: 44px; flex-shrink: 0; }
 .lens-ring { position: absolute; inset: 0; border-radius: 50%; border: 3px solid transparent;
   background: linear-gradient(var(--bg), var(--bg)) padding-box, linear-gradient(135deg, var(--violet), var(--cyan)) border-box;
   animation: spin 9s linear infinite; }
