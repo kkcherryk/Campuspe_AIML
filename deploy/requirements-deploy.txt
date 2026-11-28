@@ -18,3 +18,4 @@ pydantic==2.13.2
 fastapi==0.136.0
 uvicorn==0.44.0
 python-multipart==0.0.26
+prometheus-client==0.24.1

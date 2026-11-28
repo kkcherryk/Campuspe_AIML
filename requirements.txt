@@ -27,3 +27,4 @@ uvicorn>=0.29
 python-multipart
 # tests
 pytest>=8
+prometheus-client>=0.20

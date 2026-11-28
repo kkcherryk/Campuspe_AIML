@@ -22,7 +22,7 @@ from talentlens.data.clean import normalize_text
 
 MAX_CHARS = 60_000
 MIN_RESUME_WORDS, WARN_RESUME_WORDS = 15, 80
-MIN_JD_WORDS, WARN_JD_WORDS = 8, 40
+MIN_JD_WORDS, WARN_JD_WORDS = 8, 20  # under 20 words: warn that requirements may be incomplete
 
 _SPACED = re.compile(r"\b(?:[A-Za-z] ){3,}[A-Za-z]\b")
 _WORD = re.compile(r"[A-Za-z0-9][A-Za-z0-9+#.'/-]*")

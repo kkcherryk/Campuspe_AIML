@@ -12,8 +12,8 @@ Endpoints
   GET  /api/assistant/suggestions   example questions
   POST /api/ask           JSON {"resume", "job_description", "question"} -> grounded answer (Module 8)
   POST /api/rank          multipart: files[] (PDF/.txt resumes) + job_description -> ranked shortlist
-  POST /api/report        JSON {"resume", "job_description", "ai"?} -> PDF report of the prediction
-  POST /api/ai_suggestions JSON {"resume", "job_description"} -> optional LLM advice from the checked evidence
+  POST /api/report        JSON {"resume", "job_description", "include_ai"?} -> PDF report of the prediction
+  POST /api/ai_suggestions JSON {"resume", "job_description", "consent"} -> optional LLM advice from the checked evidence
   GET  /api/insights      model-insight numbers read from reports/ and models/
   GET  /figures/<name>    experiment figures from reports/figures
 The API only calls predict() / ask(); neither changes a prediction. The UI is branded "Profiloe".
@@ -23,20 +23,21 @@ from __future__ import annotations
 import json
 import re
 import threading
+import time
 
 import yaml
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from talentlens.api import metrics
 from talentlens.api.report import build_report, candidate_name
-from talentlens.assistant.assistant import SUGGESTED, _cached_predict, ask
+from talentlens.assistant.assistant import SUGGESTED, ask
 from talentlens.assistant.llm import ai_suggestions
 from talentlens.assistant.llm import configured as ai_configured
-from talentlens.assistant.llm import facts as ai_facts
-from talentlens.assistant.llm import verify as verify_ai
+from talentlens.assistant.llm import tips_for_report
 from talentlens.config import ROOT
 from talentlens.inference.predict import _artifacts, predict, warm_up
 from talentlens.nlp.pdf_reader import PDFReadError, pdf_to_text
@@ -59,6 +60,28 @@ async def no_stale_ui(request, call_next):
     if request.url.path == "/" or request.url.path.startswith("/static"):
         response.headers["Cache-Control"] = "no-cache"
     return response
+
+
+@app.middleware("http")
+async def count_requests(request, call_next):
+    t, status = time.perf_counter(), 500
+    try:
+        response = await call_next(request)
+        status = response.status_code
+        return response
+    finally:
+        # the route template, never the raw path: bounded labels and nothing typed by a visitor
+        route = getattr(request.scope.get("route"), "path", "other")
+        if route.startswith("/api/"):
+            metrics.REQUESTS.labels(route, str(status)).inc()
+            metrics.SECONDS.labels(route).observe(time.perf_counter() - t)
+
+
+@app.get("/metrics", include_in_schema=False)
+def prometheus() -> Response:
+    body, kind = metrics.render()
+    return Response(body, headers={"Content-Type": kind})
+
 
 _ready = threading.Event()
 
@@ -100,7 +123,7 @@ def examples() -> dict:
 @app.post("/api/predict")
 def predict_text(req: PredictRequest) -> dict:
     _ready.wait(timeout=120)
-    return predict(req.resume, req.job_description)
+    return metrics.observe_prediction(predict(req.resume, req.job_description))
 
 
 @app.post("/api/predict_file")
@@ -116,8 +139,8 @@ async def predict_file(file: UploadFile = File(...), job_description: str = Form
         try:
             text = pdf_to_text(data)
         except PDFReadError as e:
-            return {"status": "error", "error": {"code": "INVALID_PDF", "message": str(e)}}
-    out = predict(text, job_description)
+            return metrics.observe_prediction({"status": "error", "error": {"code": "INVALID_PDF", "message": str(e)}})
+    out = metrics.observe_prediction(predict(text, job_description))
     out["resume_text"] = text  # returned so the assistant can answer questions about an uploaded resume
     return out
 
@@ -146,7 +169,7 @@ async def rank(files: list[UploadFile] = File(...), job_description: str = Form(
         except PDFReadError as e:
             rows.append({"file": name, "status": "error", "error": str(e)})
             continue
-        out = predict(text, job_description)
+        out = metrics.observe_prediction(predict(text, job_description))
         if out.get("status") != "ok":
             rows.append({"file": name, "status": "error", "error": out["error"]["message"]})
             continue
@@ -167,14 +190,20 @@ async def rank(files: list[UploadFile] = File(...), job_description: str = Form(
 class ReportRequest(BaseModel):
     resume: str
     job_description: str
-    ai: dict | None = None  # AI suggestions the page already fetched; re-verified below, never trusted as is
+    include_ai: bool = False  # print the AI tips this server already produced for the pair, if any
+
+
+class AIRequest(PredictRequest):
+    consent: bool = False
 
 
 @app.post("/api/ai_suggestions")
-def ai_suggestions_endpoint(req: PredictRequest) -> dict:
-    """Optional AI-written advice from the checked evidence (see assistant/llm.py). Never changes the score."""
+def ai_suggestions_endpoint(req: AIRequest, request: Request) -> dict:
+    """Optional AI tips (assistant/llm.py): only dictionary skill names leave the server, and only with consent."""
     _ready.wait(timeout=120)
-    return ai_suggestions(_cached_predict(req.resume, req.job_description), req.resume)
+    peer = request.client.host if request.client else ""
+    visitor = request.headers.get("x-forwarded-for", peer).split(",")[0].strip()[:64]
+    return ai_suggestions(predict(req.resume, req.job_description), req.resume, req.job_description, visitor, req.consent)
 
 
 @app.post("/api/report")
@@ -182,10 +211,8 @@ def report(req: ReportRequest) -> Response:
     """PDF summary of the prediction for this pair (re-computed server side, never taken from the client)."""
     _ready.wait(timeout=120)
     result = predict(req.resume, req.job_description)
-    ai = None
-    if req.ai and result.get("status") == "ok":
-        ai = verify_ai(req.ai, ai_facts(result, req.resume))  # same grounding checks as a fresh AI reply
-    pdf = build_report(result, req.resume, req.job_description, ai=ai)
+    tips = tips_for_report(req.resume, req.job_description) if req.include_ai else []
+    pdf = build_report(result, req.resume, req.job_description, tips=tips)
     name = re.sub(r"[^A-Za-z0-9]+", "_", candidate_name(req.resume)).strip("_") or "candidate"
     return Response(pdf, media_type="application/pdf",
                     headers={"Content-Disposition": f'attachment; filename="profiloe_report_{name}.pdf"'})
@@ -218,9 +245,10 @@ def insights() -> dict:
         "name_change_max_delta": beh.get("summary", {}).get("INV_name", {}).get("max_abs_delta"),
         "group_importance": expl.get("grouped_permutation_importance", {}),
         "latency_median_ms": lat.get("median_ms"),
+        "drift": load("reports/metrics/drift.json"),
         "slices_jd_family": ev.get("slices", {}).get("jd_family", []),
         "figures": [f"/figures/{n}" for n in ("04_model_comparison.png", "04_leakage.png", "06_confusion_matrices.png",
-                                              "07_global_importance.png", "09_ranking_matrix.png", "06_by_job_family.png")
+                                              "07_global_importance.png", "09_ranking_matrix.png", "06_by_job_family.png", "10_drift.png")
                     if (ROOT / "reports" / "figures" / n).exists()],
     }
 

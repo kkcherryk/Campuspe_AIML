@@ -311,7 +311,7 @@ $("#dl").onclick = async () => {
   if (!state.pair) return;
   const btn = $("#dl"); btn.textContent = "Preparing…";
   try {
-    const r = await fetch("/api/report", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...state.pair, ai: state.ai || undefined }) });
+    const r = await fetch("/api/report", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...state.pair, include_ai: !!state.ai }) });
     const blob = await r.blob();
     const name = (r.headers.get("content-disposition") || "").match(/filename="(.+)"/)?.[1] || "profiloe_report.pdf";
     const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
@@ -322,27 +322,24 @@ $("#cmp").onclick = () => { if (state.pair) $("#rjd").value = state.pair.job_des
 
 /* ---------------- AI suggestions (optional LLM layer; the score never comes from it) ---------------- */
 function resetAI() {
-  state.ai = null;
+  state.ai = null; $("#aiok").checked = false;
   $("#aibody").innerHTML = "";
   const b = $("#aibtn"); b.disabled = false; b.classList.remove("loading"); b.textContent = "✦ Get AI suggestions";
 }
 function renderAI(a) {
   const list = (xs, tag = "ol") => xs && xs.length ? `<${tag}>${xs.map((x) => `<li>${esc(x)}</li>`).join("")}</${tag}>` : "";
   const sec = (title, html) => html ? `<div class="ai-sec"><h5>${title}</h5>${html}</div>` : "";
-  const gaps = (a.gaps || []).map((g) => `<div class="ai-gap"><span class="chip miss">${esc(g.skill)}</span><span>${esc(g.why)}</span></div>`).join("");
-  const rws = (a.rewrites || []).map((r) => `<div class="rw"><div class="b">${esc(r.before)}</div><div class="a">${esc(r.after)}</div></div>`).join("");
-  $("#aibody").innerHTML = `
-    ${a.summary ? `<div class="ai-sum">${esc(a.summary)}</div>` : ""}
-    <div class="ai-cols">${sec("What to do next", list(a.suggestions))}${sec("Where you're lagging", gaps)}</div>
-    ${sec("Rewrite these resume lines", rws)}
-    <div class="ai-cols">${sec("Strengths to keep", list(a.strengths, "ul"))}${sec("Learning plan", list(a.learning_plan))}</div>
-    <div class="ai-note">${esc(a.note || "")}${a.model ? ` · model: ${esc(a.model)}` : ""} · included in "Download report"</div>`;
+  const gaps = (a.gaps || []).map((g) => `<div class="rw"><span class="chip miss">${esc(g.skill)}</span> ${esc(g.why)}${list(g.steps, "ul")}</div>`).join("");
+  $("#aibody").innerHTML = `<div class="ai-sum">${esc(a.summary)}</div>
+    <div class="ai-cols">${sec("What to do next", list(a.suggestions))}${sec("Skills to keep visible", list(a.strengths, "ul"))}</div>
+    ${sec("AI learning tips (general advice)", gaps)}${sec("Fill in only what is true", list(a.prompts, "ul"))}
+    <div class="ai-note">${esc(a.note || "")}${a.model ? ` · model: ${esc(a.model)}` : ""}</div>`;
 }
 $("#aibtn").onclick = async () => {
   if (!state.pair) return;
   const b = $("#aibtn"); b.disabled = true; b.classList.add("loading"); b.textContent = "Thinking…";
   try {
-    const a = await postJSON("/api/ai_suggestions", state.pair);
+    const a = await postJSON("/api/ai_suggestions", { ...state.pair, consent: $("#aiok").checked });
     if (a.status === "ok") { state.ai = a; renderAI(a); b.textContent = "✓ AI suggestions ready"; }
     else { $("#aibody").innerHTML = `<div class="ai-note">${esc(a.reason || "AI suggestions are unavailable right now.")} The steps in the report still apply.</div>`; b.disabled = false; b.textContent = "✦ Try again"; }
   } catch (e) {
@@ -439,7 +436,7 @@ async function loadInsights() {
     `<tr><td>${names[k] || k}</td><td>${m.cv_macro_f1?.toFixed(3)} <small>± ${m.cv_std?.toFixed(3)}</small></td><td><div class="bar"><i data-w="${(m.cv_macro_f1 / 0.6) * 100}"></i></div></td><td class="muted">${m.train_macro_f1?.toFixed(2)}</td></tr>`).join("")}</table>`;
   $("#ifam").innerHTML = `<table class="table">${i.slices_jd_family.map((s) => `<tr><td>${esc(s.slice)}<small>${s.n_jds} JDs · ${s.n} pairs</small></td><td style="width:45%"><div class="bar"><i data-w="${(s.macro_f1 / 0.8) * 100}"></i></div></td><td>${s.macro_f1.toFixed(2)}</td></tr>`).join("")}</table>`;
   const caps = { "04_model_comparison.png": "Models compared (train vs unseen JDs)", "04_leakage.png": "Leakage: why random splits overstate accuracy", "06_confusion_matrices.png": "Confusion matrices (test and strict)",
-                 "07_global_importance.png": "What drives decisions (Shapley vs permutation)", "09_ranking_matrix.png": "Challenge set: every resume vs every job", "06_by_job_family.png": "Performance by job family" };
+                 "07_global_importance.png": "What drives decisions (Shapley vs permutation)", "09_ranking_matrix.png": "Challenge set: every resume vs every job", "06_by_job_family.png": "Performance by job family", "10_drift.png": "Data drift: how far features moved from the training data" };
   $("#ifigs").innerHTML = i.figures.map((f) => `<figure><img loading="lazy" src="${API_BASE}${f}" alt="${esc(caps[f.split("/").pop()] || f)}"/><figcaption>${esc(caps[f.split("/").pop()] || "")}</figcaption></figure>`).join("");
   setTimeout(() => $$("[data-pane=insights] .bar i").forEach((b) => (b.style.width = Math.min(100, b.dataset.w) + "%")), 100);
 }
