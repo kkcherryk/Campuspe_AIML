@@ -45,15 +45,29 @@ class OnnxMiniLM:
 
         opts = ort.SessionOptions()
         opts.intra_op_num_threads = 2
+        # Free servers have 512 MB. The default arena keeps the largest buffer it ever allocated, and
+        # attention buffers grow with batch x tokens^2, so a long resume could push memory past 1 GB.
+        opts.enable_cpu_mem_arena = False
+        opts.enable_mem_pattern = False
         self.session = ort.InferenceSession(str(folder / "model.onnx"), opts, providers=["CPUExecutionProvider"])
         self.inputs = {i.name for i in self.session.get_inputs()}
         self.tok = Tokenizer.from_file(str(folder / "tokenizer.json"))
+        self.tok.no_padding()
         self.tok.enable_truncation(MAX_TOKENS)
 
+    MAX_BATCH = 16  # bounds peak memory whatever batch_size the caller asks for
+
     def encode(self, texts, batch_size: int = 64, normalize_embeddings: bool = True, **_) -> np.ndarray:
-        out = []
-        for i in range(0, len(texts), batch_size):
-            enc = self.tok.encode_batch(list(texts[i:i + batch_size]))
+        texts = list(texts)
+        if not texts:
+            return np.zeros((0, 384), dtype=np.float32)
+        enc_all = self.tok.encode_batch(texts)
+        order = np.argsort([len(e.ids) for e in enc_all], kind="stable")  # similar lengths together: less padding
+        bs = max(1, min(batch_size, self.MAX_BATCH))
+        result = np.zeros((len(texts), 384), dtype=np.float32)
+        for i in range(0, len(texts), bs):
+            idx = order[i:i + bs]
+            enc = [enc_all[j] for j in idx]
             n = max(len(e.ids) for e in enc)
             ids = np.array([e.ids + [0] * (n - len(e.ids)) for e in enc], dtype=np.int64)
             mask = np.array([e.attention_mask + [0] * (n - len(e.ids)) for e in enc], dtype=np.int64)
@@ -63,8 +77,8 @@ class OnnxMiniLM:
             vec = (hidden * m).sum(1) / np.clip(m.sum(1), 1e-9, None)
             if normalize_embeddings:
                 vec /= np.clip(np.linalg.norm(vec, axis=1, keepdims=True), 1e-12, None)
-            out.append(vec.astype(np.float32))
-        return np.concatenate(out)
+            result[idx] = vec
+        return result
 
 
 def backend() -> str:

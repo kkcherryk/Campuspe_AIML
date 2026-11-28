@@ -9,7 +9,16 @@ const state = { pair: null, result: null, demo: false, mode: "text", file: null,
 
 async function postJSON(url, body) {
   const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  return r.json();
+  return readJSON(r);
+}
+// A dropped request (server restart, proxy timeout) has an empty or HTML body: say so plainly instead of a JSON parse error.
+async function readJSON(r) {
+  const text = await r.text();
+  try { return JSON.parse(text); }
+  catch {
+    throw new Error(r.status === 413 ? "That file is too large (max 5 MB)."
+      : `The server didn't send a result (HTTP ${r.status}). It may have been waking up or restarting; please try again in a moment.`);
+  }
 }
 function guessName(resume, fallback = "Candidate") {
   const line = (resume || "").split("\n").map((l) => l.trim()).find(Boolean) || "";
@@ -140,7 +149,7 @@ $("#run").onclick = async () => {
     if (state.mode === "pdf") {
       if (!state.file) throw new Error("Choose a PDF (or .txt) resume first.");
       const fd = new FormData(); fd.append("file", state.file); fd.append("job_description", jd);
-      data = await (await fetch("/api/predict_file", { method: "POST", body: fd })).json();
+      data = await readJSON(await fetch("/api/predict_file", { method: "POST", body: fd }));
       resumeText = data.resume_text;
     } else {
       resumeText = $("#resume").value;
@@ -150,7 +159,7 @@ $("#run").onclick = async () => {
     render(data);
     if (data.status === "ok") saveHistory(data);
   } catch (e) {
-    render({ status: "error", error: { code: "CLIENT", message: e.message } });
+    render({ status: "error", error: { code: "NO_RESULT", message: e.message } });
   } finally { steps(false); btn.disabled = false; btn.classList.remove("loading"); btn.textContent = "Analyze match"; }
 };
 
@@ -343,7 +352,7 @@ $("#rrun").onclick = async () => {
   btn.classList.add("loading"); btn.textContent = `Scoring ${state.rfiles.length}…`; $("#rinfo").textContent = "";
   try {
     const fd = new FormData(); state.rfiles.forEach((f) => fd.append("files", f)); fd.append("job_description", jd);
-    const r = await (await fetch("/api/rank", { method: "POST", body: fd })).json();
+    const r = await readJSON(await fetch("/api/rank", { method: "POST", body: fd }));
     $("#rres").classList.remove("hidden"); $("#rcount").textContent = `${r.ranked.length} ranked${r.errors.length ? ` · ${r.errors.length} skipped` : ""}`;
     $("#rtable").innerHTML = `<table class="table"><tr><th>#</th><th>Candidate</th><th>Score</th><th style="width:28%"></th><th>Label</th><th>Mandatory</th><th>Top gaps</th></tr>
       ${r.ranked.map((c, i) => `<tr class="clickable" data-i="${i}"><td><span class="medal ${i === 0 ? "g" : ""}">${c.rank}</span></td><td><b>${esc(c.candidate)}</b><small>${esc(c.file)}</small></td>
