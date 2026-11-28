@@ -28,11 +28,12 @@ from talentlens.api.report import candidate_name
 from talentlens.config import ROOT
 
 log = logging.getLogger("profiloe.ai")
-# general chat models first; a reasoning model last (it may use the token budget for thinking)
-MODELS = ["google/gemma-3-12b-it", "qwen/qwen2.5-coder-32b-instruct", "z-ai/glm-5.3-flash",
-          "minimaxai/minimax-m3.1-flash", "nvidia/nemotron-3.5-lightning-30b-a3b"]
+# Models on NVIDIA's API that answer for this account (gemma-3 isn't enabled for it; qwen2.5-coder was retired
+# in May 2026). They are reasoning models, so thinking is switched off below or they spend the budget on it.
+MODELS = ["nvidia/nemotron-3.5-lightning-30b-a3b", "minimaxai/minimax-m3.1-flash", "z-ai/glm-5.3-flash"]
+NO_THINKING = {"chat_template_kwargs": {"enable_thinking": False, "thinking": False}}
 DEFAULT_BASE = "https://integrate.api.nvidia.com/v1"
-TIMEOUT = 45
+TIMEOUT = 60
 
 
 def _load_dotenv() -> None:
@@ -109,7 +110,9 @@ def facts(result: dict, resume: str) -> dict:
     }
 
 
-SYSTEM = """You are a careful career coach. You receive verified facts about one resume checked against one job.
+SYSTEM = """/no_think
+Answer directly with the JSON; do not think out loud. Keep every item short.
+You are a careful career coach. You receive verified facts about one resume checked against one job.
 Rules:
 - Use ONLY the facts given. Never invent skills, employers, degrees or numbers.
 - The score and label come from a separate ML model. Do not change, re-judge or argue with them.
@@ -131,9 +134,13 @@ def _call(messages: list[dict]) -> tuple[str, str]:
     key = os.environ["NVIDIA_API_KEY"]
     models = [os.environ["PROFILOE_LLM_MODEL"]] if os.environ.get("PROFILOE_LLM_MODEL") else MODELS
     last = None
-    for model in models:
+    attempts = [(m, extra) for m in models for extra in (NO_THINKING, {})]  # retry plainly if a model rejects the option
+    tried_plain = set()
+    for model, extra in attempts:
+        if not extra and model not in tried_plain:
+            continue  # only fall back to the plain request when the no-thinking one was rejected (HTTP 400/422)
         body = json.dumps({"model": model, "messages": messages, "temperature": 0.2, "top_p": 0.7,
-                           "max_tokens": 2000, "stream": False}).encode()
+                           "max_tokens": 3000, "stream": False, **extra}).encode()
         req = urllib.request.Request(f"{base}/chat/completions", body,
                                      {"Authorization": f"Bearer {key}", "Content-Type": "application/json", "Accept": "application/json"})
         try:
@@ -150,6 +157,8 @@ def _call(messages: list[dict]) -> tuple[str, str]:
             log.warning("AI: %s: %s", last, err.read()[:200])
             if err.code in (401, 403):
                 break  # bad key: other models won't help
+            if err.code in (400, 422) and extra:
+                tried_plain.add(model)  # the model doesn't accept chat_template_kwargs: retry it without
         except Exception as err:  # timeout, network
             last = f"{type(err).__name__} from {model}"
             log.warning("AI: %s", last)
