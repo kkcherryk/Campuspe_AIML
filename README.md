@@ -2,7 +2,7 @@
 
 **Resume ↔ job suitability prediction, with the evidence behind every score.**
 
-**Live demo: https://profiloe.onrender.com** (free instance: the first visit after a quiet spell takes about a minute to wake up)
+**Live demo: https://profiloe.web.app** (front end on Firebase Hosting, API on Render's free tier at https://profiloe.onrender.com: the first request after a quiet spell takes about a minute while the API wakes up)
 
 Give it a resume (text or PDF) and a job description. It returns:
 - a **0–100 matching score**
@@ -85,7 +85,10 @@ Interactive API docs: http://localhost:8000/docs
 
 ### Deploy
 
-The repository deploys as one Docker web service (`Dockerfile`). `render.yaml` sets it up as a free Render service: New → Blueprint → pick this repo.
+Two free pieces:
+
+- **API on Render.** The repository deploys as one Docker web service (`Dockerfile`), and `render.yaml` sets it up as a free Render service (New → Blueprint → pick this repo). The service also serves the page itself, so https://profiloe.onrender.com works on its own.
+- **Front end on Firebase Hosting.** `python deploy/firebase/build.py https://profiloe.onrender.com` copies `ui/` into `deploy/firebase/public` and writes the API address into `static/config.js`. Then `firebase deploy --only hosting` (run in `deploy/firebase`) publishes it to https://profiloe.web.app. The API allows cross-origin calls, so the same page works from either host.
 
 - The server runs MiniLM on **ONNX Runtime** (`TALENTLENS_EMBED_BACKEND=onnx`), not PyTorch. That brings memory from about 600 MB down to about 430 MB, so it fits a free 512 MB instance, and the image needs no PyTorch.
 - It's the same model: `deploy/fetch_onnx.py` downloads the official ONNX export of the same MiniLM snapshot used in training. `tests/test_onnx_parity.py` checks the vectors match, and all 49 challenge pairs give identical scores, labels and confidence sets on both backends.
