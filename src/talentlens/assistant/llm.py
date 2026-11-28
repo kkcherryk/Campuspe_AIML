@@ -18,6 +18,7 @@ No key, a timeout or a bad reply all return {"status": "unavailable"}; the app t
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 import urllib.error
@@ -26,7 +27,10 @@ import urllib.request
 from talentlens.api.report import candidate_name
 from talentlens.config import ROOT
 
-MODELS = ["google/gemma-3-12b-it", "nvidia/nemotron-3.5-lightning-30b-a3b", "qwen/qwen2.5-coder-32b-instruct"]
+log = logging.getLogger("profiloe.ai")
+# general chat models first; a reasoning model last (it may use the token budget for thinking)
+MODELS = ["google/gemma-3-12b-it", "qwen/qwen2.5-coder-32b-instruct", "z-ai/glm-5.3-flash",
+          "minimaxai/minimax-m3.1-flash", "nvidia/nemotron-3.5-lightning-30b-a3b"]
 DEFAULT_BASE = "https://integrate.api.nvidia.com/v1"
 TIMEOUT = 45
 
@@ -129,26 +133,52 @@ def _call(messages: list[dict]) -> tuple[str, str]:
     last = None
     for model in models:
         body = json.dumps({"model": model, "messages": messages, "temperature": 0.2, "top_p": 0.7,
-                           "max_tokens": 1200, "stream": False}).encode()
+                           "max_tokens": 2000, "stream": False}).encode()
         req = urllib.request.Request(f"{base}/chat/completions", body,
                                      {"Authorization": f"Bearer {key}", "Content-Type": "application/json", "Accept": "application/json"})
         try:
             with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
                 data = json.loads(r.read())
-            return data["choices"][0]["message"]["content"] or "", model
+            content = (data["choices"][0]["message"].get("content") or "")
+            if _parse(content):
+                return content, model
+            # reasoning models can spend the whole budget "thinking" and return no answer: try the next model
+            last = f"no usable JSON from {model}"
+            log.warning("AI: %s (finish=%s): %r", last, data["choices"][0].get("finish_reason"), content[:200])
         except urllib.error.HTTPError as err:
             last = f"HTTP {err.code} from {model}"
+            log.warning("AI: %s: %s", last, err.read()[:200])
             if err.code in (401, 403):
                 break  # bad key: other models won't help
         except Exception as err:  # timeout, network
             last = f"{type(err).__name__} from {model}"
+            log.warning("AI: %s", last)
     raise RuntimeError(last or "no model answered")
 
 
+KEYS = {"summary", "strengths", "gaps", "suggestions", "rewrites", "learning_plan"}
+
+
 def _parse(text: str) -> dict:
-    text = re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
+    """The JSON object in a reply: tolerates <think> blocks, code fences, a wrapper object and odd key case."""
+    text = re.sub(r"<think>.*?</think>", "", text or "", flags=re.S).strip()
     m = re.search(r"\{.*\}", text, re.S)
-    return json.loads(m.group(0)) if m else {}
+    if not m:
+        return {}
+    try:
+        obj = json.loads(m.group(0))
+    except json.JSONDecodeError:
+        try:  # common slip: trailing commas
+            obj = json.loads(re.sub(r",\s*([}\]])", r"\1", m.group(0)))
+        except json.JSONDecodeError:
+            return {}
+    if not isinstance(obj, dict):
+        return {}
+    obj = {str(k).strip().lower().replace(" ", "_"): v for k, v in obj.items()}
+    if not KEYS & obj.keys():  # e.g. {"response": {...}}
+        inner = next((v for v in obj.values() if isinstance(v, dict) and KEYS & {str(k).lower() for k in v}), None)
+        obj = {str(k).lower(): v for k, v in inner.items()} if inner else {}
+    return obj
 
 
 def _strs(xs, n, maxlen=260) -> list[str]:
@@ -188,7 +218,10 @@ def ai_suggestions(result: dict, resume: str) -> dict:
     try:
         text, model = _call([{"role": "system", "content": SYSTEM},
                              {"role": "user", "content": "Facts:\n" + json.dumps(f, ensure_ascii=False, indent=1)}])
-        out = verify(_parse(text), f)
+        raw = _parse(text)
+        out = verify(raw, f)
+        if not (out["summary"] or out["suggestions"] or out["gaps"]):
+            log.warning("AI: reply from %s had no usable fields (keys=%s): %r", model, sorted(raw), text[:300])
     except Exception as err:
         return {"status": "unavailable", "reason": f"The AI service didn't answer ({str(err)[:80]}). Showing the built-in advice instead."}
     if not (out["summary"] or out["suggestions"] or out["gaps"]):
