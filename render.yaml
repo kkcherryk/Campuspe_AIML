@@ -1,0 +1,9 @@
+# Render Blueprint: one free Docker web service built from this repository.
+services:
+  - type: web
+    name: profiloe
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true

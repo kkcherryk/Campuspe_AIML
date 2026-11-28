@@ -28,8 +28,56 @@ THRESHOLD_FILE = ROOT / "models" / "semantic_threshold.json"
 DEFAULT_THRESHOLD = 0.60  # used only if calibration has not been run
 
 
+ONNX_DIR = ROOT / "models" / "minilm_onnx"
+MAX_TOKENS = 256  # all-MiniLM-L6-v2's max_seq_length in sentence-transformers
+
+
+class OnnxMiniLM:
+    """The same MiniLM model run with ONNX Runtime instead of PyTorch (about half the memory, no torch install).
+
+    Reproduces sentence-transformers exactly: tokenise (truncate at 256), mean-pool over real tokens,
+    L2-normalise. tests/test_onnx_parity.py checks both backends give the same vectors.
+    """
+
+    def __init__(self, folder: Path = ONNX_DIR):
+        import onnxruntime as ort
+        from tokenizers import Tokenizer
+
+        opts = ort.SessionOptions()
+        opts.intra_op_num_threads = 2
+        self.session = ort.InferenceSession(str(folder / "model.onnx"), opts, providers=["CPUExecutionProvider"])
+        self.inputs = {i.name for i in self.session.get_inputs()}
+        self.tok = Tokenizer.from_file(str(folder / "tokenizer.json"))
+        self.tok.enable_truncation(MAX_TOKENS)
+
+    def encode(self, texts, batch_size: int = 64, normalize_embeddings: bool = True, **_) -> np.ndarray:
+        out = []
+        for i in range(0, len(texts), batch_size):
+            enc = self.tok.encode_batch(list(texts[i:i + batch_size]))
+            n = max(len(e.ids) for e in enc)
+            ids = np.array([e.ids + [0] * (n - len(e.ids)) for e in enc], dtype=np.int64)
+            mask = np.array([e.attention_mask + [0] * (n - len(e.ids)) for e in enc], dtype=np.int64)
+            feed = {"input_ids": ids, "attention_mask": mask, "token_type_ids": np.zeros_like(ids)}
+            hidden = self.session.run(None, {k: v for k, v in feed.items() if k in self.inputs})[0]
+            m = mask[..., None].astype(np.float32)
+            vec = (hidden * m).sum(1) / np.clip(m.sum(1), 1e-9, None)
+            if normalize_embeddings:
+                vec /= np.clip(np.linalg.norm(vec, axis=1, keepdims=True), 1e-12, None)
+            out.append(vec.astype(np.float32))
+        return np.concatenate(out)
+
+
+def backend() -> str:
+    """'onnx' when TALENTLENS_EMBED_BACKEND=onnx (the deployed server), otherwise sentence-transformers."""
+    import os
+
+    return os.environ.get("TALENTLENS_EMBED_BACKEND", "torch").lower()
+
+
 @lru_cache(maxsize=1)
 def _model():
+    if backend() == "onnx":
+        return OnnxMiniLM()
     import logging
 
     logging.getLogger("sentence_transformers").setLevel(logging.ERROR)

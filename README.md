@@ -81,6 +81,15 @@ Interactive API docs: http://localhost:8000/docs
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
+### Deploy
+
+The repository deploys as one Docker web service (`Dockerfile`). `render.yaml` sets it up as a free Render service: New → Blueprint → pick this repo.
+
+- The server runs MiniLM on **ONNX Runtime** (`TALENTLENS_EMBED_BACKEND=onnx`), not PyTorch. That brings memory from about 600 MB down to about 430 MB, so it fits a free 512 MB instance, and the image needs no PyTorch.
+- It's the same model: `deploy/fetch_onnx.py` downloads the official ONNX export of the same MiniLM snapshot used in training. `tests/test_onnx_parity.py` checks the vectors match, and all 49 challenge pairs give identical scores, labels and confidence sets on both backends.
+- `deploy/requirements-deploy.txt` lists only what the server needs, pinned to the training versions so `final_model.joblib` loads identically.
+- Free instances sleep when idle, so the first request after a pause takes about a minute, and they have a small CPU share, so a prediction is slower than on a laptop.
+
 ---
 
 ## How it works

@@ -19,3 +19,6 @@ reports/label_audit_sample.csv
 
 # local tool config
 .claude/
+
+# ONNX copy of MiniLM (90 MB): downloaded by deploy/fetch_onnx.py, not committed
+models/minilm_onnx/
