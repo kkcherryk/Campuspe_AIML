@@ -1,53 +1,53 @@
 {
   "test": {
-    "macro_f1": 0.4604,
-    "accuracy": 0.5147,
-    "balanced_accuracy": 0.4719,
-    "weighted_f1": 0.5051,
-    "f1_Unsuitable": 0.643,
-    "f1_Partially Suitable": 0.4677,
-    "f1_Suitable": 0.2707,
-    "precision_Unsuitable": 0.6378,
-    "precision_Partially Suitable": 0.4094,
-    "precision_Suitable": 0.3462,
-    "recall_Unsuitable": 0.6482,
-    "recall_Partially Suitable": 0.5452,
-    "recall_Suitable": 0.2222,
-    "log_loss": 0.9714,
-    "roc_auc_ovr": 0.6721,
-    "brier_suitable_vs_rest": 0.1821,
-    "ece": 0.0484,
-    "score_spearman": 0.3136
+    "macro_f1": 0.4742,
+    "accuracy": 0.5203,
+    "balanced_accuracy": 0.4756,
+    "weighted_f1": 0.5162,
+    "f1_Unsuitable": 0.6453,
+    "f1_Partially Suitable": 0.4471,
+    "f1_Suitable": 0.3302,
+    "precision_Unsuitable": 0.6329,
+    "precision_Partially Suitable": 0.4329,
+    "precision_Suitable": 0.3584,
+    "recall_Unsuitable": 0.6583,
+    "recall_Partially Suitable": 0.4623,
+    "recall_Suitable": 0.3062,
+    "log_loss": 0.9708,
+    "roc_auc_ovr": 0.672,
+    "brier_suitable_vs_rest": 0.1822,
+    "ece": 0.0461,
+    "score_spearman": 0.3167
   },
   "strict": {
-    "macro_f1": 0.4638,
-    "accuracy": 0.4947,
-    "balanced_accuracy": 0.4671,
-    "weighted_f1": 0.5038,
-    "f1_Unsuitable": 0.619,
-    "f1_Partially Suitable": 0.4088,
-    "f1_Suitable": 0.3636,
-    "precision_Unsuitable": 0.6809,
-    "precision_Partially Suitable": 0.37,
-    "precision_Suitable": 0.3511,
-    "recall_Unsuitable": 0.5674,
-    "recall_Partially Suitable": 0.4568,
-    "recall_Suitable": 0.377,
+    "macro_f1": 0.4547,
+    "accuracy": 0.4823,
+    "balanced_accuracy": 0.4647,
+    "weighted_f1": 0.4907,
+    "f1_Unsuitable": 0.6085,
+    "f1_Partially Suitable": 0.3489,
+    "f1_Suitable": 0.4068,
+    "precision_Unsuitable": 0.6709,
+    "precision_Partially Suitable": 0.3522,
+    "precision_Suitable": 0.3468,
+    "recall_Unsuitable": 0.5567,
+    "recall_Partially Suitable": 0.3457,
+    "recall_Suitable": 0.4918,
     "log_loss": 0.9925,
-    "roc_auc_ovr": 0.6541,
+    "roc_auc_ovr": 0.6557,
     "brier_suitable_vs_rest": 0.163,
-    "ece": 0.0464,
-    "score_spearman": 0.3403
+    "ece": 0.0295,
+    "score_spearman": 0.3414
   },
   "external": {
     "n": 622,
     "n_match": 464,
-    "roc_auc_score_match_vs_random_jd": 0.5796,
-    "spearman_score_vs_gpt4o": 0.54,
-    "mean_score_match": 46.2,
-    "mean_score_mismatch": 43.0,
-    "share_predicted_unsuitable_match": 0.198,
-    "share_predicted_unsuitable_mismatch": 0.386,
+    "roc_auc_score_match_vs_random_jd": 0.5841,
+    "spearman_score_vs_gpt4o": 0.5408,
+    "mean_score_match": 47.2,
+    "mean_score_mismatch": 43.6,
+    "share_predicted_unsuitable_match": 0.185,
+    "share_predicted_unsuitable_mismatch": 0.373,
     "roc_auc_tfidf_only": 0.6228
   },
   "slices": {
@@ -56,64 +56,64 @@
         "slice": "Software Engineering",
         "n": 391,
         "n_jds": 13,
-        "macro_f1": 0.518,
-        "accuracy": 0.54,
+        "macro_f1": 0.509,
+        "accuracy": 0.535,
         "share_suitable_true": 0.315,
-        "share_suitable_pred": 0.21
+        "share_suitable_pred": 0.312
       },
       {
         "slice": "Data & Analytics",
         "n": 362,
         "n_jds": 9,
-        "macro_f1": 0.355,
-        "accuracy": 0.384,
+        "macro_f1": 0.371,
+        "accuracy": 0.392,
         "share_suitable_true": 0.257,
-        "share_suitable_pred": 0.287
+        "share_suitable_pred": 0.315
       },
       {
         "slice": "Accounting & Finance",
         "n": 311,
         "n_jds": 24,
-        "macro_f1": 0.606,
-        "accuracy": 0.666,
+        "macro_f1": 0.645,
+        "accuracy": 0.695,
         "share_suitable_true": 0.299,
-        "share_suitable_pred": 0.116
+        "share_suitable_pred": 0.161
       },
       {
         "slice": "Project & Product Management",
         "n": 291,
         "n_jds": 8,
-        "macro_f1": 0.404,
+        "macro_f1": 0.428,
         "accuracy": 0.526,
         "share_suitable_true": 0.203,
-        "share_suitable_pred": 0.038
+        "share_suitable_pred": 0.076
       },
       {
         "slice": "Other",
         "n": 94,
         "n_jds": 2,
-        "macro_f1": 0.25,
-        "accuracy": 0.447,
+        "macro_f1": 0.293,
+        "accuracy": 0.457,
         "share_suitable_true": 0.287,
-        "share_suitable_pred": 0.0
+        "share_suitable_pred": 0.053
       },
       {
         "slice": "Engineering & Trades",
         "n": 70,
         "n_jds": 7,
-        "macro_f1": 0.477,
+        "macro_f1": 0.479,
         "accuracy": 0.614,
         "share_suitable_true": 0.086,
-        "share_suitable_pred": 0.143
+        "share_suitable_pred": 0.157
       },
       {
         "slice": "HR & Recruiting",
         "n": 68,
         "n_jds": 1,
-        "macro_f1": 0.246,
-        "accuracy": 0.338,
+        "macro_f1": 0.236,
+        "accuracy": 0.324,
         "share_suitable_true": 0.0,
-        "share_suitable_pred": 0.206
+        "share_suitable_pred": 0.265
       }
     ],
     "resume_family": [
@@ -121,73 +121,73 @@
         "slice": "Data & Analytics",
         "n": 396,
         "n_jds": 57,
-        "macro_f1": 0.427,
-        "accuracy": 0.482,
+        "macro_f1": 0.422,
+        "accuracy": 0.47,
         "share_suitable_true": 0.199,
-        "share_suitable_pred": 0.215
+        "share_suitable_pred": 0.255
       },
       {
         "slice": "Sales & Marketing",
         "n": 319,
         "n_jds": 58,
-        "macro_f1": 0.41,
-        "accuracy": 0.48,
+        "macro_f1": 0.418,
+        "accuracy": 0.473,
         "share_suitable_true": 0.254,
-        "share_suitable_pred": 0.135
+        "share_suitable_pred": 0.201
       },
       {
         "slice": "Accounting & Finance",
         "n": 295,
         "n_jds": 54,
-        "macro_f1": 0.495,
-        "accuracy": 0.525,
+        "macro_f1": 0.522,
+        "accuracy": 0.542,
         "share_suitable_true": 0.278,
-        "share_suitable_pred": 0.146
+        "share_suitable_pred": 0.197
       },
       {
         "slice": "Software Engineering",
         "n": 199,
         "n_jds": 45,
-        "macro_f1": 0.492,
-        "accuracy": 0.523,
+        "macro_f1": 0.53,
+        "accuracy": 0.568,
         "share_suitable_true": 0.377,
-        "share_suitable_pred": 0.226
+        "share_suitable_pred": 0.332
       },
       {
         "slice": "Engineering & Trades",
         "n": 144,
         "n_jds": 57,
-        "macro_f1": 0.54,
-        "accuracy": 0.701,
+        "macro_f1": 0.562,
+        "accuracy": 0.715,
         "share_suitable_true": 0.139,
-        "share_suitable_pred": 0.111
+        "share_suitable_pred": 0.125
       },
       {
         "slice": "QA & Testing",
         "n": 88,
         "n_jds": 28,
-        "macro_f1": 0.45,
-        "accuracy": 0.489,
+        "macro_f1": 0.464,
+        "accuracy": 0.5,
         "share_suitable_true": 0.318,
-        "share_suitable_pred": 0.125
+        "share_suitable_pred": 0.193
       },
       {
         "slice": "Healthcare",
         "n": 72,
         "n_jds": 30,
-        "macro_f1": 0.328,
-        "accuracy": 0.444,
+        "macro_f1": 0.33,
+        "accuracy": 0.431,
         "share_suitable_true": 0.25,
-        "share_suitable_pred": 0.069
+        "share_suitable_pred": 0.125
       },
       {
         "slice": "Administrative",
         "n": 46,
         "n_jds": 25,
-        "macro_f1": 0.369,
+        "macro_f1": 0.379,
         "accuracy": 0.609,
         "share_suitable_true": 0.196,
-        "share_suitable_pred": 0.109
+        "share_suitable_pred": 0.13
       }
     ],
     "family_relation": [
@@ -195,19 +195,19 @@
         "slice": "different family",
         "n": 1158,
         "n_jds": 66,
-        "macro_f1": 0.418,
-        "accuracy": 0.537,
+        "macro_f1": 0.42,
+        "accuracy": 0.535,
         "share_suitable_true": 0.211,
-        "share_suitable_pred": 0.101
+        "share_suitable_pred": 0.149
       },
       {
         "slice": "same family",
         "n": 441,
         "n_jds": 46,
-        "macro_f1": 0.435,
-        "accuracy": 0.456,
+        "macro_f1": 0.458,
+        "accuracy": 0.481,
         "share_suitable_true": 0.365,
-        "share_suitable_pred": 0.324
+        "share_suitable_pred": 0.395
       }
     ],
     "experience_info": [
@@ -215,92 +215,92 @@
         "slice": "both stated",
         "n": 944,
         "n_jds": 38,
-        "macro_f1": 0.528,
-        "accuracy": 0.573,
+        "macro_f1": 0.539,
+        "accuracy": 0.581,
         "share_suitable_true": 0.246,
-        "share_suitable_pred": 0.151
+        "share_suitable_pred": 0.208
       },
       {
         "slice": "JD: no years",
         "n": 623,
         "n_jds": 28,
-        "macro_f1": 0.368,
-        "accuracy": 0.437,
+        "macro_f1": 0.386,
+        "accuracy": 0.438,
         "share_suitable_true": 0.262,
-        "share_suitable_pred": 0.165
+        "share_suitable_pred": 0.215
       },
       {
         "slice": "resume: no years",
         "n": 32,
         "n_jds": 22,
-        "macro_f1": 0.229,
-        "accuracy": 0.312,
+        "macro_f1": 0.258,
+        "accuracy": 0.344,
         "share_suitable_true": 0.312,
-        "share_suitable_pred": 0.438
+        "share_suitable_pred": 0.5
       }
     ],
     "conformal_set_size": [
       {
         "slice": "2",
-        "n": 704,
+        "n": 703,
         "n_jds": 64,
-        "macro_f1": 0.43,
-        "accuracy": 0.469,
-        "share_suitable_true": 0.264,
-        "share_suitable_pred": 0.232
+        "macro_f1": 0.425,
+        "accuracy": 0.461,
+        "share_suitable_true": 0.269,
+        "share_suitable_pred": 0.272
       },
       {
         "slice": "3",
-        "n": 460,
-        "n_jds": 52,
-        "macro_f1": 0.333,
-        "accuracy": 0.417,
-        "share_suitable_true": 0.337,
-        "share_suitable_pred": 0.198
+        "n": 462,
+        "n_jds": 51,
+        "macro_f1": 0.397,
+        "accuracy": 0.446,
+        "share_suitable_true": 0.325,
+        "share_suitable_pred": 0.327
       },
       {
         "slice": "1",
-        "n": 435,
-        "n_jds": 63,
-        "macro_f1": 0.282,
-        "accuracy": 0.692,
-        "share_suitable_true": 0.147,
-        "share_suitable_pred": 0.014
+        "n": 434,
+        "n_jds": 62,
+        "macro_f1": 0.274,
+        "accuracy": 0.696,
+        "share_suitable_true": 0.152,
+        "share_suitable_pred": 0.009
       }
     ]
   },
   "confusion_test": [
     [
-      516,
-      159,
-      121
+      524,
+      127,
+      145
     ],
     [
-      132,
-      217,
-      49
+      137,
+      184,
+      77
     ],
     [
-      161,
-      154,
-      90
+      167,
+      114,
+      124
     ]
   ],
   "confusion_strict": [
     [
-      160,
-      77,
-      45
+      157,
+      66,
+      59
     ],
     [
-      48,
-      74,
-      40
+      52,
+      56,
+      54
     ],
     [
-      27,
-      49,
-      46
+      25,
+      37,
+      60
     ]
   ]
 }

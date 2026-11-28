@@ -104,14 +104,14 @@ Every number below is on data the model never trained on. The dataset is noisy: 
 |---|---|---|
 | Always "Unsuitable" / random guess | 0.22 / 0.33–0.35 | lower bounds |
 | Keyword matching (TF-IDF) baseline | 0.38 | what a plain ATS keyword matcher does |
-| **Test: unseen job descriptions** | **0.460** | ROC-AUC 0.67, calibration error (ECE) 0.048 |
-| **Strict: unseen resumes and unseen JDs** | **0.464** | closest to CampusPe's hidden evaluation |
+| **Test: unseen job descriptions** | **0.474** | ROC-AUC 0.67, calibration error (ECE) 0.046 |
+| **Strict: unseen resumes and unseen JDs** | **0.455** | closest to CampusPe's hidden evaluation |
 | External dataset (different source) | ROC-AUC 0.58 | weakest result: domain shift (see docs/06) |
 | Hand-written challenge set (7 domains) | matching JD ranked first for **7 / 7** resumes | including nurse, teacher and chef, which are rare in training |
 
 Highlights from the experiments:
 - **Leakage demo.** A model that only knows *which* resume and JD it's looking at, without reading them, scores 0.62 on a random split and 0.36 on a JD-grouped split. Our real model barely changes between the two, because it isn't memorising.
-- **A robustness bug, found and fixed.** The first models learned a resume-length shortcut and called a near-perfect short resume "Unsuitable, high confidence". After removing length features, clipping inputs and re-running everything, that resume scores 68 → Suitable.
+- **A robustness bug, found and fixed.** The first models learned a resume-length shortcut and called a near-perfect short resume "Unsuitable, high confidence". After removing length features, clipping inputs and re-running everything, that resume scores 66 → Suitable.
 - **Behaviour tests.** Removing a required skill never raises the score. Raising the experience requirement never raises it. Changing only the candidate's name moves it by at most 0.2 points.
 - **Explanations are faithful.** Exact Shapley values add up perfectly, and the group named as the biggest driver really is the biggest in 99% of cases.
 

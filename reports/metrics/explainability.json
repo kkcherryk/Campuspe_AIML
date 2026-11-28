@@ -1,66 +1,66 @@
 {
   "mean_abs_group_shapley": {
-    "experience": 7.01,
-    "education": 4.69,
-    "semantic": 4.56,
-    "skills": 3.85,
-    "context": 2.47
+    "experience": 6.33,
+    "semantic": 4.66,
+    "education": 4.5,
+    "skills": 3.91,
+    "context": 2.49
   },
   "mean_group_shapley_by_true_label": {
     "Partially Suitable": {
-      "skills": 1.64,
-      "experience": -3.46,
-      "education": 5.3,
-      "semantic": 1.77,
-      "context": 3.1
+      "skills": 2.05,
+      "experience": -3.01,
+      "education": 5.1,
+      "semantic": 1.75,
+      "context": 3.14
     },
     "Suitable": {
-      "skills": 4.01,
-      "experience": -5.75,
-      "education": 4.55,
-      "semantic": 0.02,
-      "context": 2.37
+      "skills": 4.2,
+      "experience": -5.17,
+      "education": 4.37,
+      "semantic": 0.31,
+      "context": 2.39
     },
     "Unsuitable": {
-      "skills": 1.44,
-      "experience": -6.92,
-      "education": 4.49,
-      "semantic": -1.24,
-      "context": 1.2
+      "skills": 1.69,
+      "experience": -6.23,
+      "education": 4.29,
+      "semantic": -1.12,
+      "context": 1.22
     }
   },
   "grouped_permutation_importance": {
     "skills": {
-      "macro_f1_drop": 0.0475,
-      "macro_f1_drop_std": 0.0064,
-      "log_loss_rise": 0.0341
+      "macro_f1_drop": 0.0613,
+      "macro_f1_drop_std": 0.0038,
+      "log_loss_rise": 0.0345
     },
     "experience": {
-      "macro_f1_drop": 0.0431,
-      "macro_f1_drop_std": 0.0069,
-      "log_loss_rise": 0.0457
+      "macro_f1_drop": 0.0464,
+      "macro_f1_drop_std": 0.0103,
+      "log_loss_rise": 0.0435
     },
     "education": {
-      "macro_f1_drop": -0.0027,
-      "macro_f1_drop_std": 0.0049,
-      "log_loss_rise": 0.0068
+      "macro_f1_drop": 0.002,
+      "macro_f1_drop_std": 0.0045,
+      "log_loss_rise": 0.0064
     },
     "semantic": {
-      "macro_f1_drop": 0.0101,
-      "macro_f1_drop_std": 0.0088,
-      "log_loss_rise": 0.0169
+      "macro_f1_drop": 0.0181,
+      "macro_f1_drop_std": 0.0039,
+      "log_loss_rise": 0.0181
     },
     "context": {
-      "macro_f1_drop": 0.0136,
-      "macro_f1_drop_std": 0.0033,
-      "log_loss_rise": 0.0129
+      "macro_f1_drop": 0.0159,
+      "macro_f1_drop_std": 0.0061,
+      "log_loss_rise": 0.0128
     }
   },
-  "baseline_test_macro_f1": 0.4604,
+  "baseline_test_macro_f1": 0.4742,
   "faithfulness": {
-    "share_top_group_moves_score_more_than_random_group": 0.99,
-    "mean_abs_change_top_group": 9.67,
-    "mean_abs_change_random_group": 2.93,
+    "share_top_group_moves_score_more_than_random_group": 0.987,
+    "mean_abs_change_top_group": 9.23,
+    "mean_abs_change_random_group": 2.94,
     "max_additivity_error": 0.0
   },
   "n_pairs_shapley": 300

@@ -25,6 +25,7 @@ MIN_RESUME_WORDS, WARN_RESUME_WORDS = 15, 80
 MIN_JD_WORDS, WARN_JD_WORDS = 8, 40
 
 _SPACED = re.compile(r"\b(?:[A-Za-z] ){3,}[A-Za-z]\b")
+_WORD = re.compile(r"[A-Za-z0-9][A-Za-z0-9+#.'/-]*")
 # Only phrases typical of job ads. Plain nouns like "requirements" or "responsibilities" were removed:
 # business analysts and HR staff use them in their own resumes (4.5% false warnings in testing).
 _JD_CUES = re.compile(r"we are looking for|we're looking for|we are seeking|\byou will\b|\byou'll\b|about us|"
@@ -101,9 +102,14 @@ def has_resume_content(text: str) -> bool:
 
 def has_job_content(text: str) -> bool:
     from talentlens.nlp.experience import required_years
+    from talentlens.nlp.requirements import skill_list_items
     from talentlens.nlp.taxonomy import get_matcher
 
-    return bool(get_matcher().extract(text) or required_years(text) is not None or len(_JD_CUES.findall(text)) >= 2)
+    m = get_matcher()
+    items = skill_list_items(text)
+    if items and any(m.lookup(i) for i in items):
+        return True
+    return bool(m.extract(text) or required_years(text) is not None or len(_JD_CUES.findall(text)) >= 2)
 
 
 def _doc_type_scores(text: str) -> tuple[int, int]:
@@ -128,14 +134,21 @@ def validate(resume: object, jd: object) -> Check:
         c.warn("PDF_TEXT_PARTLY_UNREADABLE", f"{n_glyph} pieces of the resume could not be decoded (the PDF's font has no "
                                              "character map). Some content may be missing; consider pasting the text.")
 
-    rw, jw = len(r.split()), len(j.split())
+    # count words properly: "sql,ai,python" is 3 words, not 1
+    rw, jw = len(_WORD.findall(r)), len(_WORD.findall(j))
     if rw < MIN_RESUME_WORDS:
         return c.fail("RESUME_TOO_SHORT", f"The resume has only {rw} words; at least {MIN_RESUME_WORDS} are needed.")
-    if jw < MIN_JD_WORDS:
-        return c.fail("JOB_DESCRIPTION_TOO_SHORT", f"The job description has only {jw} words; at least {MIN_JD_WORDS} are needed.")
+    from talentlens.nlp.requirements import skill_list_items
+    is_list = skill_list_items(j) is not None
+    if jw < MIN_JD_WORDS and not (is_list and jw >= 2):
+        return c.fail("JOB_DESCRIPTION_TOO_SHORT", f"The job description has only {jw} words; at least {MIN_JD_WORDS} are "
+                                                   "needed (or a comma-separated list of skills).")
     if rw < WARN_RESUME_WORDS:
         c.warn("SHORT_RESUME", f"The resume is very short ({rw} words); the prediction relies on little evidence.")
-    if jw < WARN_JD_WORDS:
+    if is_list:
+        c.warn("JD_IS_SKILL_LIST", "The job description is a list of skills, so experience, education and context "
+                                   "requirements are unknown. The prediction relies on skills and overall similarity.")
+    elif jw < WARN_JD_WORDS:
         c.warn("SHORT_JOB_DESCRIPTION", f"The job description is very short ({jw} words); requirements may be incomplete.")
 
     for name, text, code in (("resume", r, "UNREADABLE_RESUME"), ("job description", j, "UNREADABLE_JOB_DESCRIPTION")):

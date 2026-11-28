@@ -24,9 +24,9 @@ The engineered features are grouped into **skills, experience, education, semant
 
 | Job | Score | Attribution vs typical pair (35) |
 |---|---|---|
-| Matching Data Scientist | 68.4, Suitable | semantic **+12.8**, skills **+12.8**, field/context +6.5, education +1.0 |
-| Senior Data Engineer (8+ yrs, Spark/Kafka/Scala) | 31.5, Unsuitable | **experience −13.8**, field/context +6.9, semantic +3.6, skills −2.0 |
-| ICU Nurse | 15.7, Unsuitable | **experience −11.0**, **semantic −7.9**, skills −1.6 |
+| Matching Data Scientist | 66.3, Suitable | skills **+12.9**, semantic **+11.8**, field/context +6.5, education +0.9 |
+| Senior Data Engineer (8+ yrs, Spark/Kafka/Scala) | 32.2, Unsuitable | **experience −13.0**, field/context +7.0, semantic +4.1, skills −1.6 |
+| ICU Nurse | 15.8, Unsuitable | **experience −9.7**, **semantic −8.0**, skills −1.8 |
 
 For the senior role, the strongest single driver is "meets experience requirement" (−23 points if set to typical). That matches the evidence: 4 years against 8 required is a confirmed mismatch.
 
@@ -36,15 +36,15 @@ For the senior role, the strongest single driver is "meets experience requiremen
 
 | Group | Mean \|Shapley\|, 300 test pairs (points) | Grouped permutation importance: macro-F1 drop |
 |---|---|---|
-| Experience | **7.0** | 0.043 |
-| Education | 4.7 | **−0.003** |
-| Semantic | 4.6 | 0.010 |
-| Skills | 3.8 | **0.048** |
-| Context | 2.5 | 0.014 |
+| Experience | **6.3** | 0.046 |
+| Education | 4.5 | **0.002** |
+| Semantic | 4.7 | 0.018 |
+| Skills | 3.9 | **0.061** |
+| Context | 2.5 | 0.016 |
 
 **Lesson: "moves the score" and "is useful" are different things.**
-- Education has a large average Shapley value, but shuffling it doesn't hurt macro-F1 at all (−0.003).
-- The breakdown by label shows why. Education adds about +4.5 points for *every* true label (Unsuitable 4.5, Partial 5.3, Suitable 4.6). It shifts scores relative to the typical-pair baseline, but it doesn't separate the classes.
+- Education has a large average Shapley value, but shuffling it barely changes macro-F1 (0.002).
+- The breakdown by label shows why. Education adds about +4.5 points for *every* true label (Unsuitable 4.3, Partial 5.1, Suitable 4.4). It shifts scores relative to the typical-pair baseline, but it doesn't separate the classes.
 - Skills and experience are what the model's correct decisions actually rely on. That matches the ablation in Module 4, where removing experience costs the most, and the EDA in Module 2, where education was not significant.
 
 ![by label](../reports/figures/07_contributions_by_label.png)
@@ -54,7 +54,7 @@ For the senior role, the strongest single driver is "meets experience requiremen
 | Test (300 test pairs) | Result |
 |---|---|
 | Additivity (contributions sum to score − baseline) | error **0.0** |
-| Resetting the group named as most important vs a random other group | moves the score more in **99%** of pairs (mean 9.7 vs 2.9 points) |
+| Resetting the group named as most important vs a random other group | moves the score more in **98.7%** of pairs |
 | Agreement with an independent method (permutation importance) | the same top two groups (skills, experience) for *decisions*; differs on education, explained above |
 
 ## How it appears in `predict()`

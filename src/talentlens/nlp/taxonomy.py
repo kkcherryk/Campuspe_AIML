@@ -42,6 +42,7 @@ def _pattern(surface: str, case_sensitive: bool) -> re.Pattern:
 
 class SkillMatcher:
     def __init__(self, taxonomy: dict):
+        self._raw = taxonomy
         self.skills: dict[str, Skill] = {}
         # (needle, pattern, canonical): `needle` is a lowercase substring that must be present
         # before the (much slower) regex is run - a cheap pre-filter that skips ~95% of patterns.
@@ -75,6 +76,28 @@ class SkillMatcher:
 
     def category(self, skill: str) -> str:
         return self.skills[skill].category
+
+    def lookup(self, item: str, fuzzy_cutoff: int = 86) -> tuple[str, str] | None:
+        """Map ONE short item from a skill list ("sql", "ml", "data anyasis") to a canonical skill.
+
+        Exact name/alias match ignoring case first; then a typo-tolerant match (rapidfuzz ratio >= cutoff,
+        only for items of 5+ characters so "go" can't fuzzy-match "git"). Returns (canonical, method)."""
+        key = " ".join(item.lower().split())
+        if not hasattr(self, "_lower_index"):
+            self._lower_index = {}
+            for name, spec in self._raw.items():
+                self._lower_index[str(name).lower()] = str(name)
+                for a in spec.get("aliases") or []:
+                    self._lower_index.setdefault(str(a).lower(), str(name))
+        if key in self._lower_index:
+            return self._lower_index[key], "exact"
+        if len(key) >= 5:
+            from rapidfuzz import fuzz, process
+
+            best = process.extractOne(key, list(self._lower_index), scorer=fuzz.ratio, score_cutoff=fuzzy_cutoff)
+            if best:
+                return self._lower_index[best[0]], f"fuzzy ({best[1]:.0f}% similar to '{best[0]}')"
+        return None
 
 
 @lru_cache(maxsize=1)

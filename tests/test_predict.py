@@ -113,6 +113,18 @@ def test_contradictory_experience_warning():
     assert any(w["code"] == "CONTRADICTORY_EXPERIENCE" for w in r["warnings"])
 
 
+def test_skill_list_job_description():
+    # a recruiter pastes only a list of skills, with a typo and lowercase "ai" (found in UI testing)
+    r = predict(RESUME, "data anyasis,machine learning,sql,ai")
+    assert r["status"] == "ok"
+    codes = {w["code"] for w in r["warnings"]}
+    assert "JD_IS_SKILL_LIST" in codes
+    matched = {m["requirement"] for m in r["matched_skills"]}
+    assert {"Data Analysis", "Machine Learning", "SQL"} <= matched   # "anyasis" typo still matched
+    required = matched | {m["requirement"] for m in r["missing_mandatory_requirements"]}
+    assert "Artificial Intelligence" in required
+
+
 @pytest.mark.parametrize("resume,jd,code", [
     ("", JD_MATCH, "EMPTY_RESUME"),
     (RESUME, "   ", "EMPTY_JOB_DESCRIPTION"),

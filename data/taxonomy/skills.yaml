@@ -183,3 +183,6 @@ Problem Solving: {category: soft, aliases: [problem-solving, analytical skills, 
 Teamwork: {category: soft, aliases: [collaboration, team player, cross-functional]}
 Leadership: {category: soft, aliases: [leading teams]}
 Time Management: {category: soft, aliases: [organizational skills, organisational skills, multitasking, attention to detail, detail oriented, detail-oriented]}
+
+# added after UI testing: users type "AI" in skill lists
+Artificial Intelligence: {category: data_ml, aliases: [AI, A.I., artificial-intelligence, AI/ML, AIML]}

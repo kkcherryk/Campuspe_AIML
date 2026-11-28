@@ -14,14 +14,14 @@ I'd assume it's wrong until proven otherwise, and check these things in this ord
 - A random split overstated my own first model by about 14 points (0.583 vs 0.442).
 - So the first step is: **re-split by group** (JD, resume, or both) and re-measure. 98% that becomes 60% under a grouped split was memorisation.
 
-**b) Is accuracy the right number?** Here, half the pairs are "Unsuitable". A model that always says "Unsuitable" gets **50% accuracy but 0.22 macro-F1**. I'd ask for macro-F1, per-class recall and the confusion matrix. My final model has Suitable recall of only 0.22, which a single accuracy number would hide.
+**b) Is accuracy the right number?** Here, half the pairs are "Unsuitable". A model that always says "Unsuitable" gets **50% accuracy but 0.22 macro-F1**. I'd ask for macro-F1, per-class recall and the confusion matrix. My final model has Suitable recall of only 0.31, which a single accuracy number would hide.
 
 **c) Compare against dumb baselines.** Majority class, random guessing and keyword overlap (0.22 / 0.35 / 0.38 macro-F1 here). A big number means nothing until you know what a trivial approach gets.
 
 **d) Can the labels even support 98%?** I read 30 sampled labels and judged about 20–25% to be questionable (`docs/01_dataset.md`). On data like that, 98% almost certainly means the model learned the noise, or something leaked.
 
 **e) Test outside the training distribution.**
-- On a *strict* split (unseen resumes **and** unseen JDs), my model scores 0.464.
+- On a *strict* split (unseen resumes **and** unseen JDs), my model scores 0.455.
 - On an external dataset from a different source, ROC-AUC drops to 0.58 (`docs/06_error_analysis.md`).
 - A reliable model should degrade gracefully, not collapse.
 
@@ -31,7 +31,7 @@ I'd assume it's wrong until proven otherwise, and check these things in this ord
 
 My final model passes all of them (`docs/09_testing.md`).
 
-**g) Check that the probabilities are calibrated.** "98% confident" should be right 98% of the time. Check this with a reliability diagram and expected calibration error (mine: ECE 0.048).
+**g) Check that the probabilities are calibrated.** "98% confident" should be right 98% of the time. Check this with a reliability diagram and expected calibration error (mine: ECE 0.046).
 
 ---
 
@@ -40,8 +40,8 @@ My final model passes all of them (`docs/09_testing.md`).
 Treat it like debugging: go from patterns down to single cases, and from the output back to the input.
 
 1. **Slice the errors.** In `docs/06_error_analysis.md`, errors aren't uniform:
-   - macro-F1 is **0.53 when both resume and JD state years of experience**, and **0.37 when the JD doesn't**;
-   - **Data & Analytics JDs** score only **0.36**.
+   - macro-F1 is **0.54 when both resume and JD state years of experience**, and **0.39 when the JD doesn't**;
+   - **Data & Analytics JDs** score only **0.37**.
 
    Slices tell you *where* to look.
 2. **Pick the most confident mistakes.** These are the most informative: the model was sure and wrong. I took the top-confidence false "Suitable" and false "Unsuitable" cases, plus structurally odd ones (high coverage but Unsuitable, zero coverage but Suitable).
@@ -61,8 +61,8 @@ Several things I actually did, with measured effects:
 
 | Change | Effect | Where |
 |---|---|---|
-| Fix the **decision rule**: keep calibrated probabilities, but tune class weights out-of-fold for the label | test macro-F1 **0.401 → 0.460** (no new data, no retraining) | `docs/04_models.md` |
-| **Remove spurious features + clip inputs to the training range** | fixed the short-resume failure; strict split for the final model 0.464 vs 0.400 for the first SVM | `docs/05_prediction.md` |
+| Fix the **decision rule**: keep calibrated probabilities, but tune class weights out-of-fold for the label | test macro-F1 **0.405 → 0.474** (no new data, no retraining) | `docs/04_models.md` |
+| **Remove spurious features + clip inputs to the training range** | fixed the short-resume failure; strict split for the final model 0.455 vs 0.400 for the first SVM | `docs/05_prediction.md` |
 | **Better features from the same text**: experience *fit* (gap, short, over) instead of raw years; coverage ratios instead of counts | experience group is the most useful in the ablation (removing it costs the most) | `docs/04_models.md` |
 | **Calibrate thresholds from data** instead of guessing: semantic skill threshold tuned on hard negatives | 0.32 (would over-claim skills) → 0.51 at 91% precision | `docs/03_features.md` |
 | **Fix the parsers using error analysis**: un-gluing headers, literal match for unknown tools | education detected in 91% of resumes instead of 51%; the unfamiliar-skill test went from 0/7 to 7/7 | `docs/02`, `docs/09` |
@@ -88,7 +88,7 @@ Each has a named slice and metric that would show whether it worked.
 **Unseen job roles.** The model never sees job titles or field-specific words as features. It sees *relationships*: share of requirements covered, experience fit, semantic similarity, same job family. Those mean the same thing in any field.
 - On the hand-written challenge set, **nurse, teacher and chef**, which are rare or absent in training, were each ranked #1 for their own job (7/7 overall; matching 59 vs non-matching 24).
 
-**Unseen candidate profiles.** The strict split holds out resumes *and* JDs: macro-F1 **0.464**, the same as with only JDs held out. A name change moves the score by at most 0.2 points, and formatting changes (PDF, bullets, reordered sections, typos) by at most 0.5.
+**Unseen candidate profiles.** The strict split holds out resumes *and* JDs: macro-F1 **0.455**, close to the 0.474 with only JDs held out. A name change moves the score by at most 0.2 points, and formatting changes (PDF, bullets, reordered sections, typos) by at most 0.5.
 
 **Unusual input.** It's validated first:
 - gibberish or empty → a clear error
@@ -122,7 +122,7 @@ Labels arrive late in hiring (or never), so I'd monitor in three tiers: inputs f
 ## 6. What are the three most significant limitations, and how would you address them?
 
 **1. Noisy, single-source labels cap accuracy.**
-- *Evidence:* about 20–25% of sampled labels look wrong (`docs/01`). Two of the most confident "errors" are clearly mislabelled (`docs/06`). Hundreds of pairs contradict any sensible rule (Suitable with zero skill overlap). Final macro-F1 is 0.46.
+- *Evidence:* about 20–25% of sampled labels look wrong (`docs/01`). Two of the most confident "errors" are clearly mislabelled (`docs/06`). Hundreds of pairs contradict any sensible rule (Suitable with zero skill overlap). Final macro-F1 is 0.47.
 - *Fix:*
   - flag likely label errors with confident learning (out-of-fold P(given label) very low) and re-label a sample by hand to measure the true error rate;
   - train with noisy pairs down-weighted;
@@ -142,6 +142,6 @@ Labels arrive late in hiring (or never), so I'd monitor in three tiers: inputs f
 - *Fix:*
   - extract a seniority level from JD and resume titles, and classify each requirement as technical / management / domain;
   - add interaction features (coverage × meets-experience), or use an ordinal model with monotonic constraints.
-- *Measure:* Data & Analytics slice macro-F1 (0.36 now); the Partial→Suitable confusion rate; confident false-Suitable count.
+- *Measure:* Data & Analytics slice macro-F1 (0.37 now); the Partial→Suitable confusion rate; confident false-Suitable count.
 
 *(Also documented, but less important: rule-based parsing of unusual layouts, English only, no OCR for scanned PDFs, and the semantic skill fallback tuned for precision, which misses about two-thirds of unknown synonyms.)*

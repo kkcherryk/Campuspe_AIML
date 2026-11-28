@@ -25,10 +25,10 @@
 | E3 | At least 5 incorrect / hard cases analysed | done | 12 cases in 6 patterns with root causes |
 | E4 | Performance across profiles and job categories | done | slices by JD family, resume family, info availability, confidence |
 | E5 | Measurable improvements | done | table in `docs/06_error_analysis.md` §5 |
-| - | Unseen data: strict split + external source | done | strict 0.464; external AUC 0.58 (weakness reported) |
+| - | Unseen data: strict split + external source | done | strict 0.455; external AUC 0.58 (weakness reported) |
 | O1–O6, O8 | `predict()` with all outputs, score meaning documented | done | `src/talentlens/inference/predict.py`, `docs/05_prediction.md` |
 | - | Edge cases (empty, invalid PDF, gibberish, short, swapped, contradictory) | done | `validate.py`, tuned on real invalid examples; 19 tests |
-| - | Confidence / uncertainty | done | conformal sets, 83.4% coverage on test (target 80%) |
+| - | Confidence / uncertainty | done | conformal sets, 83.9% coverage on test (target 80%) |
 | - | Explainability (model-faithful) | done | exact group Shapley + faithfulness checks, `docs/07_explainability.md` |
 | U1 | Basic UI: PDF upload or text, JD entry, all outputs shown | done | `ui/` + `src/talentlens/api/app.py`; run `uvicorn talentlens.api.app:app` |
 | - | Behaviour / generalisation tests (unseen roles, formats, invariance, monotonicity) | done | `src/talentlens/models/behaviour.py`, `docs/09_testing.md` |

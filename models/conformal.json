@@ -1,28 +1,28 @@
 {
   "target_coverage": 0.8,
-  "q_hat": 0.7648,
+  "q_hat": 0.7638,
   "n_calibration": 6365,
   "oof_coverage": 0.8003,
   "oof_set_size_distribution": {
-    "1": 0.242,
-    "2": 0.518,
-    "3": 0.24
+    "1": 0.252,
+    "2": 0.511,
+    "3": 0.237
   },
   "oof_coverage_by_set_size": {
-    "1": 0.706,
+    "1": 0.71,
     "2": 0.752,
     "3": 1.0
   },
-  "test_coverage": 0.8343,
+  "test_coverage": 0.8393,
   "test_set_size_distribution": {
-    "1": 0.272,
+    "1": 0.271,
     "2": 0.44,
-    "3": 0.288
+    "3": 0.289
   },
   "score_bands": [
     {
       "range": "0-35",
-      "share_of_pairs": 0.48,
+      "share_of_pairs": 0.478,
       "label_mix": {
         "Unsuitable": 0.639,
         "Partially Suitable": 0.182,
@@ -31,29 +31,29 @@
     },
     {
       "range": "35-50",
-      "share_of_pairs": 0.361,
+      "share_of_pairs": 0.353,
       "label_mix": {
-        "Unsuitable": 0.412,
-        "Partially Suitable": 0.298,
+        "Unsuitable": 0.415,
+        "Partially Suitable": 0.294,
         "Suitable": 0.291
       }
     },
     {
       "range": "50-65",
-      "share_of_pairs": 0.146,
+      "share_of_pairs": 0.153,
       "label_mix": {
-        "Unsuitable": 0.297,
-        "Partially Suitable": 0.337,
-        "Suitable": 0.367
+        "Unsuitable": 0.304,
+        "Partially Suitable": 0.34,
+        "Suitable": 0.356
       }
     },
     {
       "range": "65-100",
-      "share_of_pairs": 0.014,
+      "share_of_pairs": 0.016,
       "label_mix": {
-        "Unsuitable": 0.216,
-        "Partially Suitable": 0.375,
-        "Suitable": 0.409
+        "Unsuitable": 0.182,
+        "Partially Suitable": 0.374,
+        "Suitable": 0.444
       }
     }
   ]

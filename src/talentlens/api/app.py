@@ -37,6 +37,15 @@ app = FastAPI(title="TalentLens AI", version="1.0",
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET", "POST"], allow_headers=["*"])
 app.mount("/static", StaticFiles(directory=UI_DIR), name="static")
 
+
+@app.middleware("http")
+async def no_stale_ui(request, call_next):
+    """Make browsers revalidate the page and its JS/CSS, so a UI update is never hidden behind an old cached copy."""
+    response = await call_next(request)
+    if request.url.path == "/" or request.url.path.startswith("/static"):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
+
 _ready = threading.Event()
 
 

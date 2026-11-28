@@ -131,6 +131,8 @@ function countUp(el, to, ms = 1400) {
     if (p < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
+  // browsers pause requestAnimationFrame in background tabs: always land on the true value
+  setTimeout(() => { el.textContent = Math.round(to); }, ms + 150);
 }
 
 function render(d) {

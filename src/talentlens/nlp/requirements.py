@@ -77,9 +77,48 @@ def _clean_phrase(p: str) -> str | None:
     return phrase if len(phrase) >= 3 else None
 
 
+_LIST_SPLIT = re.compile(r"[,;\n|•·]+")
+_LIST_LABEL = re.compile(r"^\s*(skills?|requirements?|required skills|must have|key skills|tech stack|stack)\s*[:\-]\s*", re.I)
+
+
+def skill_list_items(jd: str) -> list[str] | None:
+    """If the whole JD is just a list of skills ("data analysis, machine learning, sql, ai"), return the items.
+
+    Only short texts qualify (<= 40 words, at least 2 items, every item <= 5 words), so real job ads -
+    which contain comma lists inside long sentences - never trigger this. (Checked: 0 training JDs do.)"""
+    text = _LIST_LABEL.sub("", jd.strip())
+    if len(text.split()) > 40:
+        return None
+    items = [i.strip(" .-*\t") for i in _LIST_SPLIT.split(text)]
+    items = [i for i in items if i]
+    if len(items) < 2 or any(len(i.split()) > 5 for i in items):
+        return None
+    return items
+
+
+def _parse_skill_list(items: list[str], req: JDRequirements) -> JDRequirements:
+    m = get_matcher()
+    for it in items:
+        preferred = bool(_PREFERRED.search(it))
+        clean = _PREFERRED.sub("", it).strip(" ()")
+        hit = m.lookup(clean) or next(iter(((s, "exact") for s in m.extract(clean))), None)
+        if hit and m.category(hit[0]) != "soft":
+            target = req.preferred_skills if preferred else req.mandatory_skills
+            target.setdefault(hit[0], f"listed skill: '{it}'" + (f" -> {hit[1]}" if hit[1] != "exact" else ""))
+        elif clean:
+            (req.unknown_preferred if preferred else req.unknown_mandatory).append(clean)
+    req.title = "skills list"
+    req.requirement_sentences = items
+    req.n_requirement_sentences = len(items)
+    return req
+
+
 def parse_jd(jd: str) -> JDRequirements:
     m = get_matcher()
     req = JDRequirements(required_years=required_years(jd), required_edu=jd_required_level(jd))
+    items = skill_list_items(jd)
+    if items:
+        return _parse_skill_list(items, req)
     secs = jd_sections(jd)
     tm = _TITLE.search(jd)
     if tm:

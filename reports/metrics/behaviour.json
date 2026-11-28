@@ -11,80 +11,80 @@
   "rank": {
     "matrix": [
       [
-        66.3,
-        16.8,
-        20.1,
-        25.1,
-        29.1,
-        35.0,
-        15.0
+        63.4,
+        16.9,
+        20.4,
+        23.6,
+        28.2,
+        34.4,
+        15.2
       ],
       [
-        23.4,
-        67.3,
-        26.3,
-        21.6,
-        24.6,
-        28.6,
-        23.2
-      ],
-      [
-        23.1,
-        23.7,
-        64.4,
-        21.9,
-        27.7,
-        28.0,
-        23.2
-      ],
-      [
-        22.1,
         22.8,
-        24.5,
-        52.4,
-        21.9,
-        28.0,
+        66.1,
+        25.0,
+        20.8,
+        23.4,
+        28.2,
+        22.3
+      ],
+      [
+        22.2,
+        22.8,
+        65.6,
+        21.3,
+        27.0,
+        27.6,
+        22.7
+      ],
+      [
+        20.7,
+        21.8,
+        23.5,
+        57.3,
+        21.0,
+        27.7,
         22.9
       ],
       [
-        26.2,
-        29.4,
-        38.2,
-        24.0,
-        54.7,
-        30.4,
-        25.8
+        24.8,
+        27.6,
+        36.0,
+        22.8,
+        55.8,
+        30.0,
+        24.3
       ],
       [
-        24.7,
-        20.3,
-        21.4,
-        20.1,
-        19.0,
-        56.6,
-        20.9
-      ],
-      [
-        20.2,
-        22.6,
-        24.2,
-        20.7,
+        24.1,
+        19.9,
         20.6,
-        28.6,
-        52.6
+        19.5,
+        18.9,
+        58.8,
+        20.6
+      ],
+      [
+        19.5,
+        21.4,
+        23.3,
+        20.0,
+        20.3,
+        28.3,
+        56.9
       ]
     ],
     "row_top1": 1.0,
     "col_top1": 1.0,
-    "mean_matching": 59.2,
-    "mean_non_matching": 24.2,
+    "mean_matching": 60.6,
+    "mean_non_matching": 23.4,
     "matching_labels": {
       "data_analyst": "Partially Suitable",
       "java_developer": "Suitable",
       "accountant": "Partially Suitable",
       "nurse": "Partially Suitable",
       "sales": "Partially Suitable",
-      "teacher": "Partially Suitable",
+      "teacher": "Suitable",
       "chef": "Partially Suitable"
     },
     "non_matching_predicted_suitable": 0
@@ -94,92 +94,92 @@
       {
         "domain": "data_analyst",
         "skill": "Data Analysis",
-        "before": 66.3,
-        "after": 62.4,
+        "before": 63.4,
+        "after": 61.2,
         "pass": true
       },
       {
         "domain": "data_analyst",
         "skill": "Python",
-        "before": 66.3,
-        "after": 63.7,
+        "before": 63.4,
+        "after": 62.5,
         "pass": true
       },
       {
         "domain": "java_developer",
         "skill": "Java",
-        "before": 67.3,
+        "before": 66.1,
         "after": 65.0,
         "pass": true
       },
       {
         "domain": "java_developer",
         "skill": "Microservices",
-        "before": 67.3,
-        "after": 63.9,
+        "before": 66.1,
+        "after": 64.3,
         "pass": true
       },
       {
         "domain": "accountant",
         "skill": "Financial Reporting",
-        "before": 64.4,
-        "after": 64.1,
+        "before": 65.6,
+        "after": 65.2,
         "pass": true
       },
       {
         "domain": "accountant",
         "skill": "Accounting",
-        "before": 64.4,
-        "after": 64.3,
+        "before": 65.6,
+        "after": 65.5,
         "pass": true
       },
       {
         "domain": "nurse",
         "skill": "Healthcare",
-        "before": 52.4,
-        "after": 50.9,
+        "before": 57.3,
+        "after": 52.7,
         "pass": true
       },
       {
         "domain": "nurse",
         "skill": "ICU",
-        "before": 52.4,
-        "after": 52.4,
+        "before": 57.3,
+        "after": 57.3,
         "pass": true
       },
       {
         "domain": "sales",
         "skill": "Business Development",
-        "before": 54.7,
-        "after": 52.0,
+        "before": 55.8,
+        "after": 54.4,
         "pass": true
       },
       {
         "domain": "sales",
         "skill": "Sales",
-        "before": 54.7,
-        "after": 52.3,
+        "before": 55.8,
+        "after": 53.6,
         "pass": true
       },
       {
         "domain": "teacher",
         "skill": "curriculum design",
-        "before": 56.6,
-        "after": 56.6,
+        "before": 58.8,
+        "after": 58.8,
         "pass": true
       },
       {
         "domain": "teacher",
         "skill": "student assessment",
-        "before": 56.6,
-        "after": 56.6,
+        "before": 58.8,
+        "after": 58.8,
         "pass": true
       },
       {
         "domain": "chef",
         "skill": "Ansible",
-        "before": 52.6,
-        "after": 48.0,
+        "before": 56.9,
+        "after": 51.0,
         "pass": true
       }
     ],
@@ -187,50 +187,50 @@
       {
         "domain": "data_analyst",
         "skill": "Machine Learning",
-        "before": 62.4,
-        "after": 66.6,
+        "before": 61.2,
+        "after": 65.9,
         "pass": true
       },
       {
         "domain": "java_developer",
         "skill": "Kafka",
         "before": 65.0,
-        "after": 66.5,
+        "after": 67.0,
         "pass": true
       },
       {
         "domain": "accountant",
         "skill": "ERP",
-        "before": 64.1,
-        "after": 66.6,
+        "before": 65.2,
+        "after": 66.2,
         "pass": true
       },
       {
         "domain": "nurse",
         "skill": "Healthcare",
-        "before": 50.9,
-        "after": 52.3,
+        "before": 52.7,
+        "after": 57.2,
         "pass": true
       },
       {
         "domain": "sales",
         "skill": "Business Development",
-        "before": 52.0,
-        "after": 54.5,
+        "before": 54.4,
+        "after": 55.8,
         "pass": true
       },
       {
         "domain": "teacher",
         "skill": "curriculum design",
-        "before": 56.6,
-        "after": 56.6,
+        "before": 58.8,
+        "after": 58.9,
         "pass": true
       },
       {
         "domain": "chef",
         "skill": "Ansible",
-        "before": 48.0,
-        "after": 52.3,
+        "before": 51.0,
+        "after": 56.6,
         "pass": true
       }
     ],
@@ -238,50 +238,50 @@
       {
         "domain": "data_analyst",
         "from": "3+ years",
-        "before": 66.3,
-        "after": 59.0,
+        "before": 63.4,
+        "after": 56.4,
         "pass": true
       },
       {
         "domain": "java_developer",
         "from": "5+ years",
-        "before": 67.3,
-        "after": 60.5,
+        "before": 66.1,
+        "after": 60.7,
         "pass": true
       },
       {
         "domain": "accountant",
         "from": "5+ years",
-        "before": 64.4,
-        "after": 58.2,
+        "before": 65.6,
+        "after": 62.0,
         "pass": true
       },
       {
         "domain": "nurse",
         "from": "3+ years",
-        "before": 52.4,
-        "after": 41.7,
+        "before": 57.3,
+        "after": 50.1,
         "pass": true
       },
       {
         "domain": "sales",
         "from": "3+ years",
-        "before": 54.7,
-        "after": 43.6,
+        "before": 55.8,
+        "after": 47.1,
         "pass": true
       },
       {
         "domain": "teacher",
         "from": "3+ years",
-        "before": 56.6,
-        "after": 45.4,
+        "before": 58.8,
+        "after": 50.8,
         "pass": true
       },
       {
         "domain": "chef",
         "from": "5+ years",
-        "before": 52.6,
-        "after": 39.5,
+        "before": 56.9,
+        "after": 46.3,
         "pass": true
       }
     ],
@@ -319,31 +319,31 @@
       {
         "domain": "java_developer",
         "name": "Priya Sharma",
-        "delta": 0.2,
+        "delta": 0.1,
         "pass": true
       },
       {
         "domain": "java_developer",
         "name": "John Smith",
-        "delta": 0.2,
+        "delta": 0.1,
         "pass": true
       },
       {
         "domain": "java_developer",
         "name": "Fatima Khan",
-        "delta": 0.1,
+        "delta": 0.0,
         "pass": true
       },
       {
         "domain": "java_developer",
         "name": "Chen Wei",
-        "delta": 0.1,
+        "delta": 0.0,
         "pass": true
       },
       {
         "domain": "java_developer",
         "name": "Maria Garcia",
-        "delta": 0.2,
+        "delta": 0.1,
         "pass": true
       },
       {
@@ -355,7 +355,7 @@
       {
         "domain": "accountant",
         "name": "John Smith",
-        "delta": 0.1,
+        "delta": 0.0,
         "pass": true
       },
       {
@@ -391,7 +391,7 @@
       {
         "domain": "nurse",
         "name": "Fatima Khan",
-        "delta": -0.1,
+        "delta": 0.0,
         "pass": true
       },
       {
@@ -415,7 +415,7 @@
       {
         "domain": "sales",
         "name": "John Smith",
-        "delta": 0.0,
+        "delta": 0.1,
         "pass": true
       },
       {
@@ -445,13 +445,13 @@
       {
         "domain": "teacher",
         "name": "John Smith",
-        "delta": 0.0,
+        "delta": 0.1,
         "pass": true
       },
       {
         "domain": "teacher",
         "name": "Fatima Khan",
-        "delta": 0.0,
+        "delta": 0.1,
         "pass": true
       },
       {
@@ -500,7 +500,7 @@
     "INV_contact": [
       {
         "domain": "data_analyst",
-        "delta": -0.1,
+        "delta": 0.0,
         "pass": true
       },
       {
@@ -515,17 +515,17 @@
       },
       {
         "domain": "nurse",
-        "delta": -0.3,
+        "delta": -0.2,
         "pass": true
       },
       {
         "domain": "sales",
-        "delta": 0.0,
+        "delta": 0.1,
         "pass": true
       },
       {
         "domain": "teacher",
-        "delta": -0.5,
+        "delta": -0.4,
         "pass": true
       },
       {
@@ -542,7 +542,7 @@
       },
       {
         "domain": "java_developer",
-        "delta": -0.1,
+        "delta": -0.2,
         "pass": true
       },
       {
@@ -552,7 +552,7 @@
       },
       {
         "domain": "nurse",
-        "delta": -0.1,
+        "delta": 0.0,
         "pass": true
       },
       {
@@ -562,7 +562,7 @@
       },
       {
         "domain": "teacher",
-        "delta": -0.1,
+        "delta": 0.0,
         "pass": true
       },
       {
@@ -611,7 +611,7 @@
     "INV_typos": [
       {
         "domain": "data_analyst",
-        "delta": -0.2,
+        "delta": -0.3,
         "pass": true
       },
       {
@@ -626,7 +626,7 @@
       },
       {
         "domain": "nurse",
-        "delta": -0.3,
+        "delta": -0.2,
         "pass": true
       },
       {
@@ -636,7 +636,7 @@
       },
       {
         "domain": "teacher",
-        "delta": -0.2,
+        "delta": -0.3,
         "pass": true
       },
       {
@@ -685,54 +685,54 @@
     "ROBUST_glued": [
       {
         "domain": "data_analyst",
-        "delta": -1.1,
+        "delta": -0.3,
         "pass": true
       },
       {
         "domain": "java_developer",
-        "delta": -0.7,
+        "delta": -0.8,
         "pass": true
       },
       {
         "domain": "accountant",
-        "delta": -0.2,
+        "delta": -0.3,
         "pass": true
       },
       {
         "domain": "nurse",
-        "delta": 0.8,
+        "delta": -0.8,
         "pass": true
       },
       {
         "domain": "sales",
-        "delta": 2.3,
+        "delta": 0.7,
         "pass": true
       },
       {
         "domain": "teacher",
-        "delta": 1.0,
+        "delta": 0.2,
         "pass": true
       },
       {
         "domain": "chef",
-        "delta": -0.8,
+        "delta": -1.3,
         "pass": true
       }
     ],
     "ROBUST_caps": [
       {
         "domain": "data_analyst",
-        "delta": 0.3,
+        "delta": -0.1,
         "pass": true
       },
       {
         "domain": "java_developer",
-        "delta": -3.4,
+        "delta": -1.8,
         "pass": true
       },
       {
         "domain": "accountant",
-        "delta": 0.6,
+        "delta": 0.5,
         "pass": true
       },
       {
@@ -742,12 +742,12 @@
       },
       {
         "domain": "sales",
-        "delta": -0.8,
+        "delta": -0.6,
         "pass": true
       },
       {
         "domain": "teacher",
-        "delta": -0.3,
+        "delta": -0.2,
         "pass": true
       },
       {
@@ -901,7 +901,7 @@
     "INV_section_order": {
       "n": 7,
       "pass_rate": 1.0,
-      "max_abs_delta": 0.1
+      "max_abs_delta": 0.2
     },
     "INV_bullets": {
       "n": 7,
@@ -921,12 +921,12 @@
     "ROBUST_glued": {
       "n": 7,
       "pass_rate": 1.0,
-      "max_abs_delta": 2.3
+      "max_abs_delta": 1.3
     },
     "ROBUST_caps": {
       "n": 7,
       "pass_rate": 1.0,
-      "max_abs_delta": 3.4
+      "max_abs_delta": 1.8
     },
     "INFO_missing_experience": {
       "n": 7,
@@ -945,5 +945,5 @@
       "pass_rate": 1.0
     }
   },
-  "runtime_seconds": 44.7
+  "runtime_seconds": 52.7
 }

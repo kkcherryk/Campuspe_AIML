@@ -1,14 +1,14 @@
 {
   "threshold": 0.5126,
-  "precision": 0.9114,
-  "recall": 0.3293,
+  "precision": 0.9182,
+  "recall": 0.3257,
   "target_precision": 0.9,
   "n_pos": 3000,
   "n_neg": 6000,
   "n_hard_neg": 3000,
-  "pos_median_cos": 0.4201,
-  "neg_median_cos": 0.1734,
-  "hard_neg_median_cos": 0.2259,
-  "hard_neg_false_positive_rate_at_threshold": 0.0297,
+  "pos_median_cos": 0.4229,
+  "neg_median_cos": 0.1752,
+  "hard_neg_median_cos": 0.2216,
+  "hard_neg_false_positive_rate_at_threshold": 0.028,
   "note": "pos:neg = 1:2 (half same-category hard negatives) on TRAIN resumes; see semantic.calibrate()"
 }

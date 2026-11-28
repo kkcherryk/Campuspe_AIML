@@ -87,6 +87,15 @@ A missing skill is reported as `NOT_FOUND`, never as a confirmed mismatch. Resum
 | `NO_SKILLS_IN_JD` | no specific skills in the job description |
 | `CONTRADICTORY_EXPERIENCE` | stated years and employment dates differ by 5+ years |
 
+**Job descriptions that are just a list of skills.** Found during UI testing: a recruiter pasted `data anyasis,machine learning,sql,ai`, and it was rejected as "3 words".
+- Words are now counted properly (`sql,ai` = 2 words, not 1).
+- A short text that is entirely a comma/semicolon/newline-separated list (≤ 40 words, every item ≤ 5 words) is parsed in **skill-list mode**. Each item becomes a mandatory requirement:
+  - exact taxonomy lookup, ignoring case (`ai` → Artificial Intelligence, newly added to the taxonomy);
+  - then **typo-tolerant matching** with rapidfuzz (`data anyasis` → Data Analysis, 88% similar; only items of 5+ characters, so `go` can't fuzzy-match `git`);
+  - anything else becomes an unfamiliar requirement.
+- A `JD_IS_SKILL_LIST` warning says that experience, education and context are then unknown.
+- **No training or external JD qualifies for list mode (0 of 350 and 0 of 622)**, so this path can't create train/serve skew. Adding "AI" to the taxonomy does change training features (at least one feature changed in 9.5% of training pairs), so the pipeline was rebuilt and retrained.
+
 Text clean-up before prediction:
 - unicode normalisation
 - "C o m m i t t e d"-style spaced letters joined back together
@@ -115,7 +124,7 @@ Fixes, applied to every model, after which Module 4 was **fully re-run** (the ea
 2. Every pipeline starts with `ClipToTrainRange`: each feature is clipped to the 1st–99th percentile of the training folds.
 3. The v2 adoption rule now has a stated log-loss tolerance of 0.02 instead of a post-hoc override.
 
-Result: the same strong-match resume now scores **68.4 → Suitable** (was 23.8 → Unsuitable). A senior role it doesn't qualify for scores 31.5, and an unrelated nursing job 15.7 (`reports/examples/predict_examples.json`).
+Result: the same strong-match resume now scores **66.3 → Suitable** (was 23.8 → Unsuitable). A senior role it doesn't qualify for scores 32.2, and an unrelated nursing job 15.8 (`reports/examples/predict_examples.json`).
 
 ## What the score means
 
@@ -124,16 +133,16 @@ The score is the calibrated expected suitability. On unseen JDs (out-of-fold), e
 | Score | Meaning | Share of pairs | Unsuitable | Partial | Suitable |
 |---|---|---|---|---|---|
 | 0–35 | low fit | 48% | **64%** | 18% | 18% |
-| 35–50 | borderline | 36% | 41% | 30% | 29% |
-| 50–65 | moderate fit | 15% | 30% | 34% | **37%** |
-| 65–100 | strong fit signal | 1.4% | 22% | 38% | **41%** |
+| 35–50 | borderline | 35% | 42% | 29% | 29% |
+| 50–65 | moderate fit | 15% | 30% | 34% | **36%** |
+| 65–100 | strong fit signal | 1.6% | 18% | 37% | **44%** |
 
-**Honest reading:** the score is a **ranking signal**, not a guarantee. Higher bands contain clearly more suitable candidates, but even the top band is only 41% Suitable. With 20–25% label noise (Module 1), no score from this data can be much sharper. Its Spearman correlation with the label on test is 0.31.
+**Honest reading:** the score is a **ranking signal**, not a guarantee. Higher bands contain clearly more suitable candidates, but even the top band is only 44% Suitable. With 20–25% label noise (Module 1), no score from this data can be much sharper. Its Spearman correlation with the label on test is 0.32.
 
 ## Confidence (conformal prediction, `models/conformal.json`)
 
 - **Target:** each prediction set contains the true label at least 80% of the time on new pairs like the calibration pairs.
-- **Achieved:** 80.0% out-of-fold and **83.4% on test**. The guarantee holds on unseen JDs.
+- **Achieved:** 80.0% out-of-fold and **83.9% on test**. The guarantee holds on unseen JDs.
 - **Set sizes on test:** a single label 27% of the time ("high" confidence), two labels 44% ("medium"), all three 29% ("low").
 - **Why 80% and not 90%:** at 90% there were *no* single-label sets at all, so every prediction would have said "unsure". That's honest but useless. 80% keeps a real guarantee and still gives clear answers when the model can give them.
 - **Caveat:** the guarantee is on average over many pairs, and it weakens if CampusPe's data differs from this dataset (see the external results in Module 6).

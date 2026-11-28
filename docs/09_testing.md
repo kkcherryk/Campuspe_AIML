@@ -27,11 +27,11 @@ Every resume was scored against every job description (7 × 7 = 49 predictions).
 |---|---|
 | matching JD ranked #1 for its resume | **7 / 7** |
 | matching resume ranked #1 for its JD | **7 / 7** |
-| average score, matching vs non-matching pairs | **59.2 vs 24.2** |
+| average score, matching vs non-matching pairs | **60.6 vs 23.4** |
 
 It works on the unfamiliar roles too. The nurse, teacher and chef resumes each score highest on their own job, because the features (requirement coverage, experience fit, semantic similarity) aren't tied to any particular field.
 
-**Something to know about the labels.** The matching pairs are mostly labelled *Partially Suitable* (scores about 55–65), and only the Java developer reaches *Suitable*. The model is conservative about "Suitable". That's the same pattern as on the test set (Suitable recall 0.22): the Suitable class in the training labels is noisy, so the model rarely commits to it. The **ranking** is right; the **label** is cautious.
+**Something to know about the labels.** The matching pairs are mostly labelled *Partially Suitable* (scores about 55–65), and only the Java developer reaches *Suitable*. The model is conservative about "Suitable". That's the same pattern as on the test set (Suitable recall 0.31): the Suitable class in the training labels is noisy, so the model rarely commits to it. The **ranking** is right; the **label** is cautious.
 
 ## 3. Behaviour tests
 
@@ -46,8 +46,8 @@ It works on the unfamiliar roles too. The nurse, teacher and chef resumes each s
 | Invariance | different bullet style | change ≤ 2 | 7 | **100%**, max 0.0 |
 | Invariance | typos in 4 ordinary words | change ≤ 2 | 7 | **100%**, max 0.3 |
 | Invariance | **PDF instead of text** | change ≤ 2 | 7 | **100%**, max 0.0 |
-| Robustness | whole resume glued onto one line | change ≤ 5 | 7 | **100%**, max 2.3 |
-| Robustness | whole resume in ALL CAPS | change ≤ 5 | 7 | **100%**, max 3.4 |
+| Robustness | whole resume glued onto one line | change ≤ 5 | 7 | **100%**, max 1.3 |
+| Robustness | whole resume in ALL CAPS | change ≤ 5 | 7 | **100%**, max 1.8 |
 | Information | remove every year and date | experience → `MISSING_INFO` | 7 | **100%** |
 | Information | summary claims 25 years, dates show far fewer | `CONTRADICTORY_EXPERIENCE` warning | 7 | **100%** |
 | Information | JD requires a made-up tool ("Zephyrix") that the resume mentions | reported as `MATCHED` | 7 | **100%** (was 0%, see below) |
@@ -56,7 +56,7 @@ It works on the unfamiliar roles too. The nurse, teacher and chef resumes each s
 Why some of these matter:
 - **Raising the requirement** directly tests the "required-years paradox" from Module 2. In the training data, jobs asking for more experience had *more* Suitable labels. A naive model would learn that harder jobs are easier to get. This test confirms ours didn't.
 - **The name test** is a basic fairness check: identical qualifications with a different name (and implied gender or origin) give the same result to within 0.2 points. The name isn't a feature, and this proves nothing leaks in through the text features either.
-- **ALL CAPS** moves the score the most (3.4 points). A few aliases are case-sensitive on purpose (e.g. "React" vs the verb "react"), so all-caps text loses a few skill matches. It's documented as a limitation; the tolerance is set looser for this kind of formatting.
+- **ALL CAPS** moves the score the most (1.8 points). A few aliases are case-sensitive on purpose (e.g. "React" vs the verb "react"), so all-caps text loses a few skill matches. It's documented as a limitation; the tolerance is set looser for this kind of formatting.
 
 ## 4. Bugs these tests found, and what I did
 
@@ -70,8 +70,8 @@ Why some of these matter:
 
 | Unseen data | Result | Where |
 |---|---|---|
-| unseen job descriptions (test split) | macro-F1 0.460 | Module 6 |
-| unseen resumes **and** JDs (strict split) | macro-F1 0.464 | Module 6 |
+| unseen job descriptions (test split) | macro-F1 0.474 | Module 6 |
+| unseen resumes **and** JDs (strict split) | macro-F1 0.455 | Module 6 |
 | a different source (external set) | ROC-AUC 0.58, Spearman with GPT-4o 0.54 (weak; domain shift) | Module 6 |
 | hand-written pairs, 3 unfamiliar roles | 7/7 correct rankings | this module |
 
