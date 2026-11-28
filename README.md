@@ -1,4 +1,4 @@
-# TalentLens AI
+# Profiloe
 
 **Resume ↔ job suitability prediction, with the evidence behind every score.**
 
