@@ -41,7 +41,8 @@ MAX_UPLOAD = 5 * 1024 * 1024  # 5 MB
 
 app = FastAPI(title="Profiloe (TalentLens ML)", version="2.0",
               description="Resume-job suitability prediction (ML model + evidence ledger + explanations).")
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET", "POST"], allow_headers=["*"])
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET", "POST"], allow_headers=["*"],
+                   expose_headers=["Content-Disposition"])  # lets a front end on another host read the PDF filename
 app.mount("/static", StaticFiles(directory=UI_DIR), name="static")
 app.mount("/figures", StaticFiles(directory=ROOT / "reports" / "figures"), name="figures")
 

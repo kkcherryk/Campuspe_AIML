@@ -1,4 +1,9 @@
 // Profiloe front end. It only calls the API and renders predict() output; all scoring happens server side.
+// API_BASE comes from /static/config.js: empty when the API serves this page itself, the backend URL when
+// the page is hosted elsewhere (e.g. Firebase Hosting in front of an Azure backend).
+const API_BASE = (window.PROFILOE_API || "").replace(/\/$/, "");
+const _fetch = window.fetch.bind(window);
+const fetch = (u, o) => _fetch(typeof u === "string" && u.startsWith("/api") ? API_BASE + u : u, o);
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -402,7 +407,7 @@ async function loadInsights() {
   $("#ifam").innerHTML = `<table class="table">${i.slices_jd_family.map((s) => `<tr><td>${esc(s.slice)}<small>${s.n_jds} JDs · ${s.n} pairs</small></td><td style="width:45%"><div class="bar"><i data-w="${(s.macro_f1 / 0.8) * 100}"></i></div></td><td>${s.macro_f1.toFixed(2)}</td></tr>`).join("")}</table>`;
   const caps = { "04_model_comparison.png": "Models compared (train vs unseen JDs)", "04_leakage.png": "Leakage: why random splits overstate accuracy", "06_confusion_matrices.png": "Confusion matrices (test and strict)",
                  "07_global_importance.png": "What drives decisions (Shapley vs permutation)", "09_ranking_matrix.png": "Challenge set: every resume vs every job", "06_by_job_family.png": "Performance by job family" };
-  $("#ifigs").innerHTML = i.figures.map((f) => `<figure><img loading="lazy" src="${f}" alt="${esc(caps[f.split("/").pop()] || f)}"/><figcaption>${esc(caps[f.split("/").pop()] || "")}</figcaption></figure>`).join("");
+  $("#ifigs").innerHTML = i.figures.map((f) => `<figure><img loading="lazy" src="${API_BASE}${f}" alt="${esc(caps[f.split("/").pop()] || f)}"/><figcaption>${esc(caps[f.split("/").pop()] || "")}</figcaption></figure>`).join("");
   setTimeout(() => $$("[data-pane=insights] .bar i").forEach((b) => (b.style.width = Math.min(100, b.dataset.w) + "%")), 100);
 }
 
@@ -410,4 +415,5 @@ async function loadInsights() {
 const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.15 });
 $$(".reveal").forEach((el, i) => { el.style.transitionDelay = `${(i % 4) * 80}ms`; io.observe(el); });
 
+document.querySelectorAll('a[href="/docs"]').forEach((a) => (a.href = API_BASE + "/docs"));
 loadExamples(); fillNumbers(); pollHealth();
