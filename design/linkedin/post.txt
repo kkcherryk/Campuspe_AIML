@@ -1,0 +1,28 @@
+Most resume screeners give you a number. I wanted one that shows its work.
+
+So I built Profiloe 🔍, an ML system that predicts how well a resume fits a job, and explains every score with evidence from the resume itself.
+
+You paste (or upload) a resume and a job description, and it gives you:
+✅ A 0–100 matching score and a label: Suitable / Partially Suitable / Unsuitable
+✅ A confidence level backed by a statistical guarantee (conformal prediction, ~84% coverage at an 80% target)
+✅ An evidence ledger: every requirement in the job is checked against the resume, with the exact line that proves it
+✅ "Why this score?" with exact Shapley values, so you see what pushed the score up or down
+✅ A grounded assistant you can ask "Which skills should I learn first?" or "Why am I only partially suitable?". It only answers from that resume and job, with no paid AI APIs
+✅ Ranking: drop in several resumes for one job and get a shortlist
+✅ A one-click PDF report
+
+A few things I learned while building it:
+🔹 Random train/test splits lie. When the same job description shows up in both, the model looks far better than it really is. I grouped the splits by job description and tested on jobs (and resumes) the model had never seen.
+🔹 "Missing" is not the same as "mismatched". If a resume doesn't mention a degree, that's missing information, not a failed requirement. The model treats them differently.
+🔹 Honest numbers beat impressive ones. On unseen jobs it reaches 0.47 macro-F1 (a keyword-matching baseline gets 0.38). On an external dataset it does worse, and I show that instead of hiding it.
+🔹 Changing only the candidate's name moves the score by at most 0.2 points, which I tested on purpose.
+
+Under the hood: Python, scikit-learn (calibrated Logistic Regression, chosen over SVM, Random Forest and Gradient Boosting through grouped cross-validation), MiniLM sentence embeddings, a skill taxonomy with typo-tolerant matching, FastAPI, and a vanilla JS front end. It runs free: the front end on Firebase Hosting and the API on Render, with the embedding model running on ONNX Runtime so it fits in under 512 MB of memory.
+
+🌐 Try it: https://profiloe.web.app
+(the API runs on a free server, so the first analysis may take a minute to wake up)
+💻 Code, docs and every experiment: https://github.com/kkcherryk/Campuspe_AIML
+
+I'd love feedback, especially from recruiters and anyone who's built screening tools. What would you want a tool like this to explain? 👇
+
+#MachineLearning #ArtificialIntelligence #DataScience #ExplainableAI #NLP #Python #FastAPI #Recruitment #HRTech #Portfolio
