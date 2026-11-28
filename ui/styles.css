@@ -244,3 +244,20 @@ footer .brand { color: #fff; font-size: 18px; } footer .mark { background: var(-
 footer a { color: #e7eae2; text-decoration: none; margin-left: 18px; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; } }
+
+/* AI suggestions card */
+.ai-card .rhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.ai-card .run { padding: 10px 18px; font-size: 13px; }
+#aibody:not(:empty) { margin-top: 14px; display: grid; gap: 14px; }
+.ai-sum { font-size: 15px; color: var(--text); border-left: 3px solid var(--lime); padding: 4px 0 4px 12px; }
+.ai-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ai-sec h5 { margin: 0 0 8px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--mut); }
+.ai-sec ol, .ai-sec ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.ai-gap { display: flex; gap: 8px; align-items: baseline; margin-bottom: 6px; }
+.ai-gap .chip { flex-shrink: 0; }
+.rw { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; background: var(--panel2); }
+.rw .b { color: var(--mut); text-decoration: line-through; text-decoration-color: rgba(248,113,113,.6); font-size: 13px; }
+.rw .a { color: var(--text); margin-top: 4px; }
+.rw .a::before { content: "→ "; color: var(--lime); font-weight: 700; }
+.ai-note { font-size: 12px; color: var(--mut); }
+@media (max-width: 760px) { .ai-cols { grid-template-columns: 1fr; } }

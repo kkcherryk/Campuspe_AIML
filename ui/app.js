@@ -75,6 +75,7 @@ async function pollHealth() {
     const h = await (await fetch("/api/health")).json();
     if (h.model_ready) {
       state.ready = true; $("#sdot").classList.add("ok"); $("#stext").textContent = "Model ready";
+      $("#aicard").classList.toggle("hidden", h.ai_suggestions === false);
       if (!state.result) runDemo();
       return;
     }
@@ -187,6 +188,7 @@ function evidenceText(r) {
 
 function render(d) {
   state.result = d;
+  resetAI();
   $("#warnings").innerHTML = (d.warnings || []).map((w) => `<div class="warn">⚠ ${esc(w.message)}</div>`).join("");
   if (d.status !== "ok") {
     $("#result").classList.add("hidden"); $("#errorbox").classList.remove("hidden");
@@ -308,7 +310,7 @@ $("#dl").onclick = async () => {
   if (!state.pair) return;
   const btn = $("#dl"); btn.textContent = "Preparing…";
   try {
-    const r = await fetch("/api/report", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(state.pair) });
+    const r = await fetch("/api/report", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...state.pair, ai: state.ai || undefined }) });
     const blob = await r.blob();
     const name = (r.headers.get("content-disposition") || "").match(/filename="(.+)"/)?.[1] || "profiloe_report.pdf";
     const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
@@ -316,6 +318,36 @@ $("#dl").onclick = async () => {
   } finally { btn.textContent = "⤓ Download report"; }
 };
 $("#cmp").onclick = () => { if (state.pair) $("#rjd").value = state.pair.job_description; setView("rank"); };
+
+/* ---------------- AI suggestions (optional LLM layer; the score never comes from it) ---------------- */
+function resetAI() {
+  state.ai = null;
+  $("#aibody").innerHTML = "";
+  const b = $("#aibtn"); b.disabled = false; b.classList.remove("loading"); b.textContent = "✦ Get AI suggestions";
+}
+function renderAI(a) {
+  const list = (xs, tag = "ol") => xs && xs.length ? `<${tag}>${xs.map((x) => `<li>${esc(x)}</li>`).join("")}</${tag}>` : "";
+  const sec = (title, html) => html ? `<div class="ai-sec"><h5>${title}</h5>${html}</div>` : "";
+  const gaps = (a.gaps || []).map((g) => `<div class="ai-gap"><span class="chip miss">${esc(g.skill)}</span><span>${esc(g.why)}</span></div>`).join("");
+  const rws = (a.rewrites || []).map((r) => `<div class="rw"><div class="b">${esc(r.before)}</div><div class="a">${esc(r.after)}</div></div>`).join("");
+  $("#aibody").innerHTML = `
+    ${a.summary ? `<div class="ai-sum">${esc(a.summary)}</div>` : ""}
+    <div class="ai-cols">${sec("What to do next", list(a.suggestions))}${sec("Where you're lagging", gaps)}</div>
+    ${sec("Rewrite these resume lines", rws)}
+    <div class="ai-cols">${sec("Strengths to keep", list(a.strengths, "ul"))}${sec("Learning plan", list(a.learning_plan))}</div>
+    <div class="ai-note">${esc(a.note || "")}${a.model ? ` · model: ${esc(a.model)}` : ""} · included in "Download report"</div>`;
+}
+$("#aibtn").onclick = async () => {
+  if (!state.pair) return;
+  const b = $("#aibtn"); b.disabled = true; b.classList.add("loading"); b.textContent = "Thinking…";
+  try {
+    const a = await postJSON("/api/ai_suggestions", state.pair);
+    if (a.status === "ok") { state.ai = a; renderAI(a); b.textContent = "✓ AI suggestions ready"; }
+    else { $("#aibody").innerHTML = `<div class="ai-note">${esc(a.reason || "AI suggestions are unavailable right now.")} The steps in the report still apply.</div>`; b.disabled = false; b.textContent = "✦ Try again"; }
+  } catch (e) {
+    $("#aibody").innerHTML = `<div class="ai-note">${esc(e.message)}</div>`; b.disabled = false; b.textContent = "✦ Try again";
+  } finally { b.classList.remove("loading"); }
+};
 
 /* ---------------- assistant ---------------- */
 function addMsg(who, html) {

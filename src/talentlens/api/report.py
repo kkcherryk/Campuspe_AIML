@@ -160,7 +160,7 @@ def _actions(result: dict) -> list[str]:
     return acts
 
 
-def build_report(result: dict, resume: str, job_description: str) -> bytes:
+def build_report(result: dict, resume: str, job_description: str, ai: dict | None = None) -> bytes:
     w = _Page()
     pg = w.page
     # header band
@@ -235,6 +235,19 @@ def build_report(result: dict, resume: str, job_description: str) -> bytes:
     w.heading("What to do next")
     for i, a in enumerate(_actions(result), 1):
         w.action(i, a)
+    if ai and (ai.get("summary") or ai.get("rewrites") or ai.get("learning_plan")):
+        w.heading("AI suggestions")
+        if ai.get("summary"):
+            w.text(ai["summary"], size=10.5, gap=6)
+        for r in ai.get("rewrites", []):
+            w.room(40)
+            w.text("Instead of: " + r["before"], size=9.5, color=GREY, x=LEFT + 10, gap=3)
+            w.text("Try: " + r["after"], size=10, bold=True, x=LEFT + 10, gap=7)
+        if ai.get("learning_plan"):
+            w.text("Learning plan", size=9.5, bold=True, color=GREY, gap=5)
+            for i, step in enumerate(ai["learning_plan"], 1):
+                w.text(f"{i}. {step}", size=10, x=LEFT + 10, gap=4)
+        w.text("Written by an AI from the checked evidence above; the score comes from the ML model.", size=8.5, color=GREY)
     w.y += 4
     w.text("Only add skills you really have: the goal is to make your real experience easy to see.", size=9.5, color=GREY)
 

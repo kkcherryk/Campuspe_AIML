@@ -12,7 +12,8 @@ Endpoints
   GET  /api/assistant/suggestions   example questions
   POST /api/ask           JSON {"resume", "job_description", "question"} -> grounded answer (Module 8)
   POST /api/rank          multipart: files[] (PDF/.txt resumes) + job_description -> ranked shortlist
-  POST /api/report        JSON {"resume", "job_description"} -> PDF report of the prediction
+  POST /api/report        JSON {"resume", "job_description", "ai"?} -> PDF report of the prediction
+  POST /api/ai_suggestions JSON {"resume", "job_description"} -> optional LLM advice from the checked evidence
   GET  /api/insights      model-insight numbers read from reports/ and models/
   GET  /figures/<name>    experiment figures from reports/figures
 The API only calls predict() / ask(); neither changes a prediction. The UI is branded "Profiloe".
@@ -31,7 +32,11 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from talentlens.api.report import build_report, candidate_name
-from talentlens.assistant.assistant import SUGGESTED, ask
+from talentlens.assistant.assistant import SUGGESTED, _cached_predict, ask
+from talentlens.assistant.llm import ai_suggestions
+from talentlens.assistant.llm import configured as ai_configured
+from talentlens.assistant.llm import facts as ai_facts
+from talentlens.assistant.llm import verify as verify_ai
 from talentlens.config import ROOT
 from talentlens.inference.predict import _artifacts, predict, warm_up
 from talentlens.nlp.pdf_reader import PDFReadError, pdf_to_text
@@ -83,7 +88,7 @@ def index() -> FileResponse:
 def health() -> dict:
     card = _artifacts()["card"] if _ready.is_set() else {}
     return {"status": "ok", "model_ready": _ready.is_set(), "model": card.get("model"),
-            "calibration": card.get("calibration")}
+            "calibration": card.get("calibration"), "ai_suggestions": ai_configured()}
 
 
 @app.get("/api/examples")
@@ -162,6 +167,14 @@ async def rank(files: list[UploadFile] = File(...), job_description: str = Form(
 class ReportRequest(BaseModel):
     resume: str
     job_description: str
+    ai: dict | None = None  # AI suggestions the page already fetched; re-verified below, never trusted as is
+
+
+@app.post("/api/ai_suggestions")
+def ai_suggestions_endpoint(req: PredictRequest) -> dict:
+    """Optional AI-written advice from the checked evidence (see assistant/llm.py). Never changes the score."""
+    _ready.wait(timeout=120)
+    return ai_suggestions(_cached_predict(req.resume, req.job_description), req.resume)
 
 
 @app.post("/api/report")
@@ -169,7 +182,10 @@ def report(req: ReportRequest) -> Response:
     """PDF summary of the prediction for this pair (re-computed server side, never taken from the client)."""
     _ready.wait(timeout=120)
     result = predict(req.resume, req.job_description)
-    pdf = build_report(result, req.resume, req.job_description)
+    ai = None
+    if req.ai and result.get("status") == "ok":
+        ai = verify_ai(req.ai, ai_facts(result, req.resume))  # same grounding checks as a fresh AI reply
+    pdf = build_report(result, req.resume, req.job_description, ai=ai)
     name = re.sub(r"[^A-Za-z0-9]+", "_", candidate_name(req.resume)).strip("_") or "candidate"
     return Response(pdf, media_type="application/pdf",
                     headers={"Content-Disposition": f'attachment; filename="profiloe_report_{name}.pdf"'})
