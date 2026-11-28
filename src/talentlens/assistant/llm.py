@@ -20,6 +20,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+from difflib import SequenceMatcher
 import re
 import urllib.error
 import urllib.request
@@ -117,6 +118,7 @@ Rules:
 - Use ONLY the facts given. Never invent skills, employers, degrees or numbers.
 - The score and label come from a separate ML model. Do not change, re-judge or argue with them.
 - "gaps" may only name skills listed in must_have_missing or nice_to_have_missing.
+- Give 2-3 "rewrites" and a 3-4 step "learning_plan" whenever resume_lines and missing skills allow it.
 - "rewrites" must start from a sentence copied exactly from resume_lines. The improved version may only make that
   sentence clearer and stronger; if a number is unknown, write a placeholder like [X%]. Never add a skill from the missing lists.
 - Write plain, friendly, specific English. One line per item.
@@ -208,7 +210,13 @@ def verify(raw: dict, f: dict) -> dict:
         if not isinstance(r, dict):
             continue
         before, after = str(r.get("before", "")), str(r.get("after", ""))
-        src = next((ln for ln in lines if norm(before) and (norm(before) in norm(ln) or norm(ln) in norm(before))), None)
+        # the model may trim or lightly reword the line it quotes: accept the closest real resume line if it's
+        # clearly the same sentence (>= 0.7 similar); a line that isn't in the resume is still rejected
+        scored = [(SequenceMatcher(None, norm(before), norm(ln)).ratio(), ln) for ln in lines if norm(before)]
+        best = max(scored, default=(0, None))
+        src = best[1] if best[0] >= 0.7 or (norm(before) and any(norm(before) in norm(ln) for ln in lines)) else None
+        if src is None and norm(before):
+            src = next((ln for ln in lines if norm(before) in norm(ln)), None)
         invents = any(re.search(rf"\b{re.escape(s)}\b", after, re.I) and not re.search(rf"\b{re.escape(s)}\b", src or "", re.I)
                       for s in missing.values())
         if src and after and not invents and norm(after) != norm(src):
