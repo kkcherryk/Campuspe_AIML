@@ -26,7 +26,7 @@ Per-class results on test:
 ![confusion](../reports/figures/06_confusion_matrices.png)
 
 **Reading the confusion matrix:**
-- Most errors are between **neighbouring** classes (Partial ↔ the other two). Unsuitable↔Suitable swaps are rarer, especially on strict.
+- Errors aren't limited to neighbouring classes. On test, 145 Unsuitable pairs were called Suitable and 167 Suitable pairs were called Unsuitable: 312 of the 767 errors. (An earlier version of this page said such swaps were rarer; that was wrong.)
 - **"Suitable" is the weak class**: only about a third of truly Suitable pairs are recognised; most of the rest are predicted Partial or Unsuitable. That matches Module 1, where the Suitable labels looked the noisiest (about 4 in 10 questionable on manual reading).
 
 ## 2. Calibration and external data
@@ -42,7 +42,7 @@ Per-class results on test:
 | ROC-AUC, "JD written for this resume" vs "random JD" | **0.584** |
 | keyword-only (TF-IDF) AUC on the same task | 0.623 |
 | Spearman with GPT-4o's own 0–10 score | **0.541** |
-| mean score: matched / mismatched | 46.2 / 43.0 |
+| mean score: matched / mismatched | 47.2 / 43.6 |
 | predicted Unsuitable: matched / mismatched | 19% / 37% |
 
 This is the **weakest result in the project, and I'm reporting it as such**.

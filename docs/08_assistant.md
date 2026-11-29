@@ -12,7 +12,7 @@ The assistant answers questions about **one** resume, **one** job description an
 | **Grounded, no made-up candidate information** | Every sentence is built from `predict()` output, the evidence ledger, or quoted resume/JD text. No language model writes free text. |
 | **Separate from the ML prediction** | It only *reads* the prediction. A test checks that score and label are identical before and after asking questions. |
 | **Says when information is unavailable** | e.g. *"Your resume doesn't state years of experience or job dates, so it can't be checked (missing information, not a mismatch)."* |
-| **No paid API** | Everything runs locally: MiniLM embeddings plus the project's own model. |
+| **No paid API** | Ask Profiloe runs on the server itself: MiniLM embeddings plus the project's own model. (The separate, optional AI suggestions do call NVIDIA's API; see the README.) |
 
 ### Why no LLM writes the answers
 

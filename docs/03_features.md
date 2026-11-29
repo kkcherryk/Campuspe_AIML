@@ -1,6 +1,6 @@
 # Module 3: NLP pipeline and feature engineering
 
-This module turns two blocks of raw text into about 36 numbers the model can learn from. It also produces an evidence ledger that later becomes the "matched skills / missing requirements" part of the output.
+This module turns two blocks of raw text into 34 numbers the model can learn from. It also produces an evidence ledger that later becomes the "matched skills / missing requirements" part of the output.
 
 ```
 resume (PDF/text) ─► pdf_reader ─► text_clean (un-glue headers, sections, chunks)
@@ -10,7 +10,7 @@ resume (PDF/text) ─► pdf_reader ─► text_clean (un-glue headers, sections
                      MiniLM embeddings of every chunk (cached)
                                         ▼
                                   ResumeProfile ──┐
-                                                  ├─► evidence ledger ─► pair features (36)
+                                                  ├─► evidence ledger ─► pair features (34)
 JD (text) ─► requirements parser ─► JDProfile ────┘
 ```
 
@@ -110,7 +110,7 @@ The ledger produces evidence and features; **it does not decide the label**. The
 | Experience | candidate years, gap, years short, years over, meets flag, stated-vs-dated difference, missing flags | Module 2: raw years carry no signal but *fit* does (the "sweet spot"). The JD's raw required years are **left out on purpose** because of the required-years paradox. |
 | Education | level, gap to requirement, meets flag, missing flags | weak in this data, but cheap and possibly important for CampusPe's junior roles |
 | Semantic | whole-document similarity, profile similarity (summary+skills+experience vs responsibilities+requirements), head similarity, requirement coverage (mean / 25th percentile / max of best-match cosines), TF-IDF cosine | captures meaning beyond keywords. The 25th percentile measures how well the *weakest* requirements are covered. |
-| Context | same job family, log lengths, number of resume sections, number of resume skills | document quality and field fit (Module 2's strongest signal) |
+| Context | same job family, number of resume sections, number of resume skills | document quality and field fit (Module 2's strongest signal) |
 
 **Leakage rules followed:**
 - No ids, names or raw words: no feature can identify a specific JD or resume.
@@ -125,10 +125,10 @@ The ledger produces evidence and features; **it does not decide the label**. The
 | | |
 |---|---|
 | threshold | 0.513 |
-| precision | 91% |
+| precision | 92% |
 | recall | 33% |
-| hard-negative false-positive rate | 3.0% |
-| median cosine: positives / easy negatives / hard negatives | 0.42 / 0.17 / 0.23 |
+| hard-negative false-positive rate | 2.8% |
+| median cosine: positives / easy negatives / hard negatives | 0.42 / 0.18 / 0.22 |
 
 So the semantic fallback catches about a third of synonym cases and rarely claims a skill the candidate doesn't have. The taxonomy does most of the work.
 
@@ -172,6 +172,6 @@ Unsuitable pairs have the most confirmed mismatches and the lowest coverage. But
 
 - **The rules are tuned to this data.** Section headers, cue words and the taxonomy were written with this dataset's style in mind. Unusual resume formats (tables, two columns, non-English) will parse less well.
 - **Defaulting to mandatory.** Unmarked requirements count as mandatory, so some "missing mandatory" lists will be too strict.
-- **Low semantic recall.** At 33%, many genuine synonyms the taxonomy doesn't know will be reported as not found. That's the price of 91% precision, and I accepted it on purpose.
+- **Low semantic recall.** At 33%, many genuine synonyms the taxonomy doesn't know will be reported as not found. That's the price of 92% precision, and I accepted it on purpose.
 - **Noisy unfamiliar terms.** Phrases like "flexible hours" or "Power" sometimes slip through as requirements.
 - **Experience dates count to today.** "Present" in a date range counts up to the current year, which inflates old resumes. The stated years are preferred whenever they exist.

@@ -18,7 +18,7 @@ These parts are kept strictly separate:
 
 | Output | Comes from |
 |---|---|
-| `suitability`, `matching_score`, `probabilities` | the **trained, calibrated ML model** (final SVM, see Module 4) |
+| `suitability`, `matching_score`, `probabilities` | the **trained, calibrated ML model** (Logistic Regression, see Module 4) |
 | `confidence` | **conformal prediction** calibrated on out-of-fold predictions for unseen JDs |
 | `matched_skills`, `missing_*`, `missing_information`, `confirmed_mismatches`, experience/qualification assessment | the deterministic **evidence ledger** (Module 3), with resume quotes as evidence |
 | `contextual_relevance` | MiniLM / TF-IDF similarities (also inputs to the model) |
@@ -48,7 +48,7 @@ The ledger never overrides the model. If the evidence looks strong but the model
 | `explanation` | summary + supporting evidence + opposing evidence |
 | `warnings` | anything that makes the result less reliable (see below) |
 | `meta` | model version, guessed job title, word counts, latency |
-| `features` | the 36 model features, for transparency and debugging |
+| `features` | the 34 model features, for transparency and debugging |
 
 ### Missing information vs confirmed mismatch
 
@@ -142,9 +142,9 @@ The score is the calibrated expected suitability. On unseen JDs (out-of-fold), e
 ## Confidence (conformal prediction, `models/conformal.json`)
 
 - **Target:** each prediction set contains the true label at least 80% of the time on new pairs like the calibration pairs.
-- **Achieved:** 80.0% out-of-fold and **83.9% on test**. The guarantee holds on unseen JDs.
+- **Achieved:** 80.0% out-of-fold and **83.9% on test**. Coverage on unseen JDs is above the target.
 - **Set sizes on test:** a single label 27% of the time ("high" confidence), two labels 44% ("medium"), all three 29% ("low").
-- **Why 80% and not 90%:** at 90% there were *no* single-label sets at all, so every prediction would have said "unsure". That's honest but useless. 80% keeps a real guarantee and still gives clear answers when the model can give them.
+- **Why 80% and not 90%:** at 90% there were *no* single-label sets at all, so every prediction would have said "unsure". That's honest but useless. 80% keeps a meaningful target and still gives clear answers when the model can give them.
 - **Caveat:** the guarantee is on average over many pairs, and it weakens if CampusPe's data differs from this dataset (see the external results in Module 6).
 
 ## Speed (`scripts/benchmark_latency.py` → `reports/metrics/latency.json`)

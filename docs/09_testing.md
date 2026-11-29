@@ -37,12 +37,12 @@ It works on the unfamiliar roles too. The nurse, teacher and chef resumes each s
 
 | Type | Test | What must happen | Cases | Pass rate |
 |---|---|---|---|---|
-| Direction | remove a matched mandatory skill from the resume | score must not go up | 10 | **100%** |
-| Direction | add a missing required skill | score must not go down | 6 | **100%** |
+| Direction | remove a matched mandatory skill from the resume | score must not go up | 13 | **100%** |
+| Direction | add a missing required skill | score must not go down | 7 | **100%** |
 | Direction | **raise the JD's experience requirement by 6 years** | score must not go up | 7 | **100%** |
 | Invariance | change only the candidate's name (5 names across genders and origins) | change ≤ 2 points | 35 | **100%**, max change **0.2** |
 | Invariance | add location, phone, email, LinkedIn | change ≤ 2 | 7 | **100%**, max 0.5 |
-| Invariance | move the Education section before Experience | change ≤ 2 | 7 | **100%**, max 0.1 |
+| Invariance | move the Education section before Experience | change ≤ 2 | 7 | **100%**, max 0.2 |
 | Invariance | different bullet style | change ≤ 2 | 7 | **100%**, max 0.0 |
 | Invariance | typos in 4 ordinary words | change ≤ 2 | 7 | **100%**, max 0.3 |
 | Invariance | **PDF instead of text** | change ≤ 2 | 7 | **100%**, max 0.0 |
@@ -55,7 +55,7 @@ It works on the unfamiliar roles too. The nurse, teacher and chef resumes each s
 
 Why some of these matter:
 - **Raising the requirement** directly tests the "required-years paradox" from Module 2. In the training data, jobs asking for more experience had *more* Suitable labels. A naive model would learn that harder jobs are easier to get. This test confirms ours didn't.
-- **The name test** is a basic fairness check: identical qualifications with a different name (and implied gender or origin) give the same result to within 0.2 points. The name isn't a feature, and this proves nothing leaks in through the text features either.
+- **The name test** is a basic fairness check: identical qualifications with a different name (and implied gender or origin) give the same result to within 0.2 points. The name isn't a feature. It's a small test (35 cases), so it's a good sign and not proof of fairness.
 - **ALL CAPS** moves the score the most (1.8 points). A few aliases are case-sensitive on purpose (e.g. "React" vs the verb "react"), so all-caps text loses a few skill matches. It's documented as a limitation; the tolerance is set looser for this kind of formatting.
 
 ## 4. Bugs these tests found, and what I did

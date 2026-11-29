@@ -1,224 +1,211 @@
 # Profiloe
 
-**Resume ↔ job suitability prediction, with the evidence behind every score.**
+**How well does this resume fit this job, and what's the proof?**
 
-**Live demo: https://profiloe.web.app** (front end on Firebase Hosting, API on Render's free tier at https://profiloe.onrender.com: the first request after a quiet spell takes about a minute while the API wakes up)
+[Live demo](https://profiloe.web.app) · [Critical-thinking answers](docs/10_critical_thinking.md) · [Error analysis](docs/06_error_analysis.md) · [Requirements checklist](docs/CHECKLIST.md)
 
-Give it a resume (text or PDF) and a job description. It returns:
-- a **0–100 matching score**
-- a **suitability label** (Suitable / Partially Suitable / Unsuitable)
-- calibrated probabilities and a statistically backed **confidence level**
-- matched and missing skills, experience and education checks
-- a clear split between **missing information** and **confirmed mismatches**
-- an explanation computed from the model itself
+![Profiloe](design/readme.png)
 
-Built for the CampusPe AI/ML internship assignment.
+Keyword filters miss people who say the right thing in different words, and they never explain themselves. Profiloe is my attempt at something better. Give it a resume and a job description, and it returns:
 
-The label and score come from a **trained, calibrated ML model**, not keyword rules or an LLM. The rule-based parts (skill extraction, the evidence ledger) produce the model's inputs and the human-readable evidence.
+- a **score** from 0 to 100 and a **label**: Suitable, Partially Suitable or Unsuitable
+- the **evidence**: each requirement it found, whether the resume shows it, and the line that proves it
+- **how sure it is**, and what pushed the score up or down
+- a short **PDF report** with what's missing and what to do next
 
----
+A trained machine learning model makes the decision. No LLM is involved in the score.
 
-## Quick start
+I built it for the CampusPe AI/ML internship assignment. The Python package is called `talentlens`, the project's first name.
 
-Requirements: Python 3.10+ (developed on 3.12, Windows, CPU only). No GPU, no paid API.
+> The demo runs on a free server that goes to sleep. If nobody has used it for a while, the first request can take about a minute.
+
+## Results
+
+All of this is on data the model wasn't trained on.
+
+| Test | Profiloe | Compared with |
+|---|---|---|
+| New job descriptions (1,599 pairs) | **0.474 macro-F1**, 52.0% accuracy | keyword matching 0.379 · always "Unsuitable" 0.222 |
+| New job descriptions *and* new resumes (566 pairs) | **0.455 macro-F1**, 48.2% accuracy | |
+| A different dataset (622 pairs) | **0.584 ROC-AUC** | plain TF-IDF does better: 0.623 |
+| My own examples, 7 fields | right job ranked first for 7 of 7 resumes | small set, written for this project |
+
+Half the pairs are "Unsuitable", so always guessing that gets about 50% accuracy while never finding a good candidate. That's why I use macro-F1, which counts all three classes equally.
+
+These are modest numbers. I read 30 labels by hand and judged roughly 20–25% of them doubtful, which limits any model trained on this data.
+
+**Three things I learned:**
+
+1. **A random split would have fooled me.** A model that only knew *which* job and resume it was looking at, without reading a word, scored 0.618 on a random split. With new jobs it dropped to 0.362. So I split by job description.
+2. **The best score isn't always the best choice.** Gradient Boosting scored a little higher in cross-validation (0.433 vs 0.418), but the gap is inside the noise and it fit its training data perfectly. I chose Logistic Regression because it's simpler, steadier and has better calibrated probabilities.
+3. **Test with awkward inputs.** An early model rejected a near-perfect resume just because it was short. Finding out why led me to drop the length features and retrain everything.
+
+## How it works
+
+```
+Resume + job description
+        │
+        ▼
+Read and clean the text, find skills, years, degree and field
+        │     144-skill dictionary first, MiniLM for meaning
+        ▼
+Evidence ledger: MATCHED · NOT_FOUND · MISSING_INFO · CONFIRMED_MISMATCH
+        │
+        ▼
+34 features: skills, experience, education, meaning, context
+        │
+        ▼
+Logistic Regression → calibrated probabilities → score and label
+        │
+        ▼
+Confidence set, exact Shapley explanation, PDF report
+```
+
+"Not mentioned" and "doesn't meet the requirement" are different things, and the ledger keeps them apart. A resume that doesn't list a degree isn't treated as proof that there isn't one.
+
+## Run it
+
+You need Python 3.10 or newer. I developed it on 3.12 on Windows, CPU only.
 
 ```powershell
+git clone https://github.com/kkcherryk/Campuspe_AIML.git
+cd Campuspe_AIML
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cpu
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m pip install --no-deps -e .
 ```
 
-The trained model is in `models/`, so you can predict straight away. On first use the MiniLM embedding model (about 80 MB) downloads from Hugging Face.
-
-### Run the web UI
+Start the app, then open http://localhost:8000:
 
 ```powershell
 .\.venv\Scripts\python.exe -m uvicorn talentlens.api.app:app --port 8000
 ```
 
-Then open **http://localhost:8000**. The front end is called **Profiloe** (the ML project underneath is still TalentLens). It's a landing page with the working dashboard embedded in it. When the model is ready, the dashboard shows a demo analysis, marked "DEMO".
+The trained model is already in `models/`. The first run downloads MiniLM (about 80 MB).
 
-![Profiloe](design/app_full.png)
-
-Dashboard views:
-- **Analyze**: paste text or upload a PDF resume, paste a job description (or just a skill list), and click **Analyze match**. You get the score, label, confidence set, mandatory-skill coverage, a "why this score" chart (exact Shapley values, by group or by single feature), the requirement check, skills, and experience and education. The example chips load ready-made pairs, including a deliberate mismatch.
-- **Evidence ledger**: every requirement with its status (matched / not found / missing info / mismatch), the resume line used as evidence, and the matching method. You can filter it by status and search it (press `/`).
-- **Ask Profiloe**: the grounded assistant ("Why this score?", "Which skills should I learn first?", interview questions, …). It answers only from this resume, this job and the prediction.
-- **Rank candidates**: drop up to 25 resumes (PDF or .txt) for one job and get a ranked shortlist with mandatory coverage and the main gaps. Click a row to open its full analysis.
-- **History**: past analyses, stored only in your browser (localStorage), which you can reopen with one click.
-- **AI suggestions** (optional, off unless the server has an `NVIDIA_API_KEY`): general learning tips for missing skills from an LLM on NVIDIA's API. After the visitor agrees, only skill names from our own dictionary are sent: no resume or job text, name, contact details or score. Everything said about the candidate is written by our code from the ledger. The tips themselves are AI-written and not fact-checked; a filter drops lines about the reader, figures and links. Limits: 5 per visitor per hour and 100 a day. **The score always comes from the ML model.** (The first version, in earlier commits, sent resume lines and redacted names unreliably.) Code: `src/talentlens/assistant/llm.py`.
-- **Download report**: a PDF summary of the current analysis, recomputed on the server.
-- **Model insights**: test metrics, the model comparison, per-family results and the experiment figures, all read from `reports/`.
-
-The design mockup the UI was built from is in `design/mockup.html`.
-
-### Call it from Python
-
-```python
-from talentlens.inference.predict import predict
-
-result = predict(resume_text, job_description_text)   # or predict(pdf_bytes, job_description_text)
-result["matching_score"], result["suitability"], result["confidence"]["prediction_set"]
-```
-
-`predict()` always returns a JSON-serialisable `dict`. Bad input (empty, too short, gibberish, broken PDF…) returns `{"status": "error", "error": {"code", "message"}}` instead of a score. The full schema is in [docs/05_prediction.md](docs/05_prediction.md).
-
-### REST API
-
-| Method | Path | Body |
-|---|---|---|
-| POST | `/api/predict` | JSON `{"resume": "...", "job_description": "..."}` |
-| POST | `/api/predict_file` | multipart: `file` (PDF or .txt) + `job_description` |
-| POST | `/api/ask` | JSON `{"resume", "job_description", "question"}`: grounded assistant answer |
-| POST | `/api/rank` | multipart: `files` (up to 25 PDF/.txt resumes) + `job_description`: ranked shortlist |
-| POST | `/api/report` | JSON `{"resume", "job_description"}`: PDF report |
-| GET | `/api/insights` | model metrics read from `reports/` and `models/` |
-| GET | `/api/health`, `/api/examples`, `/api/assistant/suggestions` | |
-
-Interactive API docs: http://localhost:8000/docs
-
-### Tests
+Run the tests:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-### Deploy
+**From Python:**
 
-Two free pieces:
+```python
+from talentlens.inference.predict import predict
 
-- **API on Render.** The repository deploys as one Docker web service (`Dockerfile`), and `render.yaml` sets it up as a free Render service (New → Blueprint → pick this repo). The service also serves the page itself, so https://profiloe.onrender.com works on its own.
-- **Front end on Firebase Hosting.** `python deploy/firebase/build.py https://profiloe.onrender.com` copies `ui/` into `deploy/firebase/public` and writes the API address into `static/config.js`. Then `firebase deploy --only hosting` (run in `deploy/firebase`) publishes it to https://profiloe.web.app. The API allows cross-origin calls, so the same page works from either host.
-
-- The server runs MiniLM on **ONNX Runtime** (`TALENTLENS_EMBED_BACKEND=onnx`), not PyTorch. That brings memory from about 600 MB down to about 430 MB, so it fits a free 512 MB instance, and the image needs no PyTorch.
-- It's the same model: `deploy/fetch_onnx.py` downloads the official ONNX export of the same MiniLM snapshot used in training. `tests/test_onnx_parity.py` checks the vectors match, and all 49 challenge pairs give identical scores, labels and confidence sets on both backends.
-- `deploy/requirements-deploy.txt` lists only what the server needs, pinned to the training versions so `final_model.joblib` loads identically.
-- Free instances sleep when idle, so the first request after a pause takes about a minute, and they have a small CPU share, so a prediction is slower than on a laptop.
-
----
-
-## How it works
-
-```
-resume (PDF/text) ─► clean text, un-glue headers, split into sections and chunks
-JD (text)         ─► find mandatory / preferred / unfamiliar requirements, years, degree
-                         │
-            skills (143-skill taxonomy, 450+ aliases) · experience · education · job family
-            MiniLM sentence embeddings (semantic fallback with a calibrated threshold)
-                         │
-              EVIDENCE LEDGER: every requirement -> MATCHED / NOT_FOUND / MISSING_INFO / CONFIRMED_MISMATCH
-                         │
-              36 pair features (coverage ratios, experience fit, education fit, similarities, field)
-                         │
-      clip to training range -> Logistic Regression -> sigmoid calibration -> class-weighted decision
-                         │
-   score + label + probabilities + conformal confidence + exact group-Shapley explanation
+result = predict(resume_text, job_description_text)   # the resume can also be PDF bytes
+print(result["matching_score"], result["suitability"])
 ```
 
-## Results
+Bad input (empty, gibberish, a broken PDF) returns a clear error instead of a score. The full output is described in [docs/05_prediction.md](docs/05_prediction.md), and the API has its own docs at `/docs`.
 
-Every number below is on data the model never trained on. The dataset is noisy: about 20–25% of labels looked wrong on manual review. So the absolute numbers are modest, and I report them as measured.
+## What's in the app
 
-| Evaluation | Macro-F1 | Notes |
-|---|---|---|
-| Always "Unsuitable" / random guess | 0.22 / 0.33–0.35 | lower bounds |
-| Keyword matching (TF-IDF) baseline | 0.38 | what a plain ATS keyword matcher does |
-| **Test: unseen job descriptions** | **0.474** | ROC-AUC 0.67, calibration error (ECE) 0.046 |
-| **Strict: unseen resumes and unseen JDs** | **0.455** | closest to CampusPe's hidden evaluation |
-| External dataset (different source) | ROC-AUC 0.58 | weakest result: domain shift (see docs/06) |
-| Hand-written challenge set (7 domains) | matching JD ranked first for **7 / 7** resumes | including nurse, teacher and chef, which are rare in training |
-
-Highlights from the experiments:
-- **Leakage demo.** A model that only knows *which* resume and JD it's looking at, without reading them, scores 0.62 on a random split and 0.36 on a JD-grouped split. Our real model barely changes between the two, because it isn't memorising.
-- **A robustness bug, found and fixed.** The first models learned a resume-length shortcut and called a near-perfect short resume "Unsuitable, high confidence". After removing length features, clipping inputs and re-running everything, that resume scores 66 → Suitable.
-- **Behaviour tests.** Removing a required skill never raises the score. Raising the experience requirement never raises it. Changing only the candidate's name moves it by at most 0.2 points.
-- **Explanations are faithful.** Exact Shapley values add up perfectly, and the group named as the biggest driver really is the biggest in 99% of cases.
-
-## Documentation
-
-| Module | Document |
+| Screen | What it does |
 |---|---|
-| 0 · Plan and architecture | [docs/00_architecture.md](docs/00_architecture.md) |
-| 1 · Dataset: sources, licences, cleaning, labels, splits | [docs/01_dataset.md](docs/01_dataset.md) |
-| 2 · EDA: 8 findings incl. misleading relationships | [docs/02_eda_findings.md](docs/02_eda_findings.md) · [notebook](notebooks/02_eda.ipynb) |
-| 3 · NLP pipeline and features | [docs/03_features.md](docs/03_features.md) |
-| 4 · Models, comparison, experiments | [docs/04_models.md](docs/04_models.md) · [experiment log](experiments/log.csv) |
-| 5 · Prediction engine, score meaning, input handling | [docs/05_prediction.md](docs/05_prediction.md) |
-| 6 · Evaluation and error analysis | [docs/06_error_analysis.md](docs/06_error_analysis.md) |
-| 7 · Explainability | [docs/07_explainability.md](docs/07_explainability.md) |
-| 8 · Assistant: grounded Q&A about a result | [docs/08_assistant.md](docs/08_assistant.md) |
-| 9 · Behaviour and generalisation tests | [docs/09_testing.md](docs/09_testing.md) |
-| **Critical-thinking answers (the 6 questions)** | [docs/10_critical_thinking.md](docs/10_critical_thinking.md) |
-| Requirements checklist | [docs/CHECKLIST.md](docs/CHECKLIST.md) |
+| **Analyze** | Paste text or upload a PDF, and get the score, label, evidence and reasons |
+| **Evidence ledger** | Every requirement, its status and the resume line behind it |
+| **Ask Profiloe** | Answers questions about the result, such as "Why this score?" It isn't an LLM |
+| **Rank candidates** | Up to 25 resumes against one job |
+| **History** | Past analyses, saved in your own browser |
+| **Model insights** | Metrics, model comparison and charts, weak results included |
+| **AI suggestions** | Optional learning tips for missing skills, from an LLM |
 
-## Reproducing everything from scratch
+**About the AI suggestions.** They need an `NVIDIA_API_KEY` on the server and your permission. Only the names of missing skills from my dictionary are sent, never resume or job text. The tips are general advice and aren't fact-checked, and they can't change the score. My first version, still visible in the Git history, sent resume lines and didn't remove names reliably, so I replaced it.
 
-The data isn't committed (licence, size and personal data). The scripts re-download it at pinned versions.
+**About privacy.** There's no database. Uploaded text is processed in memory. Ask Profiloe keeps the last 32 resume and job pairs in memory until the server restarts.
+
+## Rebuild everything
+
+The datasets aren't in the repo because of licensing, size and personal data. The scripts download fixed versions and use seed 42.
 
 ```powershell
-.\scripts\run_module1.ps1     # download, clean, split, label audit          (~3 min)
-.\scripts\run_module2.ps1     # EDA figures + executed notebook              (~2 min)
-.\scripts\run_module3.ps1     # threshold calibration + features             (~20 min, CPU)
-.\scripts\run_module4.ps1     # model comparison, experiments, embeddings    (~30 min)
-.\scripts\run_modules5to7.ps1 # conformal, evaluation, explainability, tests (~5 min)
-.\.venv\Scripts\python.exe -m talentlens.models.behaviour   # Module 9 challenge set
+.\scripts\run_module1.ps1       # data, about 3 min
+.\scripts\run_module2.ps1       # analysis and charts, about 2 min
+.\scripts\run_module3.ps1       # features, about 20 min
+.\scripts\run_module4.ps1       # models and experiments, about 30 min
+.\scripts\run_modules5to7.ps1   # evaluation and explanations, about 5 min
+.\.venv\Scripts\python.exe -m talentlens.models.behaviour   # behaviour tests
+.\.venv\Scripts\python.exe -m talentlens.models.drift       # drift report
 ```
 
-Seeds are fixed (42) and dataset revisions are pinned.
+## Read more
 
-## Project structure
+| Topic | Where |
+|---|---|
+| Architecture | [docs/00](docs/00_architecture.md) |
+| Dataset, labels and splits | [docs/01](docs/01_dataset.md) |
+| Data analysis, 8 findings | [docs/02](docs/02_eda_findings.md) · [notebook](notebooks/02_eda.ipynb) |
+| Text processing and features | [docs/03](docs/03_features.md) |
+| Models and experiments | [docs/04](docs/04_models.md) · [log](experiments/log.csv) |
+| Prediction and score meaning | [docs/05](docs/05_prediction.md) |
+| Evaluation and hard cases | [docs/06](docs/06_error_analysis.md) |
+| Explanations | [docs/07](docs/07_explainability.md) |
+| Assistant | [docs/08](docs/08_assistant.md) |
+| Behaviour tests | [docs/09](docs/09_testing.md) |
+| Critical-thinking answers | [docs/10](docs/10_critical_thinking.md) |
+
+<details>
+<summary><b>Folder structure</b></summary>
 
 ```
-configs/config.yaml          seeds, paths, dataset revisions
-data/taxonomy/skills.yaml    skill taxonomy (edit to add skills; no code change needed)
-data/challenge/pairs.yaml    hand-written challenge set (7 domains)
+configs/       seeds, paths, dataset versions
+data/          skill dictionary and my own test examples
 src/talentlens/
-  data/        download, clean, split, label audit, external set
-  nlp/         PDF reading, text cleaning, sections, skills, experience, education, requirements, embeddings
-  features/    resume/JD profiles, evidence ledger, pair features
-  models/      training, experiments, conformal, evaluation, explainability report, behaviour tests
-  inference/   predict(), input validation, explanations
-  assistant/   grounded Q&A assistant (Module 8)
-  api/         FastAPI app
-ui/            the Profiloe web front end (HTML/CSS/JS, no build step)
-design/        UI mockup and screenshots
-models/        final model, calibration files, model card
-reports/       figures, metrics (JSON), examples, error cases
-experiments/   experiment log + archived earlier runs
-tests/         unit, pipeline, prediction, API tests
+  data/        download, clean, split
+  eda/         data analysis
+  nlp/         PDF reading, skills, experience, education, embeddings
+  features/    evidence ledger and the 34 features
+  models/      training, evaluation, experiments, drift
+  inference/   predict(), input checks, explanations
+  assistant/   Ask Profiloe and the AI suggestions
+  api/         FastAPI server, PDF report, metrics
+ui/            web page (plain HTML, CSS and JavaScript)
+models/        trained model and model card
+reports/       results and charts
+experiments/   experiment log
+deploy/        hosting files
+tests/         automated tests
 ```
+
+</details>
+
+<details>
+<summary><b>Deployment</b></summary>
+
+- **API:** the `Dockerfile` runs on Render's free plan (`render.yaml`). It uses ONNX Runtime instead of PyTorch to fit in 512 MB, and tests check that both give the same vectors.
+- **Page:** Firebase Hosting. Build it with `python deploy/firebase/build.py https://profiloe.onrender.com`, then run `firebase deploy --only hosting` inside `deploy/firebase`.
+- **Monitoring:** `/metrics` exposes request counts and timings in Prometheus format. No alerting is set up.
+
+</details>
 
 ## Assumptions
 
-- The training labels reflect a recruiter-style judgement based only on resume and JD text.
-- Requirements a JD doesn't mark as optional are treated as **mandatory**.
-- A skill that isn't on the resume is "not demonstrated" (`NOT_FOUND`), never a confirmed mismatch. Resumes list what people have, not what they lack.
-- Contact details, names and resume length carry no suitability signal. Contact details are redacted and length isn't a model input.
-- English input only.
+- The labels reflect a judgement made only from the resume and job text.
+- A requirement is mandatory unless the job says it's optional.
+- A skill that isn't on the resume is "not found", never proof that the person lacks it.
+- Names, contact details and resume length shouldn't affect the result.
+- Text is in English.
 
 ## Limitations
 
-1. **Noisy, single-source labels.** About 20–25% of labels look wrong, so no model trained on them can be very accurate. The scores are best used as a **ranking and screening signal**, not a hiring decision.
-2. **Domain shift.** The model was trained on US tech/finance resumes. On a very different source (the external set) its separation is weak (AUC about 0.58). For real use, recalibrate on a small labelled sample from the target population.
-3. **What isn't modelled.** Seniority and management level, the type of each requirement, and "hard stop" requirements are not modelled (see the error analysis). Scanned PDFs (no OCR) and non-English text aren't supported.
-4. **Rule-based parsing.** Unusual resume layouts (tables, two columns) parse less well. The semantic skill fallback is tuned for precision (91%), so it misses about two-thirds of unlisted synonyms.
+- **Noisy labels from one source.** Use the score to sort and screen, with a person deciding. "Suitable" is the weakest class: it finds only 31% of them.
+- **It doesn't travel well yet.** On the other dataset it does worse than simple word overlap. 29 of the 34 features look very different there, which may be part of the reason. I'd recalibrate on real local data first.
+- **The score and label can seem to disagree.** They use different formulas, so a score of 45 can be labelled Suitable.
+- **Seniority isn't modelled,** and neither are strict must-haves.
+- **Parsing is rule-based.** Two-column layouts and tables are harder, scanned PDFs aren't supported, and a job ad that lists only duties may give it no skills to check.
+- **Fairness isn't proven.** Changing only the name moved the score by at most 0.2 points in 35 tests. That's a good sign, but a small test.
 
-## AI tools usage disclosure
+## AI tools I used
 
-I used an AI coding assistant (Claude) throughout this project:
-- to discuss the design,
-- to draft code, tests and documentation,
-- to help read samples during the label audit.
+I used Claude, an AI coding assistant, throughout: to discuss the design, to draft code, tests and documentation, and to help read samples in the label audit.
 
-Every design decision, number and claim was checked by running the code: all results come from the scripts in this repository and are logged in `experiments/log.csv` and `reports/metrics/`. Where the assistant's first version was wrong (several regex bugs, a model that broke on short resumes, an over-lenient semantic threshold, an unfair model comparison), the problem was found through testing, fixed, and documented in the relevant module doc.
-
-I can explain, modify and debug every part of the implementation.
+The reported results come from running the scripts in this repository, and the runs are logged in `experiments/log.csv` and `reports/metrics/`. Some of its first versions were wrong: broken regexes, a model that failed on short resumes, a threshold that was too lenient, an unfair model comparison and an unsafe AI feature. Testing exposed these, and they were fixed.
 
 ## Data and licences
 
-- **Main dataset:** [`cnamuangtoun/resume-job-description-fit`](https://huggingface.co/datasets/cnamuangtoun/resume-job-description-fit), no licence stated. Used for research/evaluation only and not redistributed.
-- **External test set:** [`netsol/resume-score-details`](https://huggingface.co/datasets/netsol/resume-score-details), Creative Commons.
-- **Embedding model:** `sentence-transformers/all-MiniLM-L6-v2` (Apache-2.0).
-
-See [docs/01_dataset.md](docs/01_dataset.md).
+- Training: [resume-job-description-fit](https://huggingface.co/datasets/cnamuangtoun/resume-job-description-fit). No licence is stated, so I use it only for this assignment and don't redistribute it.
+- External test: [resume-score-details](https://huggingface.co/datasets/netsol/resume-score-details), Creative Commons.
+- Embeddings: [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2), Apache-2.0.

@@ -64,7 +64,7 @@ Several things I actually did, with measured effects:
 | Fix the **decision rule**: keep calibrated probabilities, but tune class weights out-of-fold for the label | test macro-F1 **0.405 → 0.474** (no new data, no retraining) | `docs/04_models.md` |
 | **Remove spurious features + clip inputs to the training range** | fixed the short-resume failure; strict split for the final model 0.455 vs 0.400 for the first SVM | `docs/05_prediction.md` |
 | **Better features from the same text**: experience *fit* (gap, short, over) instead of raw years; coverage ratios instead of counts | experience group is the most useful in the ablation (removing it costs the most) | `docs/04_models.md` |
-| **Calibrate thresholds from data** instead of guessing: semantic skill threshold tuned on hard negatives | 0.32 (would over-claim skills) → 0.51 at 91% precision | `docs/03_features.md` |
+| **Calibrate thresholds from data** instead of guessing: semantic skill threshold tuned on hard negatives | 0.32 (would over-claim skills) → 0.51 at 92% precision | `docs/03_features.md` |
 | **Fix the parsers using error analysis**: un-gluing headers, literal match for unknown tools | education detected in 91% of resumes instead of 51%; the unfamiliar-skill test went from 0/7 to 7/7 | `docs/02`, `docs/09` |
 | **Choose the model for robustness, not only peak score** (the four models were tied within noise) | the linear model gains nothing from leakage and holds up on unseen resumes | `docs/04_models.md` |
 
@@ -81,12 +81,12 @@ Each has a named slice and metric that would show whether it worked.
 ## 4. How would your solution handle unseen skills, job roles and candidate profiles?
 
 **Unseen skills.** Three layers:
-1. The **taxonomy** (143 skills, 450+ aliases) is a YAML file, so new skills are added without code changes.
+1. The **taxonomy** (144 skills, about 460 aliases) is a YAML file, so new skills are added without code changes.
 2. A skill the taxonomy doesn't know is still captured from the JD as an **unfamiliar requirement** (after cues like "experience with…"). It's then checked **literally** in the resume and **semantically** with MiniLM, using a calibrated threshold.
 3. Tested with a made-up tool ("Zephyrix"): required in the JD, mentioned in the resume → `MATCHED` in **7/7** domains (`docs/09_testing.md`).
 
 **Unseen job roles.** The model never sees job titles or field-specific words as features. It sees *relationships*: share of requirements covered, experience fit, semantic similarity, same job family. Those mean the same thing in any field.
-- On the hand-written challenge set, **nurse, teacher and chef**, which are rare or absent in training, were each ranked #1 for their own job (7/7 overall; matching 59 vs non-matching 24).
+- On the hand-written challenge set, **nurse, teacher and chef**, which are rare or absent in training, were each ranked #1 for their own job (7/7 overall; average score 60.6 for matching pairs, 23.4 for the rest).
 
 **Unseen candidate profiles.** The strict split holds out resumes *and* JDs: macro-F1 **0.455**, close to the 0.474 with only JDs held out. A name change moves the score by at most 0.2 points, and formatting changes (PDF, bullets, reordered sections, typos) by at most 0.5.
 
