@@ -7,7 +7,7 @@
   <meta name="description" content="Profiloe scores how well a resume fits a job, shows the evidence behind every requirement and explains the decision." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=14" />
+  <link rel="stylesheet" href="/static/styles.css?v=15" />
 </head>
 <body>
 
@@ -79,13 +79,13 @@
         <div class="view" data-pane="analyze">
           <div class="card" id="inputcard">
             <h4>New analysis <span class="chips" id="examples"></span></h4>
-            <div class="cap">Paste text or upload a PDF resume, then paste the job description (or just a list of skills)</div>
+            <div class="cap">Paste text or upload a resume file, then paste the job description (or just a list of skills)</div>
             <div class="inputs">
               <div>
-                <div class="lbl">Resume <span class="seg"><button class="on" data-mode="text">Paste text</button><button data-mode="pdf">Upload PDF</button></span></div>
+                <div class="lbl">Resume <span class="seg"><button class="on" data-mode="text">Paste text</button><button data-mode="pdf">Upload file</button></span></div>
                 <textarea id="resume" placeholder="Paste the candidate's resume here…" spellcheck="false"></textarea>
-                <label class="drop hidden" id="drop" for="file"><input id="file" type="file" accept=".pdf,.txt" hidden />
-                  <div><div style="font-size:22px;color:var(--lime)">⇪</div><b>Drop a PDF here</b> or click to choose<br/><span id="fname">PDF or .txt, up to 5 MB</span></div></label>
+                <label class="drop hidden" id="drop" for="file"><input id="file" type="file" accept=".pdf,.docx,.odt,.rtf,.html,.htm,.md,.txt" hidden />
+                  <div><div style="font-size:22px;color:var(--lime)">⇪</div><b>Drop your resume here</b> or click to choose<br/><span id="fname">PDF, Word (.docx), ODT, RTF, HTML, MD or TXT, up to 5 MB</span></div></label>
               </div>
               <div>
                 <div class="lbl">Job description</div>
@@ -167,11 +167,11 @@
         <div class="view hidden" data-pane="rank">
           <div class="card">
             <h4>Rank candidates</h4>
-            <div class="cap">One job, many resumes: upload PDFs or .txt files (up to 25) and get a ranked shortlist</div>
+            <div class="cap">One job, many resumes: upload PDF, Word or text files (up to 25) and get a ranked shortlist</div>
             <div class="inputs">
               <div><div class="lbl">Job description</div><textarea id="rjd" placeholder="Paste the job description…"></textarea></div>
-              <div><div class="lbl">Resumes</div><label class="drop" id="rdrop" for="rfiles"><input id="rfiles" type="file" accept=".pdf,.txt" multiple hidden />
-                <div><div style="font-size:22px;color:var(--lime)">⇪</div><b>Drop several resumes</b> or click to choose<br/><span id="rnames">PDF or .txt</span></div></label></div>
+              <div><div class="lbl">Resumes</div><label class="drop" id="rdrop" for="rfiles"><input id="rfiles" type="file" accept=".pdf,.docx,.odt,.rtf,.html,.htm,.md,.txt" multiple hidden />
+                <div><div style="font-size:22px;color:var(--lime)">⇪</div><b>Drop several resumes</b> or click to choose<br/><span id="rnames">PDF, Word (.docx), ODT, RTF, HTML, MD or TXT</span></div></label></div>
             </div>
             <div class="runrow"><button class="run" id="rrun">Rank resumes</button><span class="muted" style="font-size:12px" id="rinfo"></span></div>
           </div>
@@ -202,7 +202,7 @@
   <div class="eyebrow reveal">How it works</div>
   <h2 class="reveal">From two documents to an explained decision</h2>
   <div class="steps4">
-    <div class="lcard reveal"><div class="n">1</div><h3>Read</h3><p>PDF or text. Glued headings are split, sections found, contact details redacted.</p></div>
+    <div class="lcard reveal"><div class="n">1</div><h3>Read</h3><p>PDF, Word or text. Glued headings are split, sections found, contact details redacted.</p></div>
     <div class="lcard reveal"><div class="n">2</div><h3>Extract</h3><p>143+ skills with aliases and typo-tolerant matching, years, degree, mandatory vs preferred.</p></div>
     <div class="lcard reveal"><div class="n">3</div><h3>Check</h3><p>Every requirement becomes matched, not found, missing info, or a confirmed mismatch.</p></div>
     <div class="lcard reveal"><div class="n">4</div><h3>Decide &amp; explain</h3><p>A calibrated ML model scores the fit; exact Shapley values say why.</p></div>
@@ -236,7 +236,7 @@
 <footer><div class="in"><a class="brand" href="#top"><span class="mark"></span>Profiloe</a>
   <span>Built for the CampusPe AI/ML assignment<a href="https://github.com/kkcherryk/Campuspe_AIML" target="_blank" rel="noopener">GitHub</a><a href="/docs" target="_blank">API docs</a></span></div></footer>
 
-<script src="/static/config.js?v=14"></script>
-<script src="/static/app.js?v=14"></script>
+<script src="/static/config.js?v=15"></script>
+<script src="/static/app.js?v=15"></script>
 </body>
 </html>

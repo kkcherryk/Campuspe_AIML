@@ -136,7 +136,7 @@ function wireDrop(zone, input, onFiles) {
 }
 wireDrop($("#drop"), $("#file"), (fs) => {
   state.file = fs[0] || null;
-  $("#fname").textContent = state.file ? `${state.file.name} · ${(state.file.size / 1024).toFixed(0)} KB` : "PDF or .txt, up to 5 MB";
+  $("#fname").textContent = state.file ? `${state.file.name} · ${(state.file.size / 1024).toFixed(0)} KB` : "PDF, Word (.docx), ODT, RTF, HTML, MD or TXT, up to 5 MB";
   $("#drop").classList.toggle("has", !!state.file);
 });
 
@@ -153,7 +153,7 @@ $("#run").onclick = async () => {
   try {
     let data, resumeText;
     if (state.mode === "pdf") {
-      if (!state.file) throw new Error("Choose a PDF (or .txt) resume first.");
+      if (!state.file) throw new Error("Choose a resume file first.");
       const fd = new FormData(); fd.append("file", state.file); fd.append("job_description", jd);
       data = await readJSON(await fetch("/api/predict_file", { method: "POST", body: fd }));
       resumeText = data.resume_text;
@@ -378,7 +378,7 @@ $("#chatform").addEventListener("submit", (e) => { e.preventDefault(); const q =
 /* ---------------- rank candidates ---------------- */
 wireDrop($("#rdrop"), $("#rfiles"), (fs) => {
   state.rfiles = fs.slice(0, 25);
-  $("#rnames").textContent = state.rfiles.length ? `${state.rfiles.length} file(s): ${state.rfiles.map((f) => f.name).join(", ").slice(0, 120)}` : "PDF or .txt";
+  $("#rnames").textContent = state.rfiles.length ? `${state.rfiles.length} file(s): ${state.rfiles.map((f) => f.name).join(", ").slice(0, 120)}` : "PDF, Word (.docx), ODT, RTF, HTML, MD or TXT";
   $("#rdrop").classList.toggle("has", state.rfiles.length > 0);
 });
 $("#rrun").onclick = async () => {

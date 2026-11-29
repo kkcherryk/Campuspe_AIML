@@ -34,7 +34,8 @@ from talentlens.inference.explain import explain
 from talentlens.inference.validate import validate
 from talentlens.models.common import CLASSES
 from talentlens.nlp.education import LEVELS
-from talentlens.nlp.pdf_reader import PDFReadError, pdf_to_text
+from talentlens.nlp.file_reader import error_code, file_to_text
+from talentlens.nlp.pdf_reader import PDFReadError
 
 SCHEMA_VERSION = "1.0"
 
@@ -146,13 +147,13 @@ def _explanation(label: str, score: float, proba: np.ndarray, f: dict, ledger, c
 
 # ------------------------------------------------------------------ main entry point
 def predict(resume, job_description: str) -> dict:
-    """resume: plain text (str) or PDF file content (bytes). job_description: plain text."""
+    """resume: plain text (str) or file content (bytes: PDF, DOCX, ODT or RTF). job_description: plain text."""
     t0 = time.perf_counter()
     if isinstance(resume, (bytes, bytearray)):
         try:
-            resume = pdf_to_text(bytes(resume))
+            resume = file_to_text(bytes(resume))
         except PDFReadError as e:
-            return {"status": "error", "error": {"code": "INVALID_PDF", "message": str(e)}, "schema_version": SCHEMA_VERSION}
+            return {"status": "error", "error": {"code": error_code(e), "message": str(e)}, "schema_version": SCHEMA_VERSION}
 
     check = validate(resume, job_description)
     if not check.ok:

@@ -8,10 +8,10 @@ Endpoints
   GET  /api/health        {"status": "ok", "model_ready": bool, "model": ...}
   GET  /api/examples      hand-written challenge pairs (data/challenge/pairs.yaml) for one-click testing
   POST /api/predict       JSON {"resume": str, "job_description": str}           -> predict() output
-  POST /api/predict_file  multipart: file (PDF or .txt resume) + job_description  -> predict() output (+ resume_text)
+  POST /api/predict_file  multipart: file (PDF, DOCX, ODT, RTF, HTML, MD or TXT) + job_description  -> predict() output (+ resume_text)
   GET  /api/assistant/suggestions   example questions
   POST /api/ask           JSON {"resume", "job_description", "question"} -> grounded answer (Module 8)
-  POST /api/rank          multipart: files[] (PDF/.txt resumes) + job_description -> ranked shortlist
+  POST /api/rank          multipart: files[] (the same file types) + job_description -> ranked shortlist
   POST /api/report        JSON {"resume", "job_description", "include_ai"?} -> PDF report of the prediction
   POST /api/ai_suggestions JSON {"resume", "job_description", "consent"} -> optional LLM advice from the checked evidence
   GET  /api/insights      model-insight numbers read from reports/ and models/
@@ -40,7 +40,8 @@ from talentlens.assistant.llm import configured as ai_configured
 from talentlens.assistant.llm import tips_for_report
 from talentlens.config import ROOT
 from talentlens.inference.predict import _artifacts, predict, warm_up
-from talentlens.nlp.pdf_reader import PDFReadError, pdf_to_text
+from talentlens.nlp.file_reader import error_code, file_to_text
+from talentlens.nlp.pdf_reader import PDFReadError
 
 UI_DIR = ROOT / "ui"
 MAX_UPLOAD = 5 * 1024 * 1024  # 5 MB
@@ -132,14 +133,10 @@ async def predict_file(file: UploadFile = File(...), job_description: str = Form
     if len(data) > MAX_UPLOAD:
         raise HTTPException(413, "File too large (max 5 MB).")
     _ready.wait(timeout=120)
-    name = (file.filename or "").lower()
-    if name.endswith(".txt"):
-        text = data.decode("utf-8", errors="replace")
-    else:
-        try:
-            text = pdf_to_text(data)
-        except PDFReadError as e:
-            return metrics.observe_prediction({"status": "error", "error": {"code": "INVALID_PDF", "message": str(e)}})
+    try:
+        text = file_to_text(data, file.filename or "resume.pdf")
+    except PDFReadError as e:
+        return metrics.observe_prediction({"status": "error", "error": {"code": error_code(e), "message": str(e)}})
     out = metrics.observe_prediction(predict(text, job_description))
     out["resume_text"] = text  # returned so the assistant can answer questions about an uploaded resume
     return out
@@ -153,7 +150,7 @@ class AskRequest(BaseModel):
 
 @app.post("/api/rank")
 async def rank(files: list[UploadFile] = File(...), job_description: str = Form(...)) -> dict:
-    """Score several resumes (PDF or .txt) against ONE job and return them best-first."""
+    """Score several resumes (any supported file type) against ONE job and return them best-first."""
     if len(files) > 25:
         raise HTTPException(413, "At most 25 resumes per ranking.")
     _ready.wait(timeout=120)
@@ -165,7 +162,7 @@ async def rank(files: list[UploadFile] = File(...), job_description: str = Form(
             rows.append({"file": name, "status": "error", "error": "File too large (max 5 MB)."})
             continue
         try:
-            text = data.decode("utf-8", errors="replace") if name.lower().endswith(".txt") else pdf_to_text(data)
+            text = file_to_text(data, f.filename or "resume.pdf")
         except PDFReadError as e:
             rows.append({"file": name, "status": "error", "error": str(e)})
             continue

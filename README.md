@@ -95,7 +95,7 @@ Run the tests:
 ```python
 from talentlens.inference.predict import predict
 
-result = predict(resume_text, job_description_text)   # the resume can also be PDF bytes
+result = predict(resume_text, job_description_text)   # the resume can also be PDF, DOCX, ODT or RTF bytes
 print(result["matching_score"], result["suitability"])
 ```
 
@@ -105,7 +105,7 @@ Bad input (empty, gibberish, a broken PDF) returns a clear error instead of a sc
 
 | Screen | What it does |
 |---|---|
-| **Analyze** | Paste text or upload a PDF, and get the score, label, evidence and reasons |
+| **Analyze** | Paste text or upload a file (PDF, Word .docx, ODT, RTF, HTML, Markdown or text), and get the score, label, evidence and reasons |
 | **Evidence ledger** | Every requirement, its status and the resume line behind it |
 | **Ask Profiloe** | Answers questions about the result, such as "Why this score?" It isn't an LLM |
 | **Rank candidates** | Up to 25 resumes against one job |
@@ -195,7 +195,7 @@ tests/         automated tests
 - **It doesn't travel well yet.** On the other dataset it does worse than simple word overlap. 29 of the 34 features look very different there, which may be part of the reason. I'd recalibrate on real local data first.
 - **The score and label can seem to disagree.** They use different formulas, so a score of 45 can be labelled Suitable.
 - **Seniority isn't modelled,** and neither are strict must-haves.
-- **Parsing is rule-based.** Two-column layouts and tables are harder, scanned PDFs aren't supported, and a job ad that lists only duties may give it no skills to check.
+- **Parsing is rule-based.** Two-column layouts and tables are harder, scanned PDFs, images and old .doc files aren't supported, and a job ad that lists only duties may give it no skills to check.
 - **Fairness isn't proven.** Changing only the name moved the score by at most 0.2 points in 35 tests. That's a good sign, but a small test.
 
 ## AI tools I used
